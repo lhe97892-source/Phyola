@@ -1,0 +1,48 @@
+import express from 'express';
+import { WebSocketServer } from 'ws';
+import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
+
+const app = express();
+app.use(express.json());
+let connection = null;
+let activeUsername = '';
+let connecting = false;
+const clients = new Set();
+const wss = new WebSocketServer({ noServer: true });
+
+const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamHub TikTok Bridge</title>
+<style>body{font-family:system-ui;background:#10131b;color:#f3f5f9;margin:0;padding:18px}main{max-width:720px;margin:auto}h1{margin:.3em 0;color:#b9c8ff}p{color:#bac1d1}.card{background:#1b2130;padding:16px;border-radius:14px;margin:14px 0}input,button{font:inherit;padding:12px;border-radius:9px;border:0}input{width:min(60%,280px);background:#fff}button{background:#647cff;color:white;font-weight:700;margin:4px;cursor:pointer}.status{font-weight:700}.feed{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.comment{background:#252d3f;padding:10px;border-radius:10px;overflow-wrap:anywhere}.who{color:#aebfff;font-weight:700}.muted{font-size:13px;color:#a8b1c3}</style>
+<main><h1>StreamHub TikTok Bridge</h1><p>Test LIVE chat connection and browser voice from this page.</p><div class="card"><input id="user" placeholder="TikTok LIVE username (no @)" autocomplete="off"><button id="connect">Connect</button><button id="disconnect">Disconnect</button><p class="status" id="status">Disconnected</p><label><input id="speak" type="checkbox" checked style="width:auto"> Speak new comments</label><button id="test">Test voice</button><p class="muted">Browser voice is a test feature. For a LIVE overlay, StreamHub frontend must still be connected to this bridge.</p></div><div class="card feed" id="feed"></div></main>
+<script>
+const status=document.getElementById('status'),feed=document.getElementById('feed'),speak=document.getElementById('speak');let ws;
+function say(t){if(!('speechSynthesis'in window))return;let u=new SpeechSynthesisUtterance(t);u.lang='my-MM';speechSynthesis.speak(u)}
+function connectSocket(){if(ws&&ws.readyState===1)return;ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws');ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='status'){status.textContent=d.connected?'Connected: @'+d.username:'Disconnected';status.style.color=d.connected?'#73e6a0':'#ffb3b3'}else if(d.type==='comment'){let el=document.createElement('div');el.className='comment';el.innerHTML='<span class="who"></span><div></div>';el.querySelector('.who').textContent='@'+d.username;el.querySelector('div').textContent=d.text;feed.prepend(el);if(speak.checked)say(d.username+' says '+d.text)}else if(d.type==='error'){status.textContent='Error: '+d.message}}}
+connectSocket();document.getElementById('connect').onclick=async()=>{connectSocket();const username=document.getElementById('user').value.trim().replace(/^@/,'');if(!username){alert('Enter TikTok username');return}status.textContent='Connecting…';try{let r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});let j=await r.json();if(!r.ok)throw Error(j.error||'Connection failed');status.textContent='Connected: @'+username}catch(e){status.textContent='Connection failed: '+e.message}};
+document.getElementById('disconnect').onclick=async()=>{await fetch('/disconnect',{method:'POST'});if(ws)ws.close();status.textContent='Disconnected';connectSocket()};document.getElementById('test').onclick=()=>say('StreamHub AI voice test. Hello TikTok viewers!');
+</script></html>`;
+
+app.get('/', (_req, res) => res.type('html').send(dashboard));
+app.get('/health', (_req, res) => res.json({ ok: true, connected: !!connection?.isConnected, username: activeUsername }));
+function broadcast(data) { const packet = JSON.stringify(data); for (const c of clients) if (c.readyState === 1) c.send(packet); }
+wss.on('connection', (ws) => { clients.add(ws); ws.send(JSON.stringify({ type: 'status', connected: !!connection?.isConnected, username: activeUsername })); ws.on('close', () => clients.delete(ws)); });
+const server = app.listen(process.env.PORT || 3000, () => console.log(`Bridge listening on ${process.env.PORT || 3000}`));
+server.on('upgrade', (req, socket, head) => { if (req.url === '/ws') wss.handleUpgrade(req, socket, (ws) => wss.emit('connection', ws, req)); else socket.destroy(); });
+app.post('/connect', async (req, res) => {
+  const username = String(req.body?.username || '').replace(/^@/, '').trim();
+  if (!username) return res.status(400).json({ error: 'username is required' });
+  if (connecting) return res.status(409).json({ error: 'A connection attempt is already in progress' });
+  connecting = true;
+  try {
+    if (connection) { try { await connection.disconnect(); } catch {} }
+    activeUsername = username;
+    const options = {}; if (process.env.EULER_SIGN_API_KEY) options.signApiKey = process.env.EULER_SIGN_API_KEY;
+    connection = new TikTokLiveConnection(username, options);
+    connection.on('connected', () => broadcast({ type: 'status', connected: true, username }));
+    connection.on('disconnected', () => broadcast({ type: 'status', connected: false, username }));
+    connection.on('error', (e) => broadcast({ type: 'error', message: String(e?.message || e) }));
+    connection.on(WebcastEvent.CHAT, (event) => broadcast({ type: 'comment', username: event?.user?.uniqueId || event?.user?.nickname || 'Viewer', nickname: event?.user?.nickname || event?.user?.uniqueId || 'Viewer', text: event?.comment || '', timestamp: Date.now() }));
+    await connection.connect(); broadcast({ type: 'status', connected: true, username }); res.json({ ok: true, username, connected: true, websocket: '/ws' });
+  } catch (e) { broadcast({ type: 'status', connected: false, username, error: String(e?.message || e) }); res.status(502).json({ ok: false, error: String(e?.message || e) }); }
+  finally { connecting = false; }
+});
+app.post('/disconnect', async (_req, res) => { try { if (connection) await connection.disconnect(); connection = null; activeUsername = ''; broadcast({ type: 'status', connected: false, username: '' }); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: String(e?.message || e) }); } });
