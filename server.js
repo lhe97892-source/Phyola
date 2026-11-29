@@ -96,94 +96,77 @@ async function playNext(){
     playNext();
   }
 }
-function connectSocket(){if(ws&&ws.readyState===1)return;ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws');ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='status'){status.textContent=d.connected?'Connected: @'+d.username:'Disconnected';status.style.color=d.connected?'#73e6a0':'#ffb3b3'}else if(d.type==='comment'){let el=document.createElement('div');el.className='comment';el.innerHTML='<span class="who"></span><div></div>';el.querySelector('.who').textContent='@'+d.username;el.querySelector('div').textContent=d.text;feed.prepend(el);if(speak.checked)say(d.username+' says '+d.text)}else if(d.type==='error'){status.textContent='Error: '+d.message}}}
-connectSocket();document.getElementById('connect').onclick=async()=>{connectSocket();const username=document.getElementById('user').value.trim().replace(/^@/,'');if(!username){alert('Enter TikTok username');return}status.textContent='Connecting…';try{let r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});let j=await r.json();if(!r.ok)throw Error(j.error||'Connection failed');status.textContent='Connected: @'+username}catch(e){status.textContent='Connection failed: '+e.message}};
-document.getElementById('disconnect').onclick=async()=>{await fetch('/disconnect',{method:'POST'});if(ws)ws.close();status.textContent='Disconnected';connectSocket()};document.getElementById('test').onclick=()=>say('StreamHub AI voice test. Hello TikTok viewers!');
-</script></html>`;
+function connectSocket(){
+  if(ws&&ws.readyState===1)return;
+  ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws');
 
-app.get('/', (_req, res) => res.type('html').send(dashboard));
-app.get('/health', (_req, res) => res.json({ ok: true, connected: !!connection?.isConnected, username: activeUsername }));
-function broadcast(data) { const packet = JSON.stringify(data); for (const c of clients) if (c.readyState === 1) c.send(packet); }
-wss.on('connection', (ws) => { clients.add(ws); ws.send(JSON.stringify({ type: 'status', connected: !!connection?.isConnected, username: activeUsername })); ws.on('close', () => clients.delete(ws)); });
-const server = app.listen(process.env.PORT || 3000, () => console.log(`Bridge listening on ${process.env.PORT || 3000}`));
-server.on('upgrade', (req, socket, head) => { if (req.url === '/ws') wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req)); else socket.destroy(); });
-app.post('/voice', async (req, res) => {
-  const rawText = String(req.body?.text || '').trim();
+  ws.onmessage=e=>{
+    const d=JSON.parse(e.data);
 
-  if (!rawText) {
-    return res.status(400).json({ error: 'ဖတ်ရန်စာသား မရှိပါ' });
-  }
+    if(d.type==='status'){
+      status.textContent=d.connected?'Connected: @'+d.username:'Disconnected';
+      status.style.color=d.connected?'#73e6a0':'#ffb3b3';
 
-  const voice = req.body?.voice === 'my-MM-ThihaNeural'
-    ? 'my-MM-ThihaNeural'
-    : 'my-MM-NilarNeural';
+    }else if(d.type==='comment'){
+      const el=document.createElement('div');
+      el.className='comment';
 
-  let tts;
+      const who=document.createElement('span');
+      who.className='who';
+      who.textContent='@'+d.username;
 
-  try {
-    const myanmarText = await translateToMyanmar(rawText.slice(0, 450));
+      const body=document.createElement('div');
+      body.textContent=d.text;
 
-    tts = new MsEdgeTTS({
-      connectionTimeoutMs: 10000,
-      synthesisTimeoutMs: 30000
-    });
+      el.append(who,body);
+      feed.prepend(el);
 
-    await tts.setMetadata(
-      voice,
-      OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3
-    );
+      if(speak.checked)say(d.text,el);
 
-    const { audioStream } = tts.toStream(myanmarText);
-
-    res.setHeader('Content-Type', 'audio/mpeg');
-    res.setHeader(
-      'X-StreamHub-Myanmar-Text',
-      encodeURIComponent(myanmarText)
-    );
-    res.setHeader('Cache-Control', 'no-store');
-
-    audioStream.on('error', (error) => {
-      console.error('Voice error:', error);
-      tts?.close();
-      if (!res.headersSent) {
-        res.status(502).json({ error: 'မြန်မာအသံထုတ်မရပါ' });
-      } else {
-        res.destroy(error);
-      }
-    });
-
-    audioStream.on('end', () => tts?.close());
-    res.on('close', () => tts?.close());
-
-    audioStream.pipe(res);
-
-  } catch (error) {
-    tts?.close();
-    console.error('Voice error:', error);
-
-    if (!res.headersSent) {
-      res.status(502).json({
-        error: String(error?.message || error)
-      });
+    }else if(d.type==='error'){
+      status.textContent='Error: '+d.message;
     }
+  };
+}
+
+connectSocket();
+
+document.getElementById('connect').onclick=async()=>{
+  connectSocket();
+  const username=document.getElementById('user').value.trim().replace(/^@/,'');
+
+  if(!username){
+    alert('Enter TikTok username');
+    return;
   }
-});
-app.post('/connect', async (req, res) => {
-  const username = String(req.body?.username || '').replace(/^@/, '').trim();
-  if (!username) return res.status(400).json({ error: 'username is required' });
-  if (connecting) return res.status(409).json({ error: 'A connection attempt is already in progress' });
-  connecting = true;
-  try {
-    if (connection) { try { await connection.disconnect(); } catch {} }
-    activeUsername = username;
-    const options = {}; if (process.env.EULER_SIGN_API_KEY) options.signApiKey = process.env.EULER_SIGN_API_KEY;
-    connection = new TikTokLiveConnection(username, options);
-    connection.on('connected', () => broadcast({ type: 'status', connected: true, username }));
-    connection.on('disconnected', () => broadcast({ type: 'status', connected: false, username }));
-    connection.on('error', (e) => broadcast({ type: 'error', message: String(e?.message || e) }));
-    connection.on(WebcastEvent.CHAT, (event) => broadcast({ type: 'comment', username: event?.user?.uniqueId || event?.user?.nickname || 'Viewer', nickname: event?.user?.nickname || event?.user?.uniqueId || 'Viewer', text: event?.comment || '', timestamp: Date.now() }));
-    await connection.connect(); broadcast({ type: 'status', connected: true, username }); res.json({ ok: true, username, connected: true, websocket: '/ws' });
-  } catch (e) { broadcast({ type: 'status', connected: false, username, error: String(e?.message || e) }); res.status(502).json({ ok: false, error: String(e?.message || e) }); }
-  finally { connecting = false; }
-});
-app.post('/disconnect', async (_req, res) => { try { if (connection) await connection.disconnect(); connection = null; activeUsername = ''; broadcast({ type: 'status', connected: false, username: '' }); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: String(e?.message || e) }); } });
+
+  status.textContent='Connecting…';
+
+  try{
+    const r=await fetch('/connect',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username})
+    });
+
+    const j=await r.json();
+    if(!r.ok)throw Error(j.error||'Connection failed');
+
+    status.textContent='Connected: @'+username;
+
+  }catch(e){
+    status.textContent='Connection failed: '+e.message;
+  }
+};
+
+document.getElementById('disconnect').onclick=async()=>{
+  await fetch('/disconnect',{method:'POST'});
+  if(ws)ws.close();
+  status.textContent='Disconnected';
+  connectSocket();
+};
+
+document.getElementById('test').onclick=()=>{
+  say('မင်္ဂလာပါ။ StreamHub မြန်မာအသံ စမ်းသပ်ခြင်း ဖြစ်ပါတယ်။',null);
+};
+</script></html>`;
