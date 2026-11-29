@@ -26,7 +26,7 @@ app.get('/health', (_req, res) => res.json({ ok: true, connected: !!connection?.
 function broadcast(data) { const packet = JSON.stringify(data); for (const c of clients) if (c.readyState === 1) c.send(packet); }
 wss.on('connection', (ws) => { clients.add(ws); ws.send(JSON.stringify({ type: 'status', connected: !!connection?.isConnected, username: activeUsername })); ws.on('close', () => clients.delete(ws)); });
 const server = app.listen(process.env.PORT || 3000, () => console.log(`Bridge listening on ${process.env.PORT || 3000}`));
-server.on('upgrade', (req, socket, head) => { if (req.url === '/ws') wss.handleUpgrade(req, socket, (ws) => wss.emit('connection', ws, req)); else socket.destroy(); });
+server.on('upgrade', (req, socket, head) => { if (req.url === '/ws') wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req)); else socket.destroy(); });
 app.post('/connect', async (req, res) => {
   const username = String(req.body?.username || '').replace(/^@/, '').trim();
   if (!username) return res.status(400).json({ error: 'username is required' });
