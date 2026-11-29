@@ -2,7 +2,31 @@ import express from 'express';
 import { WebSocketServer } from 'ws';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
-const app = express();
+const app = express();const MYANMAR_TEXT = /[\u1000-\u109F\uAA60-\uAA7F]/u;
+
+async function translateToMyanmar(text) {
+  if (MYANMAR_TEXT.test(text)) return text;
+
+  const url = 'https://api.mymemory.translated.net/get?q=' +
+    encodeURIComponent(text) + '&langpair=en|my';
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error('ဘာသာပြန်ဝန်ဆောင်မှု ချိတ်ဆက်မရပါ');
+  }
+
+  const data = await response.json();
+  const translated = String(
+    data?.responseData?.translatedText || ''
+  ).trim();
+
+  if (!translated || Number(data?.responseStatus) !== 200) {
+    throw new Error('မြန်မာဘာသာပြန်မရပါ');
+  }
+
+  return translated;
+}
 app.use(express.json());
 let connection = null;
 let activeUsername = '';
