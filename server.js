@@ -51,6 +51,67 @@ function broadcast(data) { const packet = JSON.stringify(data); for (const c of 
 wss.on('connection', (ws) => { clients.add(ws); ws.send(JSON.stringify({ type: 'status', connected: !!connection?.isConnected, username: activeUsername })); ws.on('close', () => clients.delete(ws)); });
 const server = app.listen(process.env.PORT || 3000, () => console.log(`Bridge listening on ${process.env.PORT || 3000}`));
 server.on('upgrade', (req, socket, head) => { if (req.url === '/ws') wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req)); else socket.destroy(); });
+app.post('/voice', async (req, res) => {
+  const rawText = String(req.body?.text || '').trim();
+
+  if (!rawText) {
+    return res.status(400).json({ error: 'ဖတ်ရန်စာသား မရှိပါ' });
+  }
+
+  const voice = req.body?.voice === 'my-MM-ThihaNeural'
+    ? 'my-MM-ThihaNeural'
+    : 'my-MM-NilarNeural';
+
+  let tts;
+
+  try {
+    const myanmarText = await translateToMyanmar(rawText.slice(0, 450));
+
+    tts = new MsEdgeTTS({
+      connectionTimeoutMs: 10000,
+      synthesisTimeoutMs: 30000
+    });
+
+    await tts.setMetadata(
+      voice,
+      OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3
+    );
+
+    const { audioStream } = tts.toStream(myanmarText);
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader(
+      'X-StreamHub-Myanmar-Text',
+      encodeURIComponent(myanmarText)
+    );
+    res.setHeader('Cache-Control', 'no-store');
+
+    audioStream.on('error', (error) => {
+      console.error('Voice error:', error);
+      tts?.close();
+      if (!res.headersSent) {
+        res.status(502).json({ error: 'မြန်မာအသံထုတ်မရပါ' });
+      } else {
+        res.destroy(error);
+      }
+    });
+
+    audioStream.on('end', () => tts?.close());
+    res.on('close', () => tts?.close());
+
+    audioStream.pipe(res);
+
+  } catch (error) {
+    tts?.close();
+    console.error('Voice error:', error);
+
+    if (!res.headersSent) {
+      res.status(502).json({
+        error: String(error?.message || error)
+      });
+    }
+  }
+});
 app.post('/connect', async (req, res) => {
   const username = String(req.body?.username || '').replace(/^@/, '').trim();
   if (!username) return res.status(400).json({ error: 'username is required' });
