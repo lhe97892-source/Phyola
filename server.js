@@ -1,7 +1,7 @@
 import express from 'express';
 import { WebSocketServer } from 'ws';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
-
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 const app = express();
 app.use(express.json());
 let connection = null;
