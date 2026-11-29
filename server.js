@@ -1,4 +1,4 @@
-import express from 'express';
+Amenimport express from 'express';
 import { WebSocketServer } from 'ws';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
@@ -39,7 +39,56 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 <main><h1>StreamHub TikTok Bridge</h1><p>Test LIVE chat connection and browser voice from this page.</p><div class="card"><input id="user" placeholder="TikTok LIVE username (no @)" autocomplete="off"><button id="connect">Connect</button><button id="disconnect">Disconnect</button><p class="status" id="status">Disconnected</p><label><input id="speak" type="checkbox" checked style="width:auto"> Speak new comments</label><button id="test">Test voice</button><p class="muted">Browser voice is a test feature. For a LIVE overlay, StreamHub frontend must still be connected to this bridge.</p></div><div class="card feed" id="feed"></div></main>
 <script>
 const status=document.getElementById('status'),feed=document.getElementById('feed'),speak=document.getElementById('speak');let ws;
-function say(t){if(!('speechSynthesis'in window))return;let u=new SpeechSynthesisUtterance(t);u.lang='my-MM';speechSynthesis.speak(u)}
+const voiceSelect=document.getElementById('voice');
+const speechQueue=[];
+let speaking=false;
+const player=new Audio();
+
+function say(text,el){
+  if(speechQueue.length>=20) speechQueue.shift();
+  speechQueue.push({text,el});
+  playNext();
+}
+
+async function playNext(){
+  if(speaking || !speechQueue.length) return;
+  speaking=true;
+  const item=speechQueue.shift();
+  let objectUrl=null;
+
+  try{
+    const response=await fetch('/voice',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        text:item.text,
+        voice:voiceSelect.value
+      })
+    });
+
+    if(!response.ok){
+      const data=await response.json().catch(()=>({}));
+      throw new Error(data.error||'အသံထုတ်မရပါ');
+    }
+
+    const blob=await response.blob();
+    objectUrl=URL.createObjectURL(blob);
+    player.src=objectUrl;
+    await player.play();
+
+    await new Promise(resolve=>{
+      player.onended=resolve;
+      player.onerror=resolve;
+    });
+
+  }catch(error){
+    status.textContent='အသံဖတ်စနစ် အမှား: '+error.message;
+  }finally{
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    speaking=false;
+    playNext();
+  }
+}
 function connectSocket(){if(ws&&ws.readyState===1)return;ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws');ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='status'){status.textContent=d.connected?'Connected: @'+d.username:'Disconnected';status.style.color=d.connected?'#73e6a0':'#ffb3b3'}else if(d.type==='comment'){let el=document.createElement('div');el.className='comment';el.innerHTML='<span class="who"></span><div></div>';el.querySelector('.who').textContent='@'+d.username;el.querySelector('div').textContent=d.text;feed.prepend(el);if(speak.checked)say(d.username+' says '+d.text)}else if(d.type==='error'){status.textContent='Error: '+d.message}}}
 connectSocket();document.getElementById('connect').onclick=async()=>{connectSocket();const username=document.getElementById('user').value.trim().replace(/^@/,'');if(!username){alert('Enter TikTok username');return}status.textContent='Connecting…';try{let r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});let j=await r.json();if(!r.ok)throw Error(j.error||'Connection failed');status.textContent='Connected: @'+username}catch(e){status.textContent='Connection failed: '+e.message}};
 document.getElementById('disconnect').onclick=async()=>{await fetch('/disconnect',{method:'POST'});if(ws)ws.close();status.textContent='Disconnected';connectSocket()};document.getElementById('test').onclick=()=>say('StreamHub AI voice test. Hello TikTok viewers!');
