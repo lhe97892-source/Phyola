@@ -43,7 +43,7 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 </select>
 </label>
 
-<button id="test">မြန်မာအသံ စမ်းသပ်ရန်</button><<!-- <button id="test">Test voice</button> --><p class="status" id="status">Disconnected</p><label><input id="speak" type="checkbox" checked style="width:auto"> Speak new comments</label><button id="test">Test voice</button><p class="muted">Browser voice is a test feature. For a LIVE overlay, StreamHub frontend must still be connected to this bridge.</p></div><div class="card feed" id="feed"></div></main>
+<button id="test">မြန်မာအသံ စမ်းသပ်ရန်</button><<!-- <button id="test">Test voice</button> --><p class="status" id="status">Disconnected</p><label><input id="speak" type="checkbox" checked style="width:auto"> Speak new comments</label><!-- <button id="test">Test voice</button> --><p class="muted">Browser voice is a test feature. For a LIVE overlay, StreamHub frontend must still be connected to this bridge.</p></div><div class="card feed" id="feed"></div></main>
 <script>
 const status=document.getElementById('status'),feed=document.getElementById('feed'),speak=document.getElementById('speak');let ws;
 const voiceSelect=document.getElementById('voice');
