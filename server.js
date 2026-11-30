@@ -352,7 +352,7 @@ app.post('/connect', async (req, res) => {
 
   const commentData = {
     type: 'comment',
-    username: event?.user?.uniqueId || 'Viewer',
+    username: event?.user?.uniqueId || event?.user?.displayId || 'Viewer',
     nickname: event?.user?.nickname || 'Viewer',
     text: commentText,
     timestamp: Date.now()
