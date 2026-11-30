@@ -201,6 +201,25 @@ document.getElementById('test').onclick = async () => {
     status.textContent = 'အသံဖွင့်ခွင့် အမှား: ' + error.message;
   }
 };
+document.getElementById('testComment').onclick = async () => {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!audioContext) audioContext = new AudioContextClass();
+    await audioContext.resume();
+
+    const text = 'မင်္ဂလာပါ။ ဒါက StreamHub Comment စမ်းသပ်ခြင်း ဖြစ်ပါတယ်။';
+    const el = document.createElement('div');
+    el.className = 'comment';
+    el.textContent = 'Test Viewer: ' + text;
+    feed.prepend(el);
+
+    if (speak.checked) say(text, el);
+  } catch (error) {
+    status.textContent = 'အသံဖွင့်ခွင့် အမှား: ' + error.message;
+  }
+};
 </script></html>`;
 
 app.get('/', (_req, res) => {
