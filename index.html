@@ -135,7 +135,12 @@ if(gameTimer) clearInterval(gameTimer);
       clearInterval(gameTimer);
       gameRunning = false;
       title.textContent = '🏆 ပြိုင်ပွဲပြီးဆုံးပါပြီ!';
-   const players = ['Player 1 🍎', 'Player 2 🍊', 'Player 3 🍌'];
+   const players const winner = players.length
+  ? players[Math.floor(Math.random() * players.length)]
+  : 'ကစားသမား မရှိပါ';
+
+title.textContent = '🏆 အနိုင်ရသူ — ' + winner;
+msg.textContent = '🎉 ဂုဏ်ယူပါတယ်။ ပြိုင်ပွဲပြီးဆုံးပါပြီ။';
 const winner = players[Math.floor(Math.random() * players.length)];
 
 title.textContent = '🏆 အနိုင်ရသူ — ' + winner;
