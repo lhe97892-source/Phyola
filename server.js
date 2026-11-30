@@ -174,3 +174,234 @@ document.getElementById('test').onclick=()=>{
   say('မင်္ဂလာပါ။ StreamHub မြန်မာအသံ စမ်းသပ်ခြင်း ဖြစ်ပါတယ်။',null);
 };
 </script></html>`;
+
+app.get('/', (_req, res) => {
+  res.type('html').send(dashboard);
+});
+
+app.get('/health', (_req, res) => {
+  res.json({
+    ok: true,
+    connected: !!connection?.isConnected,
+    username: activeUsername
+  });
+});
+
+function broadcast(data) {
+  const packet = JSON.stringify(data);
+  for (const c of clients) {
+    if (c.readyState === 1) c.send(packet);
+  }
+}
+
+wss.on('connection', (ws) => {
+  clients.add(ws);
+  ws.send(JSON.stringify({
+    type: 'status',
+    connected: !!connection?.isConnected,
+    username: activeUsername
+  }));
+  ws.on('close', () => clients.delete(ws));
+});
+
+const server = app.listen(process.env.PORT || 3000, () => {
+  console.log('StreamHub Bridge Started');
+});
+
+server.on('upgrade', (req, socket, head) => {
+  if (req.url === '/ws') {
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit('connection', ws, req);
+    });
+  } else {
+    socket.destroy();
+  }
+});
+
+app.post('/voice', async (req, res) => {
+  const rawText = String(req.body?.text || '').trim();
+
+  if (!rawText) {
+    return res.status(400).json({
+      error: 'ဖတ်ရန်စာသား မရှိပါ'
+    });
+  }
+
+  const voice =
+    req.body?.voice === 'my-MM-ThihaNeural'
+      ? 'my-MM-ThihaNeural'
+      : 'my-MM-NilarNeural';
+
+  let tts;
+
+  try {
+    const myanmarText = await translateToMyanmar(rawText.slice(0, 450));
+
+    tts = new MsEdgeTTS({
+      connectionTimeoutMs: 10000,
+      synthesisTimeoutMs: 30000
+    });
+
+    await tts.setMetadata(
+      voice,
+      OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3
+    );
+
+    const { audioStream } = tts.toStream(myanmarText);
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'no-store');
+
+    audioStream.on('error', (error) => {
+      console.error('Voice error:', error);
+      tts?.close();
+      if (!res.headersSent) {
+        res.status(502).json({
+          error: 'မြန်မာအသံထုတ်မရပါ'
+        });
+      } else {
+        res.destroy(error);
+      }
+    });
+
+    audioStream.on('end', () => tts?.close());
+    res.on('close', () => tts?.close());
+
+    audioStream.pipe(res);
+
+  } catch (error) {
+    tts?.close();
+    console.error('Voice error:', error);
+
+    if (!res.headersSent) {
+      res.status(502).json({
+        error: String(error?.message || error)
+      });
+    }
+  }
+});
+
+app.post('/connect', async (req, res) => {
+  const username = String(req.body?.username || '')
+    .replace(/^@/, '')
+    .trim();
+
+  if (!username) {
+    return res.status(400).json({
+      error: 'username is required'
+    });
+  }
+
+  if (connecting) {
+    return res.status(409).json({
+      error: 'Connection attempt already in progress'
+    });
+  }
+
+  connecting = true;
+
+  try {
+    if (connection) {
+      try {
+        await connection.disconnect();
+      } catch {}
+    }
+
+    activeUsername = username;
+
+    const options = {};
+    if (process.env.EULER_SIGN_API_KEY) {
+      options.signApiKey = process.env.EULER_SIGN_API_KEY;
+    }
+
+    connection = new TikTokLiveConnection(username, options);
+
+    connection.on('connected', () => {
+      broadcast({
+        type: 'status',
+        connected: true,
+        username
+      });
+    });
+
+    connection.on('disconnected', () => {
+      broadcast({
+        type: 'status',
+        connected: false,
+        username
+      });
+    });
+
+    connection.on('error', (e) => {
+      broadcast({
+        type: 'error',
+        message: String(e?.message || e)
+      });
+    });
+
+    connection.on(WebcastEvent.CHAT, (event) => {
+      broadcast({
+        type: 'comment',
+        username: event?.user?.uniqueId || 'Viewer',
+        nickname: event?.user?.nickname || 'Viewer',
+        text: event?.comment || '',
+        timestamp: Date.now()
+      });
+    });
+
+    await connection.connect();
+
+    broadcast({
+      type: 'status',
+      connected: true,
+      username
+    });
+
+    res.json({
+      ok: true,
+      username,
+      connected: true,
+      websocket: '/ws'
+    });
+
+  } catch (e) {
+    broadcast({
+      type: 'status',
+      connected: false,
+      username,
+      error: String(e?.message || e)
+    });
+
+    res.status(502).json({
+      ok: false,
+      error: String(e?.message || e)
+    });
+
+  } finally {
+    connecting = false;
+  }
+});
+
+app.post('/disconnect', async (_req, res) => {
+  try {
+    if (connection) {
+      await connection.disconnect();
+    }
+
+    connection = null;
+    activeUsername = '';
+
+    broadcast({
+      type: 'status',
+      connected: false,
+      username: ''
+    });
+
+    res.json({ ok: true });
+
+  } catch (e) {
+    res.status(500).json({
+      error: String(e?.message || e)
+    });
+  }
+});
