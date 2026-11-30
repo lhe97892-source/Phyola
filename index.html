@@ -31,7 +31,12 @@
 <div class="card"><h2>Playlist <span id="count" class="small">(0)</span></h2><ul id="list" class="playlist"></ul></div>
 <script>
 const player=document.querySelector('#player'),files=document.querySelector('#files'),list=document.querySelector('#list'),status=document.querySelector('#status'),count=document.querySelector('#count');
-let items=[],current=-1,objectUrl=null;
+const speed=document.querySelector('#speed');
+
+speed.onchange=()=>{
+  player.playbackRate=Number(speed.value);
+};
+  let items=[],current=-1,objectUrl=null;
 function message(t){status.textContent=t}
 function render(){list.innerHTML='';count.textContent='('+items.length+')';items.forEach((it,i)=>{const li=document.createElement('li');if(i===current)li.className='active';const name=document.createElement('span');name.className='name';name.textContent=(i+1)+'. '+it.name;const play=document.createElement('button');play.textContent='Play';play.onclick=()=>playAt(i);const remove=document.createElement('button');remove.textContent='×';remove.className='secondary';remove.onclick=()=>{if(i===current){player.pause();player.removeAttribute('src');if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;current=-1}items.splice(i,1);if(i<current)current--;render()};li.append(name,play,remove);list.append(li)})}
 function playAt(i){if(i<0||i>=items.length){message('Playlist အဆုံးသတ်ပါပြီ။');return}current=i;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(items[i].file);player.src=objectUrl;player.play().catch(()=>message('Video ဖွင့်ရန် Play ကိုနှိပ်ပါ။'));message('ဖွင့်နေသည်: '+items[i].name);render()}
