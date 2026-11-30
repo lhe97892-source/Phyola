@@ -84,6 +84,7 @@ let gameRunning = false;
 
 function startGame(type){
   if(gameRunning) return;
+if(gameTimer) clearInterval(gameTimer);
 
   gameRunning = true;
 
