@@ -96,6 +96,15 @@ let players = [];
 
 function addPlayer(){
   const input = document.getElementById('playerNameInput');
+const racePlayers = document.getElementById('racePlayers');
+const runner = document.createElement('div');
+
+runner.textContent = '🏃 ' + name;
+runner.style.color = 'white';
+runner.style.fontSize = '24px';
+runner.style.margin = '10px 0';
+
+racePlayers.appendChild(runner);
   const list = document.getElementById('playerList');
   const name = input.value.trim();
 
