@@ -65,6 +65,11 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 const status=document.getElementById('status'),feed=document.getElementById('feed'),speak=document.getElementById('speak');let ws;
 const voiceSelect=document.getElementById('voice');
 const speedSelect=document.getElementById('speed');
+document.getElementById('mute').onclick = () => {
+  isMuted = !isMuted;
+  document.getElementById('mute').textContent =
+    isMuted ? '🔇 အသံပိတ်ထားသည်' : '🔊 အသံဖွင့်ထားသည်';
+};
 const speechQueue = [];
 let isMuted = false;
 let speaking = false;
