@@ -65,21 +65,42 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 const status=document.getElementById('status'),feed=document.getElementById('feed'),speak=document.getElementById('speak');let ws;
 const voiceSelect=document.getElementById('voice');
 const speedSelect=document.getElementById('speed');
-document.getElementById('mute').onclick = () => {
- document.getElementById('skip').onclick = () => {
-  speechQueue.shift();
+const speechQueue = [];
+let isMuted = false;
+let speaking = false;
+let audioContext = null;
+let activeSource = null;
 
+document.getElementById('mute').onclick = () => {
+  isMuted = !isMuted;
+
+  if (isMuted) {
+    speechQueue.length = 0;
+    if (activeSource) {
+      try { activeSource.stop(); } catch (e) {}
+    }
+  }
+
+  document.getElementById('mute').textContent =
+    isMuted ? '🔇 အသံပိတ်ထားသည်' : '🔊 အသံဖွင့်ထားသည်';
+};
+
+document.getElementById('skip').onclick = () => {
   if (activeSource) {
-    try {
-      activeSource.stop();
-    } catch (e) {}
+    try { activeSource.stop(); } catch (e) {}
   } else {
+    speechQueue.shift();
     playNext();
   }
 };
-  isMuted = !isMuted;
-  document.getElementById('mute').textContent =
-    isMuted ? '🔇 အသံပိတ်ထားသည်' : '🔊 အသံဖွင့်ထားသည်';
+
+document.getElementById('clear').onclick = () => {
+  speechQueue.length = 0;
+  feed.innerHTML = '';
+
+  if (activeSource) {
+    try { activeSource.stop(); } catch (e) {}
+  }
 };
 const speechQueue = [];
 let isMuted = false;
