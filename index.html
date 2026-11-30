@@ -90,22 +90,13 @@ player.onplay=()=>document.querySelector('#play').textContent='⏸ Pause';player
 document.querySelector('#clear').onclick=()=>{player.pause();player.removeAttribute('src');if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;items=[];current=-1;render();message('Playlist ရှင်းပြီးပါပြီ။')};
 let gameTimer = null;
 let gameRunning = false;
-
-function startGame(type){
 let players = [];
+let runnerRows = [];
 
 function addPlayer(){
   const input = document.getElementById('playerNameInput');
-const racePlayers = document.getElementById('racePlayers');
-const runner = document.createElement('div');
-
-runner.textContent = '🏃 ' + name;
-runner.style.color = 'white';
-runner.style.fontSize = '24px';
-runner.style.margin = '10px 0';
-
-racePlayers.appendChild(runner);
   const list = document.getElementById('playerList');
+  const racePlayers = document.getElementById('racePlayers');
   const name = input.value.trim();
 
   if(!name) return;
@@ -116,63 +107,90 @@ racePlayers.appendChild(runner);
   item.textContent = '🏃 ' + name;
   list.appendChild(item);
 
+  const runner = document.createElement('div');
+  runner.textContent = '🏃 ' + name;
+  runner.style.color = 'white';
+  runner.style.fontSize = '22px';
+  runner.style.margin = '10px 0';
+  runner.style.transition = 'margin-left 0.2s';
+
+  racePlayers.appendChild(runner);
+  runnerRows.push(runner);
+
   input.value = '';
 }
+
+function startGame(type){
   if(gameRunning) return;
-if(gameTimer) clearInterval(gameTimer);
+  if(gameTimer) clearInterval(gameTimer);
+
+  if(players.length === 0){
+    document.getElementById('gameMessage').textContent =
+      'အရင်ဆုံး ကစားသမားနာမည် ထည့်ပါ။';
+    return;
+  }
 
   gameRunning = true;
 
-  const title = document.querySelector('#gameTitle');
-  const msg = document.querySelector('#gameMessage');
-
-  let seconds = 10;
+  const title = document.getElementById('gameTitle');
+  const msg = document.getElementById('gameMessage');
 
   if(type === 'race'){
     title.textContent = '🏃 လူပြေးပြိုင်ပွဲ';
-    msg.textContent = 'ပြိုင်ပွဲစတင်ပါပြီ!';
-  }else if(type === 'tug'){
-    title.textContent = '💪 ကြိုးဆွဲပြိုင်ပွဲ';
-    msg.textContent = 'နှစ်ဖက်အသင်း စတင်ယှဉ်ပြိုင်ပါပြီ!';
+    msg.textContent = 'ပြိုင်ပွဲ စတင်ပါပြီ!';
+
+    runnerRows.forEach(runner => {
+      runner.dataset.progress = 0;
+      runner.style.marginLeft = '0%';
+    });
+
+    gameTimer = setInterval(() => {
+      runnerRows.forEach(runner => {
+        let progress = Number(runner.dataset.progress);
+        if(progress < 100){
+          progress += Math.random() * 5 + 1;
+          runner.dataset.progress = progress;
+          runner.style.marginLeft = Math.min(progress, 100) + '%';
+        }
+      });
+
+      const winnerIndex = runnerRows.findIndex(
+        runner => Number(runner.dataset.progress) >= 100
+      );
+
+      if(winnerIndex !== -1){
+        clearInterval(gameTimer);
+        gameRunning = false;
+        title.textContent = '🏆 အနိုင်ရသူ — ' + players[winnerIndex];
+        msg.textContent = '🎉 ပြိုင်ပွဲပြီးဆုံးပါပြီ။';
+      }
+    }, 200);
+
   }else{
-    title.textContent = '🏆 အတားအဆီးပြိုင်ပွဲ';
-    msg.textContent = 'အတားအဆီးများကို ကျော်ဖြတ်နေပါပြီ!';
-  }
+    title.textContent = type === 'tug'
+      ? '💪 ကြိုးဆွဲပြိုင်ပွဲ'
+      : '🏆 အတားအဆီးပြိုင်ပွဲ';
 
-  gameTimer = setInterval(()=>{
-    seconds--;
+    let seconds = 10;
 
-    msg.textContent = '⏱️ ကျန်ချိန် ' + seconds + ' စက္ကန့်';
+    msg.textContent = 'ပြိုင်ပွဲ စတင်ပါပြီ!';
 
-    if(seconds <= 0){
-      clearInterval(gameTimer);
-      gameRunning = false;
-      title.textContent = '🏆 ပြိုင်ပွဲပြီးဆုံးပါပြီ!';
-   const players const winner = players.length
-  ? players[Math.floor(Math.random() * players.length)]
-  : 'ကစားသမား မရှိပါ';
+    gameTimer = setInterval(() => {
+      seconds--;
+      msg.textContent = '⏱️ ကျန်ချိန် ' + seconds + ' စက္ကန့်';
 
-title.textContent = '🏆 အနိုင်ရသူ — ' + winner;
-msg.textContent = '🎉 ဂုဏ်ယူပါတယ်။ ပြိုင်ပွဲပြီးဆုံးပါပြီ။';
-const winner = players[Math.floor(Math.random() * players.length)];
+      if(seconds <= 0){
+        clearInterval(gameTimer);
+        gameRunning = false;
 
-title.textContent = '🏆 အနိုင်ရသူ — ' + winner;
-msg.textContent = '🎉 ဂုဏ်ယူပါတယ်။ ပြိုင်ပွဲပြီးဆုံးပါပြီ။';
-    }
-  },1000);
-}
-  const title=document.querySelector('#gameTitle');
-  const msg=document.querySelector('#gameMessage');
+        const winner = players[
+          Math.floor(Math.random() * players.length)
+        ];
 
-  if(type==='race'){
-    title.textContent='🏃 လူပြေးပြိုင်ပွဲ';
-    msg.textContent='ပြိုင်ပွဲစတင်ပါပြီ။ အနိုင်ရသူကို စောင့်ကြည့်ပါ။';
-  }else if(type==='tug'){
-    title.textContent='💪 ကြိုးဆွဲပြိုင်ပွဲ';
-    msg.textContent='နှစ်ဖက်အသင်း ကြိုးဆွဲပြိုင်နေပါပြီ။';
-  }else{
-    title.textContent='🏆 အတားအဆီးပြိုင်ပွဲ';
-    msg.textContent='ပြိုင်ပွဲဝင်တွေ အတားအဆီးကို ကျော်ဖြတ်နေပါပြီ။';
+        title.textContent = '🏆 အနိုင်ရသူ — ' + winner;
+        msg.textContent = '🎉 ပြိုင်ပွဲပြီးဆုံးပါပြီ။';
+      }
+    }, 1000);
   }
 }
   
