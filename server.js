@@ -184,7 +184,22 @@ document.getElementById('disconnect').onclick=async()=>{
   connectSocket();
 };
 
-document.getElementById('test').onclick=()=>{
+document.getElementById('test').onclick = async () => {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+    }
+
+    await audioContext.resume();
+
+    say('မင်္ဂလာပါ။ StreamHub မြန်မာအသံ စမ်းသပ်ခြင်း ဖြစ်ပါတယ်။', null);
+  } catch (error) {
+    status.textContent = 'အသံဖွင့်ခွင့် အမှား: ' + error.message;
+  }
+};
   say('မင်္ဂလာပါ။ StreamHub မြန်မာအသံ စမ်းသပ်ခြင်း ဖြစ်ပါတယ်။',null);
 };
 </script></html>`;
