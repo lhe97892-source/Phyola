@@ -17,6 +17,13 @@
   font-size:48px;
   letter-spacing:8px;
   padding:12px;
+  display:inline-block;
+  animation:runMove 0.6s infinite alternate;
+}
+
+@keyframes runMove{
+  0%{transform:translateX(-100px)}
+  100%{transform:translateX(100px)}
 }
   .game-characters{
   animation:runMove 1s infinite alternate;
