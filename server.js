@@ -1,4 +1,4 @@
-Amenimport express from 'express';
+import express from 'express';
 import { WebSocketServer } from 'ws';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
@@ -43,11 +43,9 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 <label>မြန်မာအသံ</label>
 
 <select id="voice">
-<option value="my-MM-NilarNeural">အမျိုးသမီးအသံ - Nilar</option>
-<option value="my-MM-ThihaNeural">အမျိုးသားအသံ - Thiha</option>
+  <option value="my-MM-NilarNeural">အမျိုးသမီးအသံ - Nilar</option>
+  <option value="my-MM-ThihaNeural">အမျိုးသားအသံ - Thiha</option>
 </select>
-</select>
-</label>
 
 <button id="test">မြန်မာအသံ စမ်းသပ်ရန်</button><button id="disconnect">Disconnect</button><!-- <button id="test">Test voice</button> --><p class="status" id="status">Disconnected</p><label><input id="speak" type="checkbox" checked style="width:auto"> Speak new comments</label><!-- <button id="test">Test voice</button> --><p class="muted">Browser voice is a test feature. For a LIVE overlay, StreamHub frontend must still be connected to this bridge.</p></div><div class="card feed" id="feed"></div></main>
 <script>
