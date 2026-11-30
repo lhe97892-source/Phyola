@@ -200,8 +200,6 @@ document.getElementById('test').onclick = async () => {
     status.textContent = 'အသံဖွင့်ခွင့် အမှား: ' + error.message;
   }
 };
-  say('မင်္ဂလာပါ။ StreamHub မြန်မာအသံ စမ်းသပ်ခြင်း ဖြစ်ပါတယ်။',null);
-};
 </script></html>`;
 
 app.get('/', (_req, res) => {
