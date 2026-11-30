@@ -113,7 +113,11 @@ if(gameTimer) clearInterval(gameTimer);
       clearInterval(gameTimer);
       gameRunning = false;
       title.textContent = '🏆 ပြိုင်ပွဲပြီးဆုံးပါပြီ!';
-      msg.textContent = '👏 ပြိုင်ပွဲပြီးဆုံးသွားပါပြီ။';
+   const players = ['Player 1 🍎', 'Player 2 🍊', 'Player 3 🍌'];
+const winner = players[Math.floor(Math.random() * players.length)];
+
+title.textContent = '🏆 အနိုင်ရသူ — ' + winner;
+msg.textContent = '🎉 ဂုဏ်ယူပါတယ်။ ပြိုင်ပွဲပြီးဆုံးပါပြီ။';
     }
   },1000);
 }
