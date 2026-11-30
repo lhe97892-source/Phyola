@@ -342,8 +342,9 @@ app.post('/connect', async (req, res) => {
     connection.on(WebcastEvent.CHAT, (event) => {
   console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
 
-  const commentText = String(event?.comment || '').trim();
-
+  const commentText = String(
+  event?.comment || event?.content || ''
+).trim();
   if (!commentText) {
     console.log('CHAT EVENT RECEIVED BUT COMMENT IS EMPTY');
     return;
