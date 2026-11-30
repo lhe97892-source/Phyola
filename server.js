@@ -52,52 +52,67 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 const status=document.getElementById('status'),feed=document.getElementById('feed'),speak=document.getElementById('speak');let ws;
 const voiceSelect=document.getElementById('voice');
 const speechQueue=[];
-let speaking=false;
-const player=new Audio();
+const speechQueue = [];
+let speaking = false;
+let audioContext = null;
 
-function say(text,el){
-  if(speechQueue.length>=20) speechQueue.shift();
-  speechQueue.push({text,el});
+function say(text, el) {
+  if (speechQueue.length >= 20) speechQueue.shift();
+  speechQueue.push({ text, el });
   playNext();
 }
 
-async function playNext(){
-  if(speaking || !speechQueue.length) return;
-  speaking=true;
-  const item=speechQueue.shift();
-  let objectUrl=null;
+async function playNext() {
+  if (speaking || !speechQueue.length) return;
+  speaking = true;
+  const item = speechQueue.shift();
 
-  try{
-    const response=await fetch('/voice',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        text:item.text,
-        voice:voiceSelect.value
+  try {
+    const response = await fetch('/voice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: item.text,
+        voice: voiceSelect.value
       })
     });
 
-    if(!response.ok){
-      const data=await response.json().catch(()=>({}));
-      throw new Error(data.error||'အသံထုတ်မရပါ');
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || 'အသံထုတ်မရပါ');
     }
 
-    const blob=await response.blob();
-    objectUrl=URL.createObjectURL(blob);
-    player.src=objectUrl;
-    await player.play();
+    const blob = await response.blob();
+    const bytes = await blob.arrayBuffer();
 
-    await new Promise(resolve=>{
-      player.onended=resolve;
-      player.onerror=resolve;
+    if (!audioContext) {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        throw new Error('ဒီ Browser မှာ အသံဖွင့်စနစ် မရပါ');
+      }
+      audioContext = new AudioContextClass();
+    }
+
+    if (audioContext.state === 'suspended') {
+      await audioContext.resume();
+    }
+
+    const audioBuffer = await audioContext.decodeAudioData(bytes);
+    const source = audioContext.createBufferSource();
+    source.buffer = audioBuffer;
+    source.connect(audioContext.destination);
+
+    await new Promise(resolve => {
+      source.onended = resolve;
+      source.start(0);
     });
 
-  }catch(error){
-    status.textContent='အသံဖတ်စနစ် အမှား: '+error.message;
-  }finally{
-    if(objectUrl) URL.revokeObjectURL(objectUrl);
-    speaking=false;
-    playNext();
+  } catch (error) {
+    status.textContent = 'အသံဖတ်စနစ် အမှား: ' + error.message;
+  } finally {
+    speaking = false;
+    if (speechQueue.length) playNext();
   }
 }
 function connectSocket(){
