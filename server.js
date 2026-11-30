@@ -340,14 +340,26 @@ app.post('/connect', async (req, res) => {
     });
 
     connection.on(WebcastEvent.CHAT, (event) => {
-      broadcast({
-        type: 'comment',
-        username: event?.user?.uniqueId || 'Viewer',
-        nickname: event?.user?.nickname || 'Viewer',
-        text: event?.comment || '',
-        timestamp: Date.now()
-      });
-    });
+  console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
+
+  const commentText = String(event?.comment || '').trim();
+
+  if (!commentText) {
+    console.log('CHAT EVENT RECEIVED BUT COMMENT IS EMPTY');
+    return;
+  }
+
+  const commentData = {
+    type: 'comment',
+    username: event?.user?.uniqueId || 'Viewer',
+    nickname: event?.user?.nickname || 'Viewer',
+    text: commentText,
+    timestamp: Date.now()
+  };
+
+  console.log('BROADCAST COMMENT:', commentData);
+  broadcast(commentData);
+});
 
     await connection.connect();
 
