@@ -13,7 +13,19 @@
   text-align:center;
   min-height:150px;
 }
-#gameTitle{color:#fff}
+.game-characters{
+  font-size:48px;
+  letter-spacing:8px;
+  padding:12px;
+}
+  .game-characters{
+  animation:runMove 1s infinite alternate;
+}
+@keyframes runMove{
+  from{transform:translateX(-8px)}
+  to{transform:translateX(8px)}
+}
+  #gameTitle{color:#fff}
 #gameMessage{color:#aeb8ce}
 </style>
 </head>
