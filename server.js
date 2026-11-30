@@ -48,7 +48,11 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 
 </select>
 
-<button id="test">မြန်မာအသံ စမ်းသပ်ရန်</button><button id="disconnect">Disconnect</button><!-- <button id="test">Test voice</button> --><p class="status" id="status">Disconnected</p><label><input id="speak" type="checkbox" checked style="width:auto"> Speak new comments</label><!-- <button id="test">Test voice</button> --><p class="muted">Browser voice is a test feature. For a LIVE overlay, StreamHub frontend must still be connected to this bridge.</p></div><div class="card feed" id="feed"></div></main>
+<button id="test">မြန်မာအသံ စမ်းသပ်ရန်</button><button id="disconnect">Disconnect</button><!-- <button id="test">Test voice</button> --><p class="status" id="status">Disconnected</p><label><input id="speak" type="checkbox" checked style="width:auto"> Speak new comments</label><!-- <button id="test">Test voice</button> --><p class="muted">Browser voice is a test feature. For a LIVE overlay, StreamHub frontend must still be connected to this bridge.</p></div><div class="card">
+  <button id="mute">🔇 အသံပိတ် / ဖွင့်</button>
+  <button id="skip">⏭️ Comment ကျော်ရန်</button>
+  <button id="clear">🗑️ Comment အကုန်ရှင်းရန်</button>
+</div><div class="card feed" id="feed"></div></main>
 <button id="testComment">Comment စမ်းသပ်ရန်</button>
 <label>အသံအမြန်နှုန်း</label>
 <select id="speed">
