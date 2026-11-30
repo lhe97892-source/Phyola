@@ -71,6 +71,7 @@ let speaking = false;
 let audioContext = null;
 let activeSource = null;
 function say(text, el) {
+  if (isMuted) return;
   if (speechQueue.length >= 20) speechQueue.shift();
   speechQueue.push({ text, el });
   playNext();
