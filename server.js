@@ -159,9 +159,10 @@ async function playNext() {
 
   } catch (error) {
     status.textContent = 'အသံဖတ်စနစ် အမှား: ' + error.message;
-  } finally {
+} finally {
     speaking = false;
-    if (speechQueue.length) playNext();
+    activeSource = null;
+    if (!isMuted && speechQueue.length) playNext();
   }
 }
 function connectSocket(){
