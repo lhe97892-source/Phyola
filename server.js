@@ -102,11 +102,6 @@ document.getElementById('clear').onclick = () => {
     try { activeSource.stop(); } catch (e) {}
   }
 };
-const speechQueue = [];
-let isMuted = false;
-let speaking = false;
-let audioContext = null;
-let activeSource = null;
 function say(text, el) {
   if (isMuted) return;
   if (speechQueue.length >= 20) speechQueue.shift();
