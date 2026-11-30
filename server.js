@@ -120,6 +120,7 @@ async function playNext() {
 
     const audioBuffer = await audioContext.decodeAudioData(bytes);
     const source = audioContext.createBufferSource();
+   activeSource = source;
     source.buffer = audioBuffer;
     source.playbackRate.value = Number(speedSelect.value || 1);
     source.connect(audioContext.destination);
