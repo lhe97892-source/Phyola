@@ -52,6 +52,7 @@ const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content=
 <script>
 const status=document.getElementById('status'),feed=document.getElementById('feed'),speak=document.getElementById('speak');let ws;
 const voiceSelect=document.getElementById('voice');
+const speedSelect=document.getElementById('speed');
 const speechQueue = [];
 let speaking = false;
 let audioContext = null;
