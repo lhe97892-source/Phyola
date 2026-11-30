@@ -12,7 +12,18 @@
 <div class="card">
 <video id="player" controls playsinline></video>
 <div class="controls"><button id="prev" class="secondary">⏮ Previous</button><button id="play">▶ Play</button><button id="next">Next ⏭</button></div>
-<div class="row"><label class="pick" for="files">＋ Video ရွေးထည့်ရန်</label><input id="files" class="file" type="file" accept="video/*" multiple><button class="secondary" id="clear">Playlist ရှင်းရန်</button></div>
+<div class="row">
+  <label for="speed">🎚 Video အမြန်နှုန်း</label>
+  <select id="speed">
+    <option value="0.5">0.5x အနှေး</option>
+    <option value="0.75">0.75x</option>
+    <option value="1" selected>1x ပုံမှန်</option>
+    <option value="1.25">1.25x</option>
+    <option value="1.5">1.5x</option>
+    <option value="2">2x မြန်</option>
+  </select>
+</div>
+  <div class="row"><label class="pick" for="files">＋ Video ရွေးထည့်ရန်</label><input id="files" class="file" type="file" accept="video/*" multiple><button class="secondary" id="clear">Playlist ရှင်းရန်</button></div>
 <div class="row"><label class="toggle"><input id="auto" type="checkbox" checked> Auto-play next</label><label class="toggle"><input id="loop" type="checkbox"> Loop playlist</label></div>
 <div class="status" id="status">Video များရွေးပြီး စတင်ပါ။</div>
 <p class="small">Video များကို ဖုန်း/တက်ဘလက်မှ ရွေးချယ်ပြီး ဒီ browser session အတွင်း ဖွင့်ပါမည်။ Upload မလုပ်ပါ။ Video ဖွင့်နေစဉ် စာမျက်နှာကို မပိတ်ပါနှင့်။</p>
