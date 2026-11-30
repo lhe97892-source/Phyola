@@ -66,6 +66,17 @@ const status=document.getElementById('status'),feed=document.getElementById('fee
 const voiceSelect=document.getElementById('voice');
 const speedSelect=document.getElementById('speed');
 document.getElementById('mute').onclick = () => {
+ document.getElementById('skip').onclick = () => {
+  speechQueue.shift();
+
+  if (activeSource) {
+    try {
+      activeSource.stop();
+    } catch (e) {}
+  } else {
+    playNext();
+  }
+};
   isMuted = !isMuted;
   document.getElementById('mute').textContent =
     isMuted ? '🔇 အသံပိတ်ထားသည်' : '🔊 အသံဖွင့်ထားသည်';
