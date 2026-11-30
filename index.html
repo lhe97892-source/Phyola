@@ -88,6 +88,23 @@ let gameTimer = null;
 let gameRunning = false;
 
 function startGame(type){
+let players = [];
+
+function addPlayer(){
+  const input = document.getElementById('playerNameInput');
+  const list = document.getElementById('playerList');
+  const name = input.value.trim();
+
+  if(!name) return;
+
+  players.push(name);
+
+  const item = document.createElement('div');
+  item.textContent = '🏃 ' + name;
+  list.appendChild(item);
+
+  input.value = '';
+}
   if(gameRunning) return;
 if(gameTimer) clearInterval(gameTimer);
 
