@@ -29,7 +29,16 @@
 <p class="small">Video များကို ဖုန်း/တက်ဘလက်မှ ရွေးချယ်ပြီး ဒီ browser session အတွင်း ဖွင့်ပါမည်။ Upload မလုပ်ပါ။ Video ဖွင့်နေစဉ် စာမျက်နှာကို မပိတ်ပါနှင့်။</p>
 </div>
 <div class="card"><h2>Playlist <span id="count" class="small">(0)</span></h2><ul id="list" class="playlist"></ul></div>
-<script>
+<div class="card" id="gameStudio">
+  <h2>🎮 StreamHub Game Studio</h2>
+  <p>ဂိမ်းပြိုင်ပွဲရွေးပါ။</p>
+  <button onclick="startGame('race')">🏃 ပြေးပြိုင်ပွဲ</button>
+  <button onclick="startGame('tug')">💪 ကြိုးဆွဲပြိုင်ပွဲ</button>
+  <button onclick="startGame('obstacle')">🏆 အတားအဆီးပြိုင်ပွဲ</button>
+  <h3 id="gameTitle">ဂိမ်းအဆင်သင့်ဖြစ်ပါပြီ</h3>
+  <p id="gameMessage">ပြိုင်ပွဲစတင်ရန် ရွေးချယ်ပါ။</p>
+</div>
+  <script>
 const player=document.querySelector('#player'),files=document.querySelector('#files'),list=document.querySelector('#list'),status=document.querySelector('#status'),count=document.querySelector('#count');
 const speed=document.querySelector('#speed');
 
