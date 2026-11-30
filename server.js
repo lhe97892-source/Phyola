@@ -36,10 +36,16 @@ const wss = new WebSocketServer({ noServer: true });
 
 const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamHub TikTok Bridge</title>
 <style>body{font-family:system-ui;background:#10131b;color:#f3f5f9;margin:0;padding:18px}main{max-width:720px;margin:auto}h1{margin:.3em 0;color:#b9c8ff}p{color:#bac1d1}.card{background:#1b2130;padding:16px;border-radius:14px;margin:14px 0}input,button{font:inherit;padding:12px;border-radius:9px;border:0}input{width:min(60%,280px);background:#fff}button{background:#647cff;color:white;font-weight:700;margin:4px;cursor:pointer}.status{font-weight:700}.feed{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.comment{background:#252d3f;padding:10px;border-radius:10px;overflow-wrap:anywhere}.who{color:#aebfff;font-weight:700}.muted{font-size:13px;color:#a8b1c3}</style>
-<main><h1>StreamHub TikTok Bridge</h1><p>Test LIVE chat connection and browser voice from this page.</p><div class="card"><input id="user" placeholder="TikTok LIVE username (no @)" autocomplete="off"><label>မြန်မာအသံ
-<button id="connect">Connect</button><select id="voice">
+<main><h1>StreamHub TikTok Bridge</h1><p>Test LIVE chat connection and browser voice from this page.</p><div class="card"><input id="user" placeholder="TikTok LIVE username (no @)" autocomplete="off">
+
+<button id="connect">Connect</button>
+
+<label>မြန်မာအသံ</label>
+
+<select id="voice">
 <option value="my-MM-NilarNeural">အမျိုးသမီးအသံ - Nilar</option>
 <option value="my-MM-ThihaNeural">အမျိုးသားအသံ - Thiha</option>
+</select>
 </select>
 </label>
 
