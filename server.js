@@ -110,7 +110,7 @@ function say(text, el) {
 }
 
 async function playNext() {
-  if (speaking || !speechQueue.length) return;
+  if (isMuted || speaking || !speechQueue.length) return;
   speaking = true;
   const item = speechQueue.shift();
 
