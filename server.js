@@ -66,6 +66,7 @@ const status=document.getElementById('status'),feed=document.getElementById('fee
 const voiceSelect=document.getElementById('voice');
 const speedSelect=document.getElementById('speed');
 const speechQueue = [];
+let isMuted = false;
 let speaking = false;
 let audioContext = null;
 
