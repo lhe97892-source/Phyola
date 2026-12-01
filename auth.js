@@ -55,7 +55,12 @@ function setCookie(res, token) {
 
 export async function requireLogin(req, res, next) {
   try {
-    const token = req.cookies?.[COOKIE_NAME];
+    const cookieHeader = req.headers.cookie || "";
+const token = cookieHeader
+  .split(";")
+  .map(part => part.trim())
+  .find(part => part.startsWith(COOKIE_NAME + "="))
+  ?.slice(COOKIE_NAME.length + 1);
 
     if (!token) {
       return res.status(401).json({ error: "Login required" });
