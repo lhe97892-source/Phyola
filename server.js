@@ -298,17 +298,6 @@ function broadcast(data) {
     if (c.readyState === 1) c.send(packet);
   }
 }
-
-wss.on('connection', (ws) => {
-  clients.add(ws);
-  ws.send(JSON.stringify({
-    type: 'status',
-    connected: !!connection?.isConnected,
-    username: activeUsername
-  }));
-  ws.on('close', () => clients.delete(ws));
-});
-
 const server = app.listen(process.env.PORT || 3000, () => {
   console.log('StreamHub Bridge Started');
 });
