@@ -32,4 +32,12 @@ player.onended=()=>{if(document.querySelector('#auto').checked){if(current+1<ite
 player.onplay=()=>document.querySelector('#play').textContent='⏸ Pause';player.onpause=()=>document.querySelector('#play').textContent='▶ Play';
 document.querySelector('#clear').onclick=()=>{player.pause();player.removeAttribute('src');if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;items=[];current=-1;render();message('Playlist ရှင်းပြီးပါပြီ။')};
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));}</script></body></html>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.warn);
+  });
+}
+</script>
+</body>
+</html>                                            
