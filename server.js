@@ -328,7 +328,7 @@ wss.on('connection', (ws) => {
   });
 });
 
-app.post('/voice', async (req, res) => {
+app.post('/voice', requireLogin, async (req, res) => {
   const rawText = String(req.body?.text || '').trim();
 
   if (!rawText) {
