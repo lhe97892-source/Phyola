@@ -505,7 +505,7 @@ app.post('/connect', requireLogin, async (req, res) => {
   }
 });
 
-app.post('/disconnect', async (_req, res) => {
+app.post('/disconnect', requireLogin, async (_req, res) => {
   try {
     if (connection) {
       await connection.disconnect();
