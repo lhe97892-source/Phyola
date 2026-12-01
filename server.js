@@ -377,6 +377,9 @@ function broadcast(data) {
     if (c.readyState === 1) c.send(packet);
   }
 }
+app.get('/', requireLogin, (_req, res) => {
+  res.type('html').send(dashboard);
+});
 const server = app.listen(process.env.PORT || 3000, () => {
   console.log('StreamHub Bridge Started');
 });
