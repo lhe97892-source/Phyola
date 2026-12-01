@@ -329,8 +329,24 @@ async function sendAuth(action){
 </body>
 </html>`);
 });
-app.get('/', (_req, res) => {
-  res.type('html').send(dashboard);
+app.get('/', (req, res) => {
+  const cookieHeader = req.headers.cookie || '';
+  const token = cookieHeader
+    .split(';')
+    .map(part => part.trim())
+    .find(part => part.startsWith('streamhub_session='))
+    ?.slice('streamhub_session='.length);
+
+  try {
+    if (!token || !process.env.SESSION_SECRET) {
+      throw new Error('Login required');
+    }
+
+    jwt.verify(token, process.env.SESSION_SECRET);
+    res.type('html').send(dashboard);
+  } catch {
+    res.redirect('/login');
+  }
 });
 
 app.get('/health', (_req, res) => {
