@@ -391,7 +391,7 @@ app.post('/voice', async (req, res) => {
   }
 });
 
-app.post('/connect', async (req, res) => {
+app.post('/connect', requireLogin, async (req, res) => {
   const username = String(req.body?.username || '')
     .replace(/^@/, '')
     .trim();
