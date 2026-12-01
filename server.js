@@ -301,14 +301,6 @@ function broadcast(data) {
 const server = app.listen(process.env.PORT || 3000, () => {
   console.log('StreamHub Bridge Started');
 });
-const wss = new WebSocketServer({
-  server,
-  path: '/ws'
-});
-
-const server = app.listen(process.env.PORT || 3000, () => {
-  console.log('StreamHub Bridge Started');
-});
 
 const wss = new WebSocketServer({
   server,
@@ -324,7 +316,9 @@ wss.on('connection', (ws) => {
     username: activeUsername
   }));
 
-  ws.on('close', () => clients.delete(ws));
+  ws.on('close', () => {
+    clients.delete(ws);
+  });
 
   ws.on('error', (error) => {
     console.error('WebSocket error:', error);
