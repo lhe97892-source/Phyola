@@ -101,5 +101,114 @@ if ("serviceWorker" in navigator) {
   };
 })();
 </script>
+<div class="card" id="characterStudio">
+  <h2>🎭 StreamHub Character Studio</h2>
+  <p>ကိုယ်ပိုင် အသီးခေါင်းဇာတ်ကောင် ဖန်တီးပါ။</p>
+
+  <label>ဇာတ်ကောင်အမည်</label>
+  <input id="charName" placeholder="ဥပမာ - မောင်သရက်" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
+
+  <label>ခေါင်းပုံစံ</label>
+  <select id="charFruit" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
+    <option value="🥭">သရက်သီး</option>
+    <option value="🍎">ပန်းသီး</option>
+    <option value="🍊">လိမ္မော်သီး</option>
+    <option value="🍉">ဖရဲသီး</option>
+    <option value="🍓">စတော်ဘယ်ရီ</option>
+    <option value="🥥">အုန်းသီး</option>
+    <option value="🍍">နာနတ်သီး</option>
+  </select>
+
+  <label>အဝတ်အစား</label>
+  <select id="charClothes" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
+    <option>မြန်မာရိုးရာဝတ်စုံ</option>
+    <option>အနက်ရောင်ဝတ်စုံ</option>
+    <option>အဖြူရောင်ဝတ်စုံ</option>
+    <option>စစ်ဝတ်စုံ</option>
+    <option>ခေတ်ပေါ်ဝတ်စုံ</option>
+  </select>
+
+  <div style="text-align:center;background:#253450;border-radius:14px;padding:20px;margin:12px 0">
+    <div id="charPreview" style="font-size:75px">🥭</div>
+    <h3 id="charPreviewName">ဇာတ်ကောင်အသစ်</h3>
+    <p id="charPreviewClothes">မြန်မာရိုးရာဝတ်စုံ</p>
+  </div>
+
+  <button id="charCreate">ဇာတ်ကောင်ဖန်တီးမည်</button>
+  <button id="charClear" class="secondary">ရှင်းလင်းမည်</button>
+
+  <h3>📚 သိမ်းထားသော ဇာတ်ကောင်များ</h3>
+  <div id="charSaved">မရှိသေးပါ။</div>
+</div>
+
+<script>
+(() => {
+  const name = document.getElementById("charName");
+  const fruit = document.getElementById("charFruit");
+  const clothes = document.getElementById("charClothes");
+  const preview = document.getElementById("charPreview");
+  const previewName = document.getElementById("charPreviewName");
+  const previewClothes = document.getElementById("charPreviewClothes");
+  const saved = document.getElementById("charSaved");
+
+  let characters = [];
+
+  function updatePreview() {
+    preview.textContent = fruit.value;
+    previewName.textContent = name.value.trim() || "ဇာတ်ကောင်အသစ်";
+    previewClothes.textContent = clothes.value;
+  }
+
+  function renderSaved() {
+    saved.innerHTML = "";
+    if (!characters.length) {
+      saved.textContent = "မရှိသေးပါ။";
+      return;
+    }
+
+    characters.forEach((c, i) => {
+      const item = document.createElement("div");
+      item.style.cssText = "padding:12px;border-bottom:1px solid #39445d";
+      const title = document.createElement("strong");
+      title.textContent = c.fruit + " " + c.name;
+      const detail = document.createElement("p");
+      detail.textContent = c.clothes;
+      const remove = document.createElement("button");
+      remove.className = "secondary";
+      remove.textContent = "ဖျက်မည်";
+      remove.onclick = () => {
+        characters.splice(i, 1);
+        renderSaved();
+      };
+      item.append(title, detail, remove);
+      saved.append(item);
+    });
+  }
+
+  name.oninput = updatePreview;
+  fruit.onchange = updatePreview;
+  clothes.onchange = updatePreview;
+
+  document.getElementById("charCreate").onclick = () => {
+    characters.push({
+      name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
+      fruit: fruit.value,
+      clothes: clothes.value
+    });
+    renderSaved();
+    updatePreview();
+  };
+
+  document.getElementById("charClear").onclick = () => {
+    name.value = "";
+    fruit.selectedIndex = 0;
+    clothes.selectedIndex = 0;
+    updatePreview();
+  };
+
+  updatePreview();
+  renderSaved();
+})();
+</script>
 </body>
-</html>                                            
+</html>
