@@ -317,6 +317,15 @@ const wss = new WebSocketServer({
   path: '/ws'
 });
 
+const server = app.listen(process.env.PORT || 3000, () => {
+  console.log('StreamHub Bridge Started');
+});
+
+const wss = new WebSocketServer({
+  server,
+  path: '/ws'
+});
+
 wss.on('connection', (ws) => {
   clients.add(ws);
 
@@ -327,15 +336,11 @@ wss.on('connection', (ws) => {
   }));
 
   ws.on('close', () => clients.delete(ws));
-});
-server.on('upgrade', (req, socket, head) => {
-  if (req.url === '/ws') {
-    wss.handleUpgrade(req, socket, head, (ws) => {
-      wss.emit('connection', ws, req);
-    });
-  } else {
-    socket.destroy();
-  }
+
+  ws.on('error', (error) => {
+    console.error('WebSocket error:', error);
+    clients.delete(ws);
+  });
 });
 
 app.post('/voice', async (req, res) => {
