@@ -29,6 +29,7 @@ async function translateToMyanmar(text) {
   return translated;
 }
 app.use(express.json());
+app.use('/auth', authRouter);
 let connection = null;
 let activeUsername = '';
 let connecting = false;
