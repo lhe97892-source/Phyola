@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import express from 'express';
 import { WebSocketServer } from 'ws';
 import jwt from 'jsonwebtoken';
@@ -377,7 +378,16 @@ function broadcast(data) {
     if (c.readyState === 1) c.send(packet);
   }
 }
-app.get('/', requireLogin, (_req, res) => {
+app.get('/', requireLogin, async (_req, res) => {
+  try {
+    const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+    res.type('html').send(html);
+  } catch (error) {
+    console.error('Home page error:', error);
+    res.status(500).send('StreamHub Mya index.html ကို ဖတ်မရပါ');
+  }
+});
+app.get('/bridge', requireLogin, (_req, res) => {
   res.type('html').send(dashboard);
 });
 const server = app.listen(process.env.PORT || 3000, () => {
