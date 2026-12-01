@@ -151,7 +151,7 @@ if ("serviceWorker" in navigator) {
   const previewClothes = document.getElementById("charPreviewClothes");
   const saved = document.getElementById("charSaved");
 
-  let characters = [];
+  let characters = JSON.parse(localStorage.getItem("streamhubCharacters") || "[]");
 
   function updatePreview() {
     preview.textContent = fruit.value;
@@ -177,7 +177,8 @@ if ("serviceWorker" in navigator) {
       remove.className = "secondary";
       remove.textContent = "ဖျက်မည်";
       remove.onclick = () => {
-        characters.splice(i, 1);
+                characters.splice(i, 1);
+        localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
         renderSaved();
       };
       item.append(title, detail, remove);
@@ -195,6 +196,7 @@ if ("serviceWorker" in navigator) {
       fruit: fruit.value,
       clothes: clothes.value
     });
+        localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
     renderSaved();
     updatePreview();
   };
