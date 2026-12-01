@@ -282,7 +282,53 @@ document.getElementById('testComment').onclick = async () => {
   }
 };
 </script></html>`;
-
+app.get('/login', (_req, res) => {
+  res.type('html').send(`<!doctype html>
+<html lang="my">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamHub Mya Login</title>
+<style>
+body{font-family:Arial;background:#10131b;color:white;padding:25px}
+main{max-width:400px;margin:60px auto;background:#1b2130;padding:24px;border-radius:16px}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border:0;border-radius:9px;font-size:16px}
+button{background:#647cff;color:white;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h2>🌙 StreamHub Mya</h2>
+<p>ကိုယ်ပိုင်အကောင့် ဖွင့်ရန် သို့မဟုတ် Login ဝင်ရန်</p>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="sendAuth('register')">အကောင့်အသစ်ဖွင့်မည်</button>
+<button onclick="sendAuth('login')">Login ဝင်မည်</button>
+<p id="message"></p>
+</main>
+<script>
+async function sendAuth(action){
+ const message=document.getElementById('message');
+ try{
+  const response=await fetch('/auth/'+action,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   credentials:'same-origin',
+   body:JSON.stringify({
+    username:document.getElementById('username').value,
+    password:document.getElementById('password').value
+   })
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'မအောင်မြင်ပါ');
+  location.href='/';
+ }catch(error){
+  message.textContent=error.message;
+ }
+}
+</script>
+</body>
+</html>`);
+});
 app.get('/', (_req, res) => {
   res.type('html').send(dashboard);
 });
