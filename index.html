@@ -39,5 +39,67 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<div class="card" id="gameStudio">
+  <h2>🎮 StreamHub Game Studio</h2>
+  <p>Tap Challenge — စက္ကန့် ၃၀ အတွင်း အမှတ်များများရအောင် ကစားပါ။</p>
+  <h3>အမှတ်: <span id="gameScore">0</span></h3>
+  <h3>အချိန်: <span id="gameTime">30</span> စက္ကန့်</h3>
+  <button id="gameStart">စတင်ကစားမည်</button>
+  <button id="gameTap" disabled>👆 TAP!</button>
+  <button id="gameReset" class="secondary">ပြန်စမည်</button>
+  <p id="gameStatus">စတင်ကစားရန် နှိပ်ပါ။</p>
+</div>
+
+<script>
+(() => {
+  let score = 0;
+  let time = 30;
+  let timer = null;
+  let running = false;
+
+  const scoreEl = document.getElementById("gameScore");
+  const timeEl = document.getElementById("gameTime");
+  const statusEl = document.getElementById("gameStatus");
+  const tapBtn = document.getElementById("gameTap");
+
+  document.getElementById("gameStart").onclick = () => {
+    if (running) return;
+    score = 0;
+    time = 30;
+    running = true;
+    scoreEl.textContent = score;
+    timeEl.textContent = time;
+    tapBtn.disabled = false;
+    statusEl.textContent = "ကစားနေပါပြီ!";
+    timer = setInterval(() => {
+      time--;
+      timeEl.textContent = time;
+      if (time <= 0) {
+        clearInterval(timer);
+        running = false;
+        tapBtn.disabled = true;
+        statusEl.textContent = "ပြီးဆုံးပါပြီ။ သင့်အမှတ်: " + score;
+      }
+    }, 1000);
+  };
+
+  tapBtn.onclick = () => {
+    if (!running) return;
+    score++;
+    scoreEl.textContent = score;
+  };
+
+  document.getElementById("gameReset").onclick = () => {
+    clearInterval(timer);
+    running = false;
+    score = 0;
+    time = 30;
+    scoreEl.textContent = 0;
+    timeEl.textContent = 30;
+    tapBtn.disabled = true;
+    statusEl.textContent = "ပြန်စရန် အသင့်ဖြစ်ပါပြီ။";
+  };
+})();
+</script>
 </body>
 </html>                                            
