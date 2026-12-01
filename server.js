@@ -1,6 +1,6 @@
 import express from 'express';
 import { WebSocketServer } from 'ws';
-import authRouter from './auth.js';
+import authRouter, { requireLogin } from './auth.js';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 const app = express();const MYANMAR_TEXT = /[\u1000-\u109F\uAA60-\uAA7F]/u;
