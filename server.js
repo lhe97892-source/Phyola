@@ -166,38 +166,46 @@ async function playNext() {
   }
 }
 function connectSocket(){
-  if(ws&&ws.readyState===1)return;
-  ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws');
+  if(ws && ws.readyState === 1) return;
 
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(protocol + '//' + location.host + '/ws');
 
-    const d=JSON.parse(e.data);
+  ws.onmessage = (e) => {
+    const d = JSON.parse(e.data);
 
-    if(d.type==='status'){
-      status.textContent=d.connected?'Connected: @'+d.username:'Disconnected';
-      status.style.color=d.connected?'#73e6a0':'#ffb3b3';
+    if(d.type === 'status'){
+      status.textContent = d.connected
+        ? 'Connected: @' + d.username
+        : 'Disconnected';
 
-    }else if(d.type==='comment'){
-      const el=document.createElement('div');
-      el.className='comment';
+      status.style.color = d.connected ? '#73e6a0' : '#ffb3b3';
 
-      const who=document.createElement('span');
-      who.className='who';
-      who.textContent='@'+d.username;
+    } else if(d.type === 'comment'){
+      const el = document.createElement('div');
+      el.className = 'comment';
 
-      const body=document.createElement('div');
-      body.textContent=d.text;
+      const who = document.createElement('span');
+      who.className = 'who';
+      who.textContent = '@' + d.username;
 
-      el.append(who,body);
+      const body = document.createElement('div');
+      body.textContent = d.text;
+
+      el.append(who, body);
       feed.prepend(el);
 
-      if(speak.checked)say(d.text,el);
+      if(speak.checked) say(d.text, el);
 
-    }else if(d.type==='error'){
-      status.textContent='Error: '+d.message;
+    } else if(d.type === 'error'){
+      status.textContent = 'Error: ' + d.message;
     }
   };
-}
 
+  ws.onclose = () => {
+    status.textContent = 'WebSocket ပြတ်တောက်သွားသည်';
+  };
+}
 connectSocket();
 
 document.getElementById('connect').onclick=async()=>{
