@@ -1,5 +1,6 @@
 import express from 'express';
 import { WebSocketServer } from 'ws';
+import jwt from 'jsonwebtoken';
 import authRouter, { requireLogin } from './auth.js';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
