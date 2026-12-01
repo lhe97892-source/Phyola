@@ -305,9 +305,35 @@ const server = app.listen(process.env.PORT || 3000, () => {
   console.log('StreamHub Bridge Started');
 });
 
-const wss = new WebSocketServer({
-  server,
-  path: '/ws'
+const wss = new WebSocketServer({ noServer: true });
+
+server.on('upgrade', (req, socket, head) => {
+  if (req.url !== '/ws') {
+    socket.destroy();
+    return;
+  }
+
+  const cookieHeader = req.headers.cookie || '';
+  const token = cookieHeader
+    .split(';')
+    .map(part => part.trim())
+    .find(part => part.startsWith('streamhub_session='))
+    ?.slice('streamhub_session='.length);
+
+  try {
+    if (!token || !process.env.SESSION_SECRET) {
+      throw new Error('Login required');
+    }
+    req.user = jwt.verify(token, process.env.SESSION_SECRET);
+  } catch {
+    socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+    socket.destroy();
+    return;
+  }
+
+  wss.handleUpgrade(req, socket, head, (ws) => {
+    wss.emit('connection', ws, req);
+  });
 });
 
 wss.on('connection', (ws) => {
