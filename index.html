@@ -173,15 +173,27 @@ if ("serviceWorker" in navigator) {
       title.textContent = c.fruit + " " + c.name;
       const detail = document.createElement("p");
       detail.textContent = c.clothes;
+            const edit = document.createElement("button");
+      edit.textContent = "ပြင်မည်";
+      edit.onclick = () => {
+        const newName = prompt("ဇာတ်ကောင်အမည်အသစ်", c.name);
+        if (newName === null || !newName.trim()) return;
+        characters[i].name = newName.trim();
+        localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
+        renderSaved();
+      };
+
       const remove = document.createElement("button");
       remove.className = "secondary";
       remove.textContent = "ဖျက်မည်";
       remove.onclick = () => {
-                characters.splice(i, 1);
+        if (!confirm("ဒီဇာတ်ကောင်ကို ဖျက်မှာ သေချာပါသလား။")) return;
+        characters.splice(i, 1);
         localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
         renderSaved();
       };
-      item.append(title, detail, remove);
+
+      item.append(title, detail, edit, remove);
       saved.append(item);
     });
   }
