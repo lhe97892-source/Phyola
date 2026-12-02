@@ -183,6 +183,7 @@ const faceMouth = document.getElementById("faceMouth");
   const saved = document.getElementById("charSaved");
 
   let characters = JSON.parse(localStorage.getItem("streamhubCharacters") || "[]");
+let editingIndex = -1;
 
   function updatePreview() {
   document.getElementById("fruitHead").textContent = fruit.value;
