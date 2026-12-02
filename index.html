@@ -495,145 +495,238 @@ const selectedAngles = poseAngles[pose.value] || poseAngles.normal;
   renderSaved();
 })();
 </script>
+
 <script type="module">
 import * as THREE from "three";
 
 const box = document.getElementById("char3d");
+
 if (box) {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#18243b");
+  try {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#18243b");
 
-  const camera = new THREE.PerspectiveCamera(
-    35, box.clientWidth / 360, 0.1, 100
-  );
-  camera.position.set(0, 1.5, 7);
-
-  const renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(box.clientWidth, 360);
-  box.appendChild(renderer.domElement);
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2));
-  const light = new THREE.DirectionalLight(0xffffff, 3);
-  light.position.set(3, 5, 6);
-  scene.add(light);
-
-  const character = new THREE.Group();
-  scene.add(character);
-
-  const material = color => new THREE.MeshStandardMaterial({
-    color, roughness:0.65
-  });
-
-  const sphere = (parent, color, x,y,z,sx,sy,sz) => {
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(1,32,24), material(color)
+    const camera = new THREE.PerspectiveCamera(
+      35, box.clientWidth / 360, 0.1, 100
     );
-    mesh.position.set(x,y,z);
-    mesh.scale.set(sx,sy,sz);
-    parent.add(mesh);
-    return mesh;
-  };
+    camera.position.set(0, 1.7, 8);
+    camera.lookAt(0, 1.35, 0);
 
-  let head, body, leftArm, rightArm, eyes = [];
-  let fruitColor = 0xf2a52b;
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(box.clientWidth, 360);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    box.appendChild(renderer.domElement);
 
-  function buildCharacter() {
-    character.clear();
-    eyes = [];
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2));
 
-    const fruit = document.getElementById("charFruit")?.value || "🥭";
-    const colors = {
-      "🥭":0xf2a52b, "🍎":0xd92735, "🍊":0xff8a16,
-      "🍉":0x268b4b, "🍓":0xe92e54,
-      "🥥":0x9b6844, "🍍":0xe7b52b
-    };
-    fruitColor = colors[fruit] || 0xf2a52b;
+    const light = new THREE.DirectionalLight(0xffffff, 3);
+    light.position.set(3, 5, 7);
+    scene.add(light);
 
-    head = new THREE.Group();
-    character.add(head);
+    const character = new THREE.Group();
+    scene.add(character);
 
-    const headShape = sphere(head, fruitColor,0,2.2,0,1,1.05,0.85);
+    const mat = (color, roughness = 0.65) =>
+      new THREE.MeshStandardMaterial({ color, roughness });
 
-    if (fruit === "🍍") {
-      for(let i=0;i<5;i++){
-        const leaf = sphere(head,0x29964a,
-          (i-2)*0.16,3.25-Math.abs(i-2)*0.12,0,
-          0.12,0.55,0.12);
-        leaf.rotation.z=(i-2)*0.25;
+    function sphere(parent, color, x, y, z, sx, sy, sz) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 32, 24),
+        mat(color)
+      );
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function limb(parent, color, start, end, radius) {
+      const a = new THREE.Vector3(...start);
+      const b = new THREE.Vector3(...end);
+      const direction = new THREE.Vector3().subVectors(b, a);
+      const mesh = new THREE.Mesh(
+        new THREE.CapsuleGeometry(radius, direction.length(), 6, 12),
+        mat(color)
+      );
+      mesh.position.copy(a).add(b).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction.normalize()
+      );
+      parent.add(mesh);
+      return mesh;
+    }
+
+    let leftArm, rightArm, head;
+
+    function buildCharacter() {
+      character.clear();
+
+      const fruit = document.getElementById("charFruit").value;
+      const outfit = document.getElementById("charClothes").value;
+      const pose = document.getElementById("charPose").value;
+      const face = document.getElementById("charFace").value;
+
+      const fruitColors = {
+        "🥭": 0xf2a52b,
+        "🍎": 0xd92735,
+        "🍊": 0xff8a16,
+        "🍉": 0x268b4b,
+        "🍓": 0xe92e54,
+        "🥥": 0x9b6844,
+        "🍍": 0xe7b52b
+      };
+
+      const clothesColors = {
+        "မြန်မာရိုးရာဝတ်စုံ": 0x9b2638,
+        "အနက်ရောင်ဝတ်စုံ": 0x222222,
+        "အဖြူရောင်ဝတ်စုံ": 0xe8e8e8,
+        "စစ်ဝတ်စုံ": 0x65764a,
+        "ခေတ်ပေါ်ဝတ်စုံ": 0x345cff
+      };
+
+      const skin = 0xe8b98e;
+      const cloth = clothesColors[outfit] || 0x345cff;
+
+      // လူ့ခန္ဓာကိုယ်
+      sphere(character, skin, 0, 1.55, 0, 0.39, 0.35, 0.27);
+
+      // ကိုယ်ထည်နှင့် ပခုံး
+      sphere(character, cloth, 0, 0.85, 0, 0.62, 0.78, 0.34);
+      sphere(character, cloth, 0, 1.35, 0, 0.68, 0.28, 0.34);
+
+      // လည်ပင်း
+      limb(character, skin, [0, 1.48, 0], [0, 1.9, 0], 0.14);
+
+      // လက်နှစ်ဖက်
+      leftArm = new THREE.Group();
+      rightArm = new THREE.Group();
+      character.add(leftArm, rightArm);
+
+      limb(leftArm, skin, [-0.63, 1.25, 0], [-0.82, 0.55, 0], 0.13);
+      sphere(leftArm, skin, -0.82, 0.48, 0, 0.15, 0.17, 0.14);
+
+      limb(rightArm, skin, [0.63, 1.25, 0], [0.82, 0.55, 0], 0.13);
+      sphere(rightArm, skin, 0.82, 0.48, 0, 0.15, 0.17, 0.14);
+
+      // လက်ဖဝါး
+      sphere(leftArm, skin, -0.82, 0.35, 0, 0.16, 0.17, 0.13);
+      sphere(rightArm, skin, 0.82, 0.35, 0, 0.16, 0.17, 0.13);
+
+      // ခြေထောက်နှစ်ဖက်
+      limb(character, cloth, [-0.27, 0.25, 0], [-0.3, -0.55, 0], 0.17);
+      limb(character, cloth, [0.27, 0.25, 0], [0.3, -0.55, 0], 0.17);
+
+      // ဖိနပ်
+      sphere(character, 0x20202a, -0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
+      sphere(character, 0x20202a, 0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
+
+      // အသီးခေါင်း
+      head = new THREE.Group();
+      character.add(head);
+
+      let shape = [0.88, 0.95, 0.72];
+      if (fruit === "🥭") shape = [0.78, 1.02, 0.72];
+      if (fruit === "🍉") shape = [0.95, 0.9, 0.78];
+      if (fruit === "🍓") shape = [0.82, 1.05, 0.72];
+      if (fruit === "🥥") shape = [0.88, 0.88, 0.78];
+
+      sphere(
+        head, fruitColors[fruit] || 0xf2a52b,
+        0, 2.55, 0,
+        shape[0], shape[1], shape[2]
+      );
+
+      // အသီးအရွက်
+      if (fruit === "🍍") {
+        for (let i = 0; i < 5; i++) {
+          const leaf = sphere(
+            head, 0x29964a,
+            (i - 2) * 0.16,
+            3.45 - Math.abs(i - 2) * 0.1,
+            0, 0.12, 0.5, 0.12
+          );
+          leaf.rotation.z = (i - 2) * 0.25;
+        }
+      } else {
+        sphere(head, 0x328b42, 0, 3.48, 0, 0.09, 0.24, 0.09);
       }
-    } else {
-      sphere(head,0x328b42,0,3.15,0,0.12,0.38,0.12);
+
+      // မျက်လုံးနှင့် မျက်ဆံ
+      for (const x of [-0.31, 0.31]) {
+        sphere(head, 0xffffff, x, 2.63, 0.66, 0.17, 0.2, 0.09);
+        sphere(head, 0x171717, x, 2.63, 0.74, 0.075, 0.1, 0.045);
+        sphere(head, 0xffffff, x + 0.025, 2.68, 0.78, 0.025, 0.03, 0.015);
+      }
+
+      // နှာခေါင်း
+      sphere(head, 0xe69a72, 0, 2.38, 0.76, 0.09, 0.12, 0.1);
+
+      // ပါးစပ်
+      const mouthColor = 0x5b1720;
+      sphere(head, mouthColor, 0, 2.13, 0.72, 0.16, 0.045, 0.035);
+
+      // မျက်နှာအမူအရာအလိုက် ပါးစပ်နှင့် မျက်ခုံး
+      if (face === "😢") {
+        sphere(head, 0x438acb, -0.42, 2.48, 0.69, 0.04, 0.08, 0.03);
+      } else if (face === "😠") {
+        sphere(head, 0x442222, -0.31, 2.88, 0.65, 0.19, 0.035, 0.04);
+        sphere(head, 0x442222, 0.31, 2.88, 0.65, 0.19, 0.035, 0.04);
+      } else if (face === "😲") {
+        sphere(head, mouthColor, 0, 2.13, 0.74, 0.12, 0.15, 0.05);
+      } else if (face === "😎") {
+        sphere(head, 0x171717, -0.31, 2.63, 0.76, 0.2, 0.12, 0.06);
+        sphere(head, 0x171717, 0.31, 2.63, 0.76, 0.2, 0.12, 0.06);
+      }
+
+      // ကိုယ်ဟန်အနေအထား
+      if (pose === "happy" || pose === "strong") {
+        leftArm.rotation.z = 1.4;
+        rightArm.rotation.z = -1.4;
+      } else if (pose === "thinking") {
+        rightArm.rotation.z = -1.0;
+      } else if (pose === "wave") {
+        rightArm.rotation.z = -2.1;
+      }
     }
 
-    for(const x of [-0.34,0.34]){
-      const eye = sphere(head,0xffffff,x,2.35,0.76,0.16,0.19,0.08);
-      sphere(head,0x171717,x,2.35,0.83,0.07,0.09,0.04);
-      eyes.push(eye);
+    buildCharacter();
+
+    ["charFruit", "charClothes", "charPose", "charFace"].forEach(id => {
+      document.getElementById(id).addEventListener("change", buildCharacter);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = performance.now() * 0.001;
+
+      character.position.y = Math.sin(t * 2) * 0.035;
+      character.rotation.y = Math.sin(t * 0.7) * 0.08;
+
+      if (document.getElementById("charPose").value === "wave") {
+        rightArm.rotation.z = -2.1 + Math.sin(t * 5) * 0.2;
+      }
+
+      renderer.render(scene, camera);
     }
 
-    sphere(head,0x442222,0,1.95,0.81,0.22,0.07,0.06);
+    animate();
 
-    const outfit = document.getElementById("charClothes")?.value || "";
-    const outfitColors = {
-      "မြန်မာရိုးရာဝတ်စုံ":0x9b2638,
-      "အနက်ရောင်ဝတ်စုံ":0x222222,
-      "အဖြူရောင်ဝတ်စုံ":0xe8e8e8,
-      "စစ်ဝတ်စုံ":0x65764a,
-      "ခေတ်ပေါ်ဝတ်စုံ":0x345cff
-    };
-    const clothColor = outfitColors[outfit] || 0x345cff;
+    window.addEventListener("resize", () => {
+      const w = box.clientWidth;
+      if (!w) return;
+      camera.aspect = w / 360;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, 360);
+    });
 
-    body = sphere(character,clothColor,0,0.7,0,0.65,0.85,0.38);
-
-    sphere(character,0xe8b98e,0,-0.25,0,0.22,0.22,0.22);
-
-    for(const x of [-0.3,0.3]){
-      sphere(character,0x27344f,x,-0.85,0,0.17,0.65,0.18);
-    }
-
-    leftArm = sphere(character,0xe8b98e,-0.85,0.8,0,0.17,0.65,0.17);
-    rightArm = sphere(character,0xe8b98e,0.85,0.8,0,0.17,0.65,0.17);
-
-    const pose = document.getElementById("charPose")?.value;
-    if(pose === "happy" || pose === "wave"){
-      leftArm.rotation.z = 1.1;
-      rightArm.rotation.z = -1.1;
-    }
-    if(pose === "strong"){
-      leftArm.rotation.z = 0.9;
-      rightArm.rotation.z = -0.9;
-    }
-    if(pose === "thinking"){
-      rightArm.rotation.z = -1.3;
-    }
+  } catch (error) {
+    box.textContent = "3D မဖွင့်နိုင်ပါ။ Internet နှင့် WebGL ကို စစ်ဆေးပါ။";
+    console.error("Character 3D error:", error);
   }
-
-  buildCharacter();
-
-  ["charFruit","charClothes","charPose"].forEach(id=>{
-    document.getElementById(id)?.addEventListener("change",buildCharacter);
-  });
-
-  function animate(){
-    requestAnimationFrame(animate);
-    const t = performance.now()*0.001;
-    character.position.y = Math.sin(t*2)*0.06;
-    character.rotation.y = Math.sin(t*0.7)*0.12;
-    if(rightArm && document.getElementById("charPose")?.value==="wave"){
-      rightArm.rotation.z = -1.1 + Math.sin(t*5)*0.25;
-    }
-    renderer.render(scene,camera);
-  }
-  animate();
-
-  window.addEventListener("resize",()=>{
-    const w=box.clientWidth;
-    camera.aspect=w/360;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w,360);
-  });
 }
 </script>
+
 </body>
 </html>
