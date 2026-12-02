@@ -291,12 +291,25 @@ const legs = body.nextElementSibling.children;
   clothes.onchange = updatePreview;
 face.onchange = updatePreview;
   document.getElementById("charCreate").onclick = () => {
-    characters.push({
-  name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
-  fruit: fruit.value,
-  face: face.value,
-  clothes: clothes.value
-});
+  const characterData = {
+    name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
+    fruit: fruit.value,
+    face: face.value,
+    clothes: clothes.value
+  };
+
+  if (editingIndex >= 0) {
+    characters[editingIndex] = characterData;
+    editingIndex = -1;
+    document.getElementById("charCreate").textContent = "ဇာတ်ကောင်ဖန်တီးမည်";
+  } else {
+    characters.push(characterData);
+  }
+
+  localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
+  renderSaved();
+  updatePreview();
+};
         localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
     renderSaved();
     updatePreview();
