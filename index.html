@@ -129,10 +129,25 @@ if ("serviceWorker" in navigator) {
   </select>
 
   <div style="text-align:center;background:linear-gradient(145deg,#34466b,#111827);border-radius:18px;padding:24px;margin:12px 0;box-shadow:inset 0 0 25px #829fff55">
+
   <div id="charPreview" style="font-size:100px;filter:drop-shadow(0 12px 8px #000);transform:perspective(300px) rotateY(-8deg);">🥭</div>
+
+  <div style="display:flex;justify-content:center;align-items:center;gap:5px;margin-top:-5px">
+    <div style="width:25px;height:75px;background:linear-gradient(90deg,#d9a477,#f5c99f);border-radius:15px"></div>
+    <div style="width:95px;height:100px;background:linear-gradient(145deg,#f5d6a5,#8e5b38);border-radius:25px 25px 15px 15px">
+      <div style="font-size:22px;padding-top:25px">✨</div>
+    </div>
+    <div style="width:25px;height:75px;background:linear-gradient(90deg,#d9a477,#f5c99f);border-radius:15px"></div>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:22px;margin-top:4px">
+    <div style="width:28px;height:65px;background:#526dff;border-radius:12px"></div>
+    <div style="width:28px;height:65px;background:#526dff;border-radius:12px"></div>
+  </div>
+
   <h3 id="charPreviewName">ဇာတ်ကောင်အသစ်</h3>
   <p id="charPreviewClothes">မြန်မာရိုးရာဝတ်စုံ</p>
-  <p style="color:#9de7ff;font-size:12px">✨ 3D Style Character Preview</p>
+  <p style="color:#9de7ff;font-size:12px">✨ 3D Full Body Character Preview</p>
 </div>
 
   <button id="charCreate">ဇာတ်ကောင်ဖန်တီးမည်</button>
@@ -155,10 +170,49 @@ if ("serviceWorker" in navigator) {
   let characters = JSON.parse(localStorage.getItem("streamhubCharacters") || "[]");
 
   function updatePreview() {
-    preview.textContent = fruit.value;
-    previewName.textContent = name.value.trim() || "ဇာတ်ကောင်အသစ်";
-    previewClothes.textContent = clothes.value;
-  }
+  preview.textContent = fruit.value;
+  previewName.textContent = name.value.trim() || "ဇာတ်ကောင်အသစ်";
+  previewClothes.textContent = clothes.value;
+
+  const body = preview.nextElementSibling;
+  const torso = body.children[1];
+  const arms = [body.children[0], body.children[2]];
+  const legs = preview.nextElementSibling.nextElementSibling.children;
+
+  const styles = {
+    "မြန်မာရိုးရာဝတ်စုံ": {
+      body: "linear-gradient(145deg,#f5d6a5,#8e5b38)",
+      arm: "#e8b98e",
+      leg: "#8b2635"
+    },
+    "အနက်ရောင်ဝတ်စုံ": {
+      body: "linear-gradient(145deg,#555,#111)",
+      arm: "#c99b78",
+      leg: "#111"
+    },
+    "အဖြူရောင်ဝတ်စုံ": {
+      body: "linear-gradient(145deg,#fff,#cbd5e1)",
+      arm: "#e8b98e",
+      leg: "#e5e7eb"
+    },
+    "စစ်ဝတ်စုံ": {
+      body: "linear-gradient(145deg,#65764a,#303b24)",
+      arm: "#c99b78",
+      leg: "#303b24"
+    },
+    "ခေတ်ပေါ်ဝတ်စုံ": {
+      body: "linear-gradient(145deg,#526dff,#243b80)",
+      arm: "#e8b98e",
+      leg: "#243b80"
+    }
+  };
+
+  const style = styles[clothes.value] || styles["မြန်မာရိုးရာဝတ်စုံ"];
+
+  torso.style.background = style.body;
+  arms.forEach(arm => arm.style.background = style.arm);
+  Array.from(legs).forEach(leg => leg.style.background = style.leg);
+}
 
   function renderSaved() {
     saved.innerHTML = "";
