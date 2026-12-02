@@ -33,6 +33,13 @@
   50% { transform: translateY(-7px) rotateY(2deg); }
 }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 <body>
 <header><h1>🎬 StreamHub Mya</h1><p>Offline Video Studio · V1</p></header>
@@ -187,7 +194,7 @@ if ("serviceWorker" in navigator) {
   <option value="wave">လက်ဝှေ့ယမ်းမည်</option>
 </select>
 <div style="text-align:center;background:linear-gradient(145deg,#34466b,#111827);border-radius:18px;padding:24px;margin:12px 0;box-shadow:inset 0 0 25px #829fff55">
-
+<div id="char3d" style="width:100%;height:360px;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#263b61,#080d18);"></div>
   <div id="charPreview" style="position:relative;width:130px;height:130px;margin:auto;font-size:100px;filter:drop-shadow(0 12px 8px #000);">
     <span id="fruitHead">🥭</span>
 <span id="faceHair" style="position:absolute;top:-18px;left:40px;width:55px;font-size:30px;z-index:2"></span>
@@ -487,6 +494,146 @@ const selectedAngles = poseAngles[pose.value] || poseAngles.normal;
   };
   renderSaved();
 })();
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const box = document.getElementById("char3d");
+if (box) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#18243b");
+
+  const camera = new THREE.PerspectiveCamera(
+    35, box.clientWidth / 360, 0.1, 100
+  );
+  camera.position.set(0, 1.5, 7);
+
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(box.clientWidth, 360);
+  box.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2));
+  const light = new THREE.DirectionalLight(0xffffff, 3);
+  light.position.set(3, 5, 6);
+  scene.add(light);
+
+  const character = new THREE.Group();
+  scene.add(character);
+
+  const material = color => new THREE.MeshStandardMaterial({
+    color, roughness:0.65
+  });
+
+  const sphere = (parent, color, x,y,z,sx,sy,sz) => {
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1,32,24), material(color)
+    );
+    mesh.position.set(x,y,z);
+    mesh.scale.set(sx,sy,sz);
+    parent.add(mesh);
+    return mesh;
+  };
+
+  let head, body, leftArm, rightArm, eyes = [];
+  let fruitColor = 0xf2a52b;
+
+  function buildCharacter() {
+    character.clear();
+    eyes = [];
+
+    const fruit = document.getElementById("charFruit")?.value || "🥭";
+    const colors = {
+      "🥭":0xf2a52b, "🍎":0xd92735, "🍊":0xff8a16,
+      "🍉":0x268b4b, "🍓":0xe92e54,
+      "🥥":0x9b6844, "🍍":0xe7b52b
+    };
+    fruitColor = colors[fruit] || 0xf2a52b;
+
+    head = new THREE.Group();
+    character.add(head);
+
+    const headShape = sphere(head, fruitColor,0,2.2,0,1,1.05,0.85);
+
+    if (fruit === "🍍") {
+      for(let i=0;i<5;i++){
+        const leaf = sphere(head,0x29964a,
+          (i-2)*0.16,3.25-Math.abs(i-2)*0.12,0,
+          0.12,0.55,0.12);
+        leaf.rotation.z=(i-2)*0.25;
+      }
+    } else {
+      sphere(head,0x328b42,0,3.15,0,0.12,0.38,0.12);
+    }
+
+    for(const x of [-0.34,0.34]){
+      const eye = sphere(head,0xffffff,x,2.35,0.76,0.16,0.19,0.08);
+      sphere(head,0x171717,x,2.35,0.83,0.07,0.09,0.04);
+      eyes.push(eye);
+    }
+
+    sphere(head,0x442222,0,1.95,0.81,0.22,0.07,0.06);
+
+    const outfit = document.getElementById("charClothes")?.value || "";
+    const outfitColors = {
+      "မြန်မာရိုးရာဝတ်စုံ":0x9b2638,
+      "အနက်ရောင်ဝတ်စုံ":0x222222,
+      "အဖြူရောင်ဝတ်စုံ":0xe8e8e8,
+      "စစ်ဝတ်စုံ":0x65764a,
+      "ခေတ်ပေါ်ဝတ်စုံ":0x345cff
+    };
+    const clothColor = outfitColors[outfit] || 0x345cff;
+
+    body = sphere(character,clothColor,0,0.7,0,0.65,0.85,0.38);
+
+    sphere(character,0xe8b98e,0,-0.25,0,0.22,0.22,0.22);
+
+    for(const x of [-0.3,0.3]){
+      sphere(character,0x27344f,x,-0.85,0,0.17,0.65,0.18);
+    }
+
+    leftArm = sphere(character,0xe8b98e,-0.85,0.8,0,0.17,0.65,0.17);
+    rightArm = sphere(character,0xe8b98e,0.85,0.8,0,0.17,0.65,0.17);
+
+    const pose = document.getElementById("charPose")?.value;
+    if(pose === "happy" || pose === "wave"){
+      leftArm.rotation.z = 1.1;
+      rightArm.rotation.z = -1.1;
+    }
+    if(pose === "strong"){
+      leftArm.rotation.z = 0.9;
+      rightArm.rotation.z = -0.9;
+    }
+    if(pose === "thinking"){
+      rightArm.rotation.z = -1.3;
+    }
+  }
+
+  buildCharacter();
+
+  ["charFruit","charClothes","charPose"].forEach(id=>{
+    document.getElementById(id)?.addEventListener("change",buildCharacter);
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    const t = performance.now()*0.001;
+    character.position.y = Math.sin(t*2)*0.06;
+    character.rotation.y = Math.sin(t*0.7)*0.12;
+    if(rightArm && document.getElementById("charPose")?.value==="wave"){
+      rightArm.rotation.z = -1.1 + Math.sin(t*5)*0.25;
+    }
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  window.addEventListener("resize",()=>{
+    const w=box.clientWidth;
+    camera.aspect=w/360;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w,360);
+  });
+}
 </script>
 </body>
 </html>
