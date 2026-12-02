@@ -82,6 +82,107 @@ if ("serviceWorker" in navigator) {
   <button id="gameTap" disabled>👆 TAP!</button>
   <button id="gameReset" class="secondary">ပြန်စမည်</button>
   <p id="gameStatus">စတင်ကစားရန် နှိပ်ပါ။</p>
+
+<hr>
+<h3>🎵 YouTube Music Player</h3>
+<p class="small">YouTube Link ထည့်ပြီး သီချင်းဖွင့်ပါ။</p>
+
+<input id="ytLink" type="url" placeholder="YouTube Video Link ထည့်ပါ"
+style="width:100%;padding:12px;border-radius:10px;background:#101729;color:white;border:1px solid #52617c">
+
+<button id="ytLoad">Link ချိတ်မည်</button>
+
+<div id="ytPlayer" style="width:280px;height:158px;max-width:100%;margin:12px auto;background:#000"></div>
+
+<div class="controls">
+  <button id="ytPlay">▶ ဖွင့်</button>
+  <button id="ytPause" class="secondary">⏸ ခဏရပ်</button>
+  <button id="ytStop" class="secondary">⏹ ရပ်</button>
+</div>
+
+<label for="ytVolume">🔊 အသံတိုး / လျှော့</label>
+<input id="ytVolume" type="range" min="0" max="100" value="70" style="width:100%">
+
+<p id="ytStatus" class="status">YouTube Link ထည့်ရန် အသင့်ဖြစ်ပါပြီ။</p>
+
+<script>
+(() => {
+  const input = document.getElementById("ytLink");
+  const status = document.getElementById("ytStatus");
+  const volume = document.getElementById("ytVolume");
+  let yt = null;
+  let apiReady = false;
+  let pendingId = "";
+
+  function videoId(url) {
+    try {
+      const u = new URL(url.trim());
+      if (u.hostname === "youtu.be")
+        return u.pathname.split("/").filter(Boolean)[0] || "";
+      if (u.hostname.includes("youtube.com")) {
+        if (u.pathname === "/watch") return u.searchParams.get("v") || "";
+        const p = u.pathname.split("/").filter(Boolean);
+        if (["embed", "shorts", "live"].includes(p[0])) return p[1] || "";
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function connectVideo() {
+    const id = videoId(input.value);
+    if (!id) {
+      status.textContent = "YouTube Link မှန်ကန်မှုကို စစ်ဆေးပါ။";
+      return;
+    }
+    pendingId = id;
+    if (!apiReady || !yt) {
+      status.textContent = "Player ဖွင့်နေပါသည်။ ခဏစောင့်ပါ။";
+      return;
+    }
+    yt.loadVideoById(id);
+    status.textContent = "သီချင်းဖွင့်ရန် အသင့်ဖြစ်ပါပြီ။";
+  }
+
+  window.onYouTubeIframeAPIReady = () => {
+    apiReady = true;
+    yt = new YT.Player("ytPlayer", {
+      width: "280",
+      height: "158",
+      playerVars: { playsinline: 1, controls: 1, rel: 0 },
+      events: {
+        onReady: () => {
+          yt.setVolume(Number(volume.value));
+          status.textContent = "YouTube Player အသင့်ဖြစ်ပါပြီ။";
+          if (pendingId) yt.cueVideoById(pendingId);
+        },
+        onError: e => {
+          status.textContent = "ဒီဗီဒီယိုကို ဖွင့်မရပါ။ Error: " + e.data;
+        }
+      }
+    });
+  };
+
+  document.getElementById("ytLoad").onclick = connectVideo;
+  document.getElementById("ytPlay").onclick = () => {
+    if (yt && apiReady) yt.playVideo();
+    else status.textContent = "Player အသင့်ဖြစ်ရန် စောင့်ပါ။";
+  };
+  document.getElementById("ytPause").onclick = () => {
+    if (yt && apiReady) yt.pauseVideo();
+  };
+  document.getElementById("ytStop").onclick = () => {
+    if (yt && apiReady) yt.stopVideo();
+  };
+  volume.oninput = () => {
+    if (yt && apiReady) yt.setVolume(Number(volume.value));
+  };
+
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(api);
+})();
+</script>
+
 </div>
 
 <script>
