@@ -250,7 +250,7 @@ const legs = body.nextElementSibling.children;
       const title = document.createElement("strong");
       title.textContent = c.fruit + " " + c.name;
       const detail = document.createElement("p");
-      detail.textContent = c.clothes;
+    detail.textContent = c.clothes + " · " + (c.face || "😊");
             const edit = document.createElement("button");
       edit.textContent = "ပြင်မည်";
       edit.onclick = () => {
