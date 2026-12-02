@@ -5,6 +5,33 @@
 <meta name="theme-color" content="#111827"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><title>StreamHub Mya Offline Studio</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#f4f6ff}*{box-sizing:border-box}body{margin:0;padding:16px max(16px,env(safe-area-inset-left)) calc(18px + env(safe-area-inset-bottom));max-width:900px;margin:auto}header{padding:10px 0 18px}h1{margin:0;font-size:26px}p{color:#aeb8ce}.card{background:#171e30;border:1px solid #28334b;border-radius:16px;padding:14px;margin:12px 0}video{width:100%;background:#000;max-height:56vh;border-radius:12px}button{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:650;background:#526dff;color:white;margin:4px 3px}button.secondary{background:#29344e}.controls{display:flex;flex-wrap:wrap;justify-content:center}.small{font-size:13px;color:#aeb8ce}.playlist{list-style:none;padding:0;margin:0}.playlist li{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #2b3550}.playlist li.active{background:#253450;border-radius:9px}.playlist .name{flex:1;overflow-wrap:anywhere}.playlist button{padding:7px 10px;margin:0}.file{display:none}.pick{display:inline-block;background:#526dff;color:white;padding:12px 14px;border-radius:12px;font-weight:650}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toggle{display:flex;align-items:center;gap:8px;padding:8px}.status{color:#9de7b0;font-size:14px;min-height:20px}
+/* StreamHub 3D Character Studio V2 */
+#charPreview {
+  perspective: 800px;
+  animation: characterFloat 3s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+#fruitHead {
+  display: inline-block;
+  filter: drop-shadow(5px 10px 5px #0009);
+  transform: rotateY(-8deg);
+  text-shadow: 2px 4px 5px #0008;
+}
+
+#faceHair, #faceAccessory {
+  filter: drop-shadow(2px 4px 3px #0009);
+}
+
+#characterStudio > div[style*="linear-gradient"] {
+  box-shadow: inset 0 0 30px #ffffff22,
+              0 15px 30px #0008;
+}
+
+@keyframes characterFloat {
+  0%, 100% { transform: translateY(0) rotateY(-2deg); }
+  50% { transform: translateY(-7px) rotateY(2deg); }
+}
 </style>
 </head>
 <body>
@@ -151,7 +178,14 @@ if ("serviceWorker" in navigator) {
     <option>စစ်ဝတ်စုံ</option>
     <option>ခေတ်ပေါ်ဝတ်စုံ</option>
   </select>
-
+<label>ကိုယ်ဟန်အနေအထား</label>
+<select id="charPose" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
+  <option value="normal">ပုံမှန်ရပ်နေမည်</option>
+  <option value="happy">ပျော်ရွှင်စွာ လက်မြှောက်မည်</option>
+  <option value="strong">သူရဲကောင်းပုံစံ</option>
+  <option value="thinking">စဉ်းစားနေမည်</option>
+  <option value="wave">လက်ဝှေ့ယမ်းမည်</option>
+</select>
 <div style="text-align:center;background:linear-gradient(145deg,#34466b,#111827);border-radius:18px;padding:24px;margin:12px 0;box-shadow:inset 0 0 25px #829fff55">
 
   <div id="charPreview" style="position:relative;width:130px;height:130px;margin:auto;font-size:100px;filter:drop-shadow(0 12px 8px #000);">
@@ -193,6 +227,7 @@ if ("serviceWorker" in navigator) {
   const name = document.getElementById("charName");
   const fruit = document.getElementById("charFruit");
   const clothes = document.getElementById("charClothes");
+  const pose = document.getElementById("charPose");
   const face = document.getElementById("charFace");
  const hair = document.getElementById("charHair");
 const accessory = document.getElementById("charAccessory");
@@ -272,6 +307,21 @@ faceAccessory.textContent = accessory.value;
     torso.style.background = style.body;
     arms.forEach(arm => arm.style.background = style.arm);
     Array.from(legs).forEach(leg => leg.style.background = style.leg);
+    const poses = {
+      normal: ["0deg", "0deg"],
+      happy: ["-65deg", "65deg"],
+      strong: ["-55deg", "55deg"],
+      thinking: ["-50deg", "15deg"],
+      wave: ["-15deg", "-75deg"]
+    };
+
+    const selectedPose = poses[pose.value] || poses.normal;
+
+    arms.forEach((arm, index) => {
+      arm.style.transformOrigin = "center top";
+      arm.style.transition = "transform 0.4s ease";
+      arm.style.transform = `rotate(${selectedPose[index]})`;
+    });
   }
 
   function renderSaved() {
@@ -300,7 +350,8 @@ faceAccessory.textContent = accessory.value;
         fruit.value = c.fruit || "🥭";
         face.value = c.face || "😊";
         clothes.value = c.clothes || "မြန်မာရိုးရာဝတ်စုံ";
-       hair.value = c.hair || "";
+      pose.value = c.pose || "normal";
+        hair.value = c.hair || "";
 accessory.value = c.accessory || "";
         createBtn.textContent = "ပြင်ဆင်မှု သိမ်းမည်";
         updatePreview();
@@ -332,6 +383,7 @@ accessory.value = c.accessory || "";
     clothes.selectedIndex = 0;
     hair.selectedIndex = 0;
 accessory.selectedIndex = 0;
+   pose.value = "normal";
     editingIndex = -1;
     createBtn.textContent = "ဇာတ်ကောင်ဖန်တီးမည်";
     updatePreview();
@@ -345,7 +397,8 @@ accessory.selectedIndex = 0;
   clothes: clothes.value,
   hair: hair.value,
   accessory: accessory.value
-};
+pose: pose.value
+    };
 
     if (editingIndex >= 0) {
       characters[editingIndex] = characterData;
@@ -364,7 +417,8 @@ accessory.selectedIndex = 0;
   fruit.onchange = updatePreview;
   clothes.onchange = updatePreview;
   face.onchange = updatePreview;
-hair.onchange = updatePreview;
+pose.onchange = updatePreview;
+  hair.onchange = updatePreview;
 accessory.onchange = updatePreview;
   updatePreview();
    hair.onchange = updatePreview;
