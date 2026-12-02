@@ -32,6 +32,47 @@
   0%, 100% { transform: translateY(0) rotateY(-2deg); }
   50% { transform: translateY(-7px) rotateY(2deg); }
 }
+/* StreamHub Mya Day/Night Mode */
+body.light-mode {
+  background: #f3f6fc;
+  color: #172033;
+}
+body.light-mode p {
+  color: #526078;
+}
+body.light-mode .card {
+  background: #ffffff;
+  border-color: #d8e0ee;
+}
+body.light-mode .small {
+  color: #64748b;
+}
+body.light-mode .playlist li {
+  border-bottom-color: #d8e0ee;
+}
+body.light-mode .playlist li.active {
+  background: #e7efff;
+}
+body.light-mode button.secondary {
+  background: #e2e8f0;
+  color: #172033;
+}
+body.light-mode input:not([type="checkbox"]):not([type="range"]),
+body.light-mode select {
+  background: #fff !important;
+  color: #172033 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+body.light-mode #ytLink {
+  background: #fff !important;
+  color: #172033 !important;
+}
+body.light-mode #ytPlayer {
+  border: 1px solid #cbd5e1;
+}
+#themeToggle {
+  margin-top: 10px;
+}
 </style>
 <script type="importmap">
 {
@@ -42,7 +83,11 @@
 </script>
 </head>
 <body>
-<header><h1>🎬 StreamHub Mya</h1><p>Offline Video Studio · V1</p></header>
+<header>
+  <h1>🎬 StreamHub Mya</h1>
+  <p>Offline Video Studio · V1</p>
+  <button id="themeToggle" class="secondary" type="button">☀️ နေ့ Mode</button>
+</header>
 <div class="card">
 <video id="player" controls playsinline></video>
 <div class="controls"><button id="prev" class="secondary">⏮ Previous</button><button id="play">▶ Play</button><button id="next">Next ⏭</button></div>
@@ -828,6 +873,36 @@ if (box) {
   }
 }
 </script>
+<script>
+(() => {
+  const button = document.getElementById("themeToggle");
+  if (!button) return;
 
+  const applyTheme = mode => {
+    document.body.classList.toggle("light-mode", mode === "light");
+    button.textContent =
+      mode === "light" ? "🌙 ည Mode" : "☀️ နေ့ Mode";
+  };
+
+  let savedTheme = "dark";
+  try {
+    savedTheme = localStorage.getItem("streamhubTheme") || "dark";
+  } catch (e) {}
+
+  applyTheme(savedTheme);
+
+  button.addEventListener("click", () => {
+    const next = document.body.classList.contains("light-mode")
+      ? "dark"
+      : "light";
+
+    applyTheme(next);
+
+    try {
+      localStorage.setItem("streamhubTheme", next);
+    } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>
