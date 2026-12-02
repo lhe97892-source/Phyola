@@ -282,10 +282,11 @@ const legs = body.nextElementSibling.children;
 face.onchange = updatePreview;
   document.getElementById("charCreate").onclick = () => {
     characters.push({
-      name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
-      fruit: fruit.value,
-      clothes: clothes.value
-    });
+  name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
+  fruit: fruit.value,
+  face: face.value,
+  clothes: clothes.value
+});
         localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
     renderSaved();
     updatePreview();
