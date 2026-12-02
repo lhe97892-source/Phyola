@@ -174,72 +174,85 @@ if ("serviceWorker" in navigator) {
   const name = document.getElementById("charName");
   const fruit = document.getElementById("charFruit");
   const clothes = document.getElementById("charClothes");
- const face = document.getElementById("charFace");
-const faceEyes = document.getElementById("faceEyes");
-const faceMouth = document.getElementById("faceMouth");
+  const face = document.getElementById("charFace");
+  const faceEyes = document.getElementById("faceEyes");
+  const faceMouth = document.getElementById("faceMouth");
   const preview = document.getElementById("charPreview");
   const previewName = document.getElementById("charPreviewName");
   const previewClothes = document.getElementById("charPreviewClothes");
   const saved = document.getElementById("charSaved");
+  const createBtn = document.getElementById("charCreate");
+  const clearBtn = document.getElementById("charClear");
 
-  let characters = JSON.parse(localStorage.getItem("streamhubCharacters") || "[]");
-let editingIndex = -1;
+  let characters = [];
+  try {
+    characters = JSON.parse(localStorage.getItem("streamhubCharacters") || "[]");
+    if (!Array.isArray(characters)) characters = [];
+  } catch (error) {
+    characters = [];
+  }
+
+  let editingIndex = -1;
 
   function updatePreview() {
-  document.getElementById("fruitHead").textContent = fruit.value;
-  previewName.textContent = name.value.trim() || "ဇာတ်ကောင်အသစ်";
- const faceStyles = {
-  "😊": { eyes: "•  •", mouth: "ᴗ" },
-  "😢": { eyes: "•  •", mouth: "︵" },
-  "😠": { eyes: "╲  ╱", mouth: "﹏" },
-  "😲": { eyes: "◉  ◉", mouth: "O" },
-  "😎": { eyes: "🕶️", mouth: "ᴗ" }
-};
-const expression = faceStyles[face.value] || faceStyles["😊"];
-faceEyes.textContent = expression.eyes;
-faceMouth.textContent = expression.mouth;
+    document.getElementById("fruitHead").textContent = fruit.value;
+    previewName.textContent = name.value.trim() || "ဇာတ်ကောင်အသစ်";
     previewClothes.textContent = clothes.value;
-const body = preview.nextElementSibling;
-const torso = body.children[1];
-const arms = [body.children[0], body.children[2]];
-const legs = body.nextElementSibling.children;
-  const styles = {
-    "မြန်မာရိုးရာဝတ်စုံ": {
-      body: "linear-gradient(145deg,#f5d6a5,#8e5b38)",
-      arm: "#e8b98e",
-      leg: "#8b2635"
-    },
-    "အနက်ရောင်ဝတ်စုံ": {
-      body: "linear-gradient(145deg,#555,#111)",
-      arm: "#c99b78",
-      leg: "#111"
-    },
-    "အဖြူရောင်ဝတ်စုံ": {
-      body: "linear-gradient(145deg,#fff,#cbd5e1)",
-      arm: "#e8b98e",
-      leg: "#e5e7eb"
-    },
-    "စစ်ဝတ်စုံ": {
-      body: "linear-gradient(145deg,#65764a,#303b24)",
-      arm: "#c99b78",
-      leg: "#303b24"
-    },
-    "ခေတ်ပေါ်ဝတ်စုံ": {
-      body: "linear-gradient(145deg,#526dff,#243b80)",
-      arm: "#e8b98e",
-      leg: "#243b80"
-    }
-  };
 
-  const style = styles[clothes.value] || styles["မြန်မာရိုးရာဝတ်စုံ"];
+    const faceStyles = {
+      "😊": { eyes: "•  •", mouth: "ᴗ" },
+      "😢": { eyes: "•  •", mouth: "︵" },
+      "😠": { eyes: "╲  ╱", mouth: "﹏" },
+      "😲": { eyes: "◉  ◉", mouth: "O" },
+      "😎": { eyes: "🕶️", mouth: "ᴗ" }
+    };
 
-  torso.style.background = style.body;
-  arms.forEach(arm => arm.style.background = style.arm);
-  Array.from(legs).forEach(leg => leg.style.background = style.leg);
-}
+    const expression = faceStyles[face.value] || faceStyles["😊"];
+    faceEyes.textContent = expression.eyes;
+    faceMouth.textContent = expression.mouth;
+
+    const body = preview.nextElementSibling;
+    const torso = body.children[1];
+    const arms = [body.children[0], body.children[2]];
+    const legs = body.nextElementSibling.children;
+
+    const styles = {
+      "မြန်မာရိုးရာဝတ်စုံ": {
+        body: "linear-gradient(145deg,#f5d6a5,#8e5b38)",
+        arm: "#e8b98e",
+        leg: "#8b2635"
+      },
+      "အနက်ရောင်ဝတ်စုံ": {
+        body: "linear-gradient(145deg,#555,#111)",
+        arm: "#c99b78",
+        leg: "#111"
+      },
+      "အဖြူရောင်ဝတ်စုံ": {
+        body: "linear-gradient(145deg,#fff,#cbd5e1)",
+        arm: "#e8b98e",
+        leg: "#e5e7eb"
+      },
+      "စစ်ဝတ်စုံ": {
+        body: "linear-gradient(145deg,#65764a,#303b24)",
+        arm: "#c99b78",
+        leg: "#303b24"
+      },
+      "ခေတ်ပေါ်ဝတ်စုံ": {
+        body: "linear-gradient(145deg,#526dff,#243b80)",
+        arm: "#e8b98e",
+        leg: "#243b80"
+      }
+    };
+
+    const style = styles[clothes.value] || styles["မြန်မာရိုးရာဝတ်စုံ"];
+    torso.style.background = style.body;
+    arms.forEach(arm => arm.style.background = style.arm);
+    Array.from(legs).forEach(leg => leg.style.background = style.leg);
+  }
 
   function renderSaved() {
     saved.innerHTML = "";
+
     if (!characters.length) {
       saved.textContent = "မရှိသေးပါ။";
       return;
@@ -248,28 +261,27 @@ const legs = body.nextElementSibling.children;
     characters.forEach((c, i) => {
       const item = document.createElement("div");
       item.style.cssText = "padding:12px;border-bottom:1px solid #39445d";
+
       const title = document.createElement("strong");
-      title.textContent = c.fruit + " " + c.name;
+      title.textContent = (c.fruit || "🥭") + " " + (c.name || "ဇာတ်ကောင်");
+
       const detail = document.createElement("p");
-    detail.textContent = c.clothes + " · " + (c.face || "😊");
-            const edit = document.createElement("button");
+      detail.textContent = (c.clothes || "") + " · " + (c.face || "😊");
+
+      const edit = document.createElement("button");
       edit.textContent = "ပြင်မည်";
       edit.onclick = () => {
-  editingIndex = i;
-
-  name.value = c.name || "";
-  fruit.value = c.fruit || "🥭";
-  face.value = c.face || "😊";
-  clothes.value = c.clothes || "မြန်မာရိုးရာဝတ်စုံ";
-
-  document.getElementById("charCreate").textContent = "ပြင်ဆင်မှု သိမ်းမည်";
-
-  updatePreview();
-
-  document.getElementById("characterStudio").scrollIntoView({
-    behavior: "smooth"
-  });
-};
+        editingIndex = i;
+        name.value = c.name || "";
+        fruit.value = c.fruit || "🥭";
+        face.value = c.face || "😊";
+        clothes.value = c.clothes || "မြန်မာရိုးရာဝတ်စုံ";
+        createBtn.textContent = "ပြင်ဆင်မှု သိမ်းမည်";
+        updatePreview();
+        document.getElementById("characterStudio").scrollIntoView({
+          behavior: "smooth"
+        });
+      };
 
       const remove = document.createElement("button");
       remove.className = "secondary";
@@ -278,6 +290,7 @@ const legs = body.nextElementSibling.children;
         if (!confirm("ဒီဇာတ်ကောင်ကို ဖျက်မှာ သေချာပါသလား။")) return;
         characters.splice(i, 1);
         localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
+        if (editingIndex === i) resetForm();
         renderSaved();
       };
 
@@ -286,42 +299,41 @@ const legs = body.nextElementSibling.children;
     });
   }
 
+  function resetForm() {
+    name.value = "";
+    fruit.selectedIndex = 0;
+    face.selectedIndex = 0;
+    clothes.selectedIndex = 0;
+    editingIndex = -1;
+    createBtn.textContent = "ဇာတ်ကောင်ဖန်တီးမည်";
+    updatePreview();
+  }
+
+  createBtn.onclick = () => {
+    const characterData = {
+      name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
+      fruit: fruit.value,
+      face: face.value,
+      clothes: clothes.value
+    };
+
+    if (editingIndex >= 0) {
+      characters[editingIndex] = characterData;
+    } else {
+      characters.push(characterData);
+    }
+
+    localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
+    resetForm();
+    renderSaved();
+  };
+
+  clearBtn.onclick = resetForm;
+
   name.oninput = updatePreview;
   fruit.onchange = updatePreview;
   clothes.onchange = updatePreview;
-face.onchange = updatePreview;
-  document.getElementById("charCreate").onclick = () => {
-  const characterData = {
-    name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
-    fruit: fruit.value,
-    face: face.value,
-    clothes: clothes.value
-  };
-
-  if (editingIndex >= 0) {
-    characters[editingIndex] = characterData;
-    editingIndex = -1;
-    document.getElementById("charCreate").textContent = "ဇာတ်ကောင်ဖန်တီးမည်";
-  } else {
-    characters.push(characterData);
-  }
-
-  localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
-  renderSaved();
-  updatePreview();
-};
-        localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
-    renderSaved();
-    updatePreview();
-  };
-
-  document.getElementById("charClear").onclick = () => {
-  name.value = "";
-  fruit.selectedIndex = 0;
-  face.selectedIndex = 0;
-  clothes.selectedIndex = 0;
-  updatePreview();
-};
+  face.onchange = updatePreview;
 
   updatePreview();
   renderSaved();
