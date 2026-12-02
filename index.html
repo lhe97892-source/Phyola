@@ -255,12 +255,21 @@ const legs = body.nextElementSibling.children;
             const edit = document.createElement("button");
       edit.textContent = "ပြင်မည်";
       edit.onclick = () => {
-        const newName = prompt("ဇာတ်ကောင်အမည်အသစ်", c.name);
-        if (newName === null || !newName.trim()) return;
-        characters[i].name = newName.trim();
-        localStorage.setItem("streamhubCharacters", JSON.stringify(characters));
-        renderSaved();
-      };
+  editingIndex = i;
+
+  name.value = c.name || "";
+  fruit.value = c.fruit || "🥭";
+  face.value = c.face || "😊";
+  clothes.value = c.clothes || "မြန်မာရိုးရာဝတ်စုံ";
+
+  document.getElementById("charCreate").textContent = "ပြင်ဆင်မှု သိမ်းမည်";
+
+  updatePreview();
+
+  document.getElementById("characterStudio").scrollIntoView({
+    behavior: "smooth"
+  });
+};
 
       const remove = document.createElement("button");
       remove.className = "secondary";
