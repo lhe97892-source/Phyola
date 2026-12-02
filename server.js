@@ -378,14 +378,8 @@ function broadcast(data) {
     if (c.readyState === 1) c.send(packet);
   }
 }
-app.get('/', requireLogin, async (_req, res) => {
-  try {
-    const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
-    res.type('html').send(html);
-  } catch (error) {
-    console.error('Home page error:', error);
-    res.status(500).send('StreamHub Mya index.html ကို ဖတ်မရပါ');
-  }
+app.get('/', requireLogin, (_req, res) => {
+  res.redirect('/bridge');
 });
 app.get('/bridge', requireLogin, (_req, res) => {
   res.type('html').send(dashboard);
