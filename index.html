@@ -432,21 +432,65 @@ accessory.onchange = updatePreview;
     const title = safe(name.value.trim() || "StreamHub Character");
     const fruitText = safe(fruit.value);
     const faceText = safe(face.value);
+    const faceExpressions = {
+  "😊": { eyes: "•  •", mouth: "ᴗ" },
+  "😢": { eyes: "•  •", mouth: "︵" },
+  "😠": { eyes: "╲  ╱", mouth: "﹏" },
+  "😲": { eyes: "◉  ◉", mouth: "O" },
+  "😎": { eyes: "🕶️", mouth: "ᴗ" }
+};
+
+const selectedFace = faceExpressions[face.value] || faceExpressions["😊"];
     const hairText = safe(hair.value);
     const accessoryText = safe(accessory.value);
     const outfit = safe(clothes.value);
+const poseAngles = {
+  normal: [0, 0],
+  happy: [-65, 65],
+  strong: [-55, 55],
+  thinking: [-50, 15],
+  wave: [-15, -75]
+};
 
+const selectedAngles = poseAngles[pose.value] || poseAngles.normal;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
       <rect width="600" height="800" rx="36" fill="#17243d"/>
       <text x="300" y="235" text-anchor="middle" font-size="190">${fruitText}</text>
       <text x="300" y="125" text-anchor="middle" font-size="70">${hairText}</text>
       <text x="465" y="250" text-anchor="middle" font-size="60">${accessoryText}</text>
-      <text x="300" y="300" text-anchor="middle" font-size="58">${faceText}</text>
-      <rect x="175" y="340" width="250" height="220" rx="65" fill="#bd956e"/>
-      <rect x="115" y="355" width="55" height="190" rx="25" fill="#e8b98e"/>
-      <rect x="430" y="355" width="55" height="190" rx="25" fill="#e8b98e"/>
-      <rect x="205" y="545" width="70" height="150" rx="28" fill="#8b2635"/>
-      <rect x="325" y="545" width="70" height="150" rx="28" fill="#8b2635"/>
+<text x="300" y="305" text-anchor="middle" font-size="42">${safe(selectedFace.eyes)}</text>
+<text x="300" y="345" text-anchor="middle" font-size="42">${safe(selectedFace.mouth)}</text>
+     <rect x="175" y="340" width="250" height="220" rx="65" fill="${safe(({
+"မြန်မာရိုးရာဝတ်စုံ":"#8e5b38",
+"အနက်ရောင်ဝတ်စုံ":"#111111",
+"အဖြူရောင်ဝတ်စုံ":"#e5e7eb",
+"စစ်ဝတ်စုံ":"#303b24",
+"ခေတ်ပေါ်ဝတ်စုံ":"#243b80"
+})[clothes.value] || "#8e5b38")}"/>
+     const poseAngles = {
+  normal: [0, 0],
+  happy: [-65, 65],
+  strong: [-55, 55],
+  thinking: [-50, 15],
+  wave: [-15, -75]
+};
+
+const selectedAngles = poseAngles[pose.value] || poseAngles.normal;
+      <rect x="430" y="355" width="55" height="190" rx="25" fill="#e8b98e" transform="rotate(${selectedAngles[1]} 457 355)"/>
+  <rect x="205" y="545" width="70" height="150" rx="28" fill="${safe(({
+"မြန်မာရိုးရာဝတ်စုံ":"#8b2635",
+"အနက်ရောင်ဝတ်စုံ":"#111111",
+"အဖြူရောင်ဝတ်စုံ":"#e5e7eb",
+"စစ်ဝတ်စုံ":"#303b24",
+"ခေတ်ပေါ်ဝတ်စုံ":"#243b80"
+})[clothes.value] || "#8b2635")}"/>
+   <rect x="325" y="545" width="70" height="150" rx="28" fill="${safe(({
+"မြန်မာရိုးရာဝတ်စုံ":"#8b2635",
+"အနက်ရောင်ဝတ်စုံ":"#111111",
+"အဖြူရောင်ဝတ်စုံ":"#e5e7eb",
+"စစ်ဝတ်စုံ":"#303b24",
+"ခေတ်ပေါ်ဝတ်စုံ":"#243b80"
+})[clothes.value] || "#8b2635")}"/>
       <text x="300" y="745" text-anchor="middle" fill="white" font-size="34">${title}</text>
       <text x="300" y="785" text-anchor="middle" fill="#cbd5e1" font-size="20">${outfit}</text>
     </svg>`;
