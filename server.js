@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import authRouter, { requireLogin } from './auth.js';
 import express from 'express';
 import { WebSocketServer } from 'ws';
 import jwt from 'jsonwebtoken';
@@ -32,6 +32,7 @@ async function translateToMyanmar(text) {
   return translated;
 }
 app.use(express.json());
+app.use(authRouter);
 let connection = null;
 let activeUsername = '';
 let connecting = false;
@@ -294,27 +295,46 @@ body{font-family:Arial;background:#10131b;color:white;padding:25px}
 main{max-width:400px;margin:60px auto;background:#1b2130;padding:24px;border-radius:16px}
 input,button{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border:0;border-radius:9px;font-size:16px}
 button{background:#647cff;color:white;font-weight:bold}
+.register{background:#27364d}
 </style>
 </head>
 <body>
 <main>
 <h2>🌙 StreamHub Mya</h2>
-<p>ကိုယ်ပိုင် Password ဖြင့် ဝင်ရောက်ပါ</p>
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login ဝင်မည်</button>
+<p>ကိုယ်ပိုင်အကောင့်ဖြင့် ဝင်ရောက်ပါ</p>
+<input id="username" placeholder="Username" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<button onclick="auth('login')">Login ဝင်မည်</button>
+<button class="register" onclick="auth('register')">အကောင့်အသစ်ဖွင့်မည်</button>
 <p id="message"></p>
 </main>
 <script>
-async function login(){
+async function auth(mode){
  const message=document.getElementById('message');
+ message.textContent='ခဏစောင့်ပါ...';
  try{
-  const response=await fetch('/access',{
+  const response=await fetch('/'+mode,{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({
+    username:document.getElementById('username').value,
     password:document.getElementById('password').value
    })
   });
+  const data=await response.json();
+  if(!response.ok){
+   message.textContent=data.error || 'မအောင်မြင်ပါ';
+   return;
+  }
+  location.href='/bridge';
+ }catch(error){
+  message.textContent='အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပါ';
+ }
+}
+</script>
+</body>
+</html>`);
+});
   const data=await response.json();
   if(!response.ok) throw new Error(data.error||'ဝင်မရပါ');
   location.href='/';
@@ -327,15 +347,7 @@ async function login(){
 </html>`);
 });
 
-app.post('/access', (req, res) => {
-  const supplied = String(req.body?.password || '');
-  const expected = process.env.APP_PASSWORD || '';
-  const secret = process.env.SESSION_SECRET || '';
 
-  if (!expected || !secret || secret.length < 32) {
-    return res.status(500).json({
-      error: 'Server password settings မပြည့်စုံပါ'
-    });
   }
 
   const a = Buffer.from(supplied);
@@ -378,8 +390,8 @@ function broadcast(data) {
     if (c.readyState === 1) c.send(packet);
   }
 }
-app.get('/', requireLogin, (_req, res) => {
-  res.redirect('/bridge');
+app.get('/', (_req, res) => {
+  res.redirect('/login');
 });
 app.get('/bridge', requireLogin, (_req, res) => {
   res.type('html').send(dashboard);
