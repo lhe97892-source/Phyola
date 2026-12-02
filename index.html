@@ -173,6 +173,9 @@ if ("serviceWorker" in navigator) {
   const name = document.getElementById("charName");
   const fruit = document.getElementById("charFruit");
   const clothes = document.getElementById("charClothes");
+ const face = document.getElementById("charFace");
+const faceEyes = document.getElementById("faceEyes");
+const faceMouth = document.getElementById("faceMouth");
   const preview = document.getElementById("charPreview");
   const previewName = document.getElementById("charPreviewName");
   const previewClothes = document.getElementById("charPreviewClothes");
@@ -183,7 +186,17 @@ if ("serviceWorker" in navigator) {
   function updatePreview() {
   document.getElementById("fruitHead").textContent = fruit.value;
   previewName.textContent = name.value.trim() || "ဇာတ်ကောင်အသစ်";
-  previewClothes.textContent = clothes.value;
+ const faceStyles = {
+  "😊": { eyes: "😊", mouth: "😊" },
+  "😢": { eyes: "🥺", mouth: "😢" },
+  "😠": { eyes: "😠", mouth: "😠" },
+  "😲": { eyes: "😳", mouth: "😮" },
+  "😎": { eyes: "🕶️", mouth: "😎" }
+};
+
+faceEyes.textContent = faceStyles[face.value].eyes;
+faceMouth.textContent = faceStyles[face.value].mouth;
+    previewClothes.textContent = clothes.value;
 
   const body = preview.nextElementSibling;
   const torso = body.children[1];
@@ -267,7 +280,7 @@ if ("serviceWorker" in navigator) {
   name.oninput = updatePreview;
   fruit.onchange = updatePreview;
   clothes.onchange = updatePreview;
-
+face.onchange = updatePreview;
   document.getElementById("charCreate").onclick = () => {
     characters.push({
       name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
