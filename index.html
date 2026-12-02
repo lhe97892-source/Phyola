@@ -293,11 +293,12 @@ face.onchange = updatePreview;
   };
 
   document.getElementById("charClear").onclick = () => {
-    name.value = "";
-    fruit.selectedIndex = 0;
-    clothes.selectedIndex = 0;
-    updatePreview();
-  };
+  name.value = "";
+  fruit.selectedIndex = 0;
+  face.selectedIndex = 0;
+  clothes.selectedIndex = 0;
+  updatePreview();
+};
 
   updatePreview();
   renderSaved();
