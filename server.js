@@ -2,12 +2,14 @@ import authRouter, { requireLogin } from './auth.js';
 import express from 'express';
 import { WebSocketServer } from 'ws';
 import jwt from 'jsonwebtoken';
-import { requireLogin } from './auth.js';
-import { timingSafeEqual } from 'node:crypto';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
-const app = express();const MYANMAR_TEXT = /[\u1000-\u109F\uAA60-\uAA7F]/u;
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const app = express();
+const MYANMAR_TEXT = /[\u1000-\u109F\uAA60-\uAA7F]/u;
 async function translateToMyanmar(text) {
   if (MYANMAR_TEXT.test(text)) return text;
 
@@ -335,48 +337,7 @@ async function auth(mode){
 </body>
 </html>`);
 });
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.error||'ဝင်မရပါ');
-  location.href='/';
- }catch(error){
-  message.textContent=error.message;
- }
-}
-</script>
-</body>
-</html>`);
-});
-
-
-  }
-
-  const a = Buffer.from(supplied);
-  const b = Buffer.from(expected);
-
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
-    return res.status(401).json({
-      error: 'Password မှားနေပါသည်'
-    });
-  }
-
-  const token = jwt.sign(
-    { access: 'shared' },
-    secret,
-    { expiresIn: '7d' }
-  );
-
-  res.cookie('streamhub_session', token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/'
-  });
-
-  res.json({ ok: true });
-});
-
-app.get('/health', (_req, res) => {
+  app.get('/health', (_req, res) => {
   res.json({
     ok: true,
     connected: !!connection?.isConnected,
@@ -395,6 +356,34 @@ app.get('/', (_req, res) => {
 });
 app.get('/bridge', requireLogin, (_req, res) => {
   res.type('html').send(dashboard);
+});
+// StreamHub Mya PWA
+app.get('/studio', (_req, res) => {
+  res.redirect('/studio/');
+});
+
+app.get('/studio/', requireLogin, (_req, res) => {
+  res.sendFile(join(__dirname, 'index.html'));
+});
+
+app.get('/studio/index.html', requireLogin, (_req, res) => {
+  res.sendFile(join(__dirname, 'index.html'));
+});
+
+app.get('/studio/manifest.webmanifest', (_req, res) => {
+  res.type('application/manifest+json')
+    .sendFile(join(__dirname, 'manifest.webmanifest'));
+});
+
+app.get('/studio/sw.js', (_req, res) => {
+  res.setHeader('Service-Worker-Allowed', '/studio/');
+  res.type('application/javascript')
+    .sendFile(join(__dirname, 'sw.js'));
+});
+
+app.get('/studio/icon.svg', (_req, res) => {
+  res.type('image/svg+xml')
+    .sendFile(join(__dirname, 'icon.svg'));
 });
 const server = app.listen(process.env.PORT || 3000, () => {
   console.log('StreamHub Bridge Started');
