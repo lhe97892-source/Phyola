@@ -225,6 +225,37 @@ body.light-mode #ytPlayer {
 
   document.getElementById('vlStart').addEventListener('click', startStudio);
   document.getElementById('vlStop').addEventListener('click', stopStudio);
+const micButton = document.getElementById('vlMicToggle');
+
+micButton.textContent = '🎙️ မိုက်ဖွင့်ထားသည်';
+
+micButton.addEventListener('click', () => {
+  if (!stream) {
+    status.textContent = 'အရင်ဆုံး ကင်မရာဖွင့်ပါ။';
+    return;
+  }
+
+  const audioTracks = stream.getAudioTracks();
+
+  if (audioTracks.length === 0) {
+    status.textContent = 'မိုက်ခရိုဖုန်း မတွေ့ပါ။';
+    return;
+  }
+
+  audioTracks.forEach(track => {
+    track.enabled = !track.enabled;
+  });
+
+  const micOn = audioTracks[0].enabled;
+
+  micButton.textContent = micOn
+    ? '🎙️ မိုက်ဖွင့်ထားသည်'
+    : '🔇 မိုက်ပိတ်ထားသည်';
+
+  status.textContent = micOn
+    ? 'မိုက်ခရိုဖုန်း ဖွင့်ထားပါသည်။'
+    : 'မိုက်ခရိုဖုန်း ပိတ်ထားပါသည်။';
+});
 })();
 </script>
 
