@@ -103,6 +103,7 @@ body.light-mode #ytPlayer {
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
     <button id="vlStart" style="padding:12px;border-radius:9px;">ကင်မရာဖွင့်မယ်</button>
     <button id="vlStop" style="padding:12px;border-radius:9px;">ရပ်မယ်</button>
+ <button id="vlMicToggle">🎙️ မိုက်ဖွင့်ထားသည်</button>
   </div>
   <p id="vlStatus">နောက်ခံဗီဒီယိုနဲ့ ကင်မရာကို စတင်ရန် အသင့်ဖြစ်ပါပြီ။</p>
 </section>
@@ -155,7 +156,11 @@ body.light-mode #ytPlayer {
       status.textContent = 'ကင်မရာဖွင့်နေပါသည်...';
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user', width: 720, height: 1280 },
-        audio: false
+        audio: {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true
+}
       });
       camera.srcObject = stream;
       await camera.play();
