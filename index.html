@@ -84,7 +84,146 @@ body.light-mode #ytPlayer {
 </head>
 <body>
 <header>
- <div class="card" id="liveReader">
+ 
+<section id="virtualLiveStudio" style="background:#172033;color:white;padding:16px;border-radius:16px;margin:18px 0;">
+  <h2>🎥 AI Virtual LIVE Studio</h2>
+  <p>ကင်မရာနဲ့ လှုပ်ရှားနေတဲ့ နောက်ခံဗီဒီယိုကို ပေါင်းစပ်ပါ။</p>
+
+  <video id="vlCamera" autoplay playsinline muted
+    style="display:none"></video>
+  <video id="vlBackground" autoplay playsinline muted loop
+    style="display:none"></video>
+
+  <canvas id="vlCanvas" style="width:100%;background:#263449;border-radius:12px;"></canvas>
+
+  <p>နောက်ခံဗီဒီယို ရွေးချယ်ပါ (MP4)</p>
+  <input id="vlFile" type="file" accept="video/*"
+    style="width:100%;margin:8px 0;">
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+    <button id="vlStart" style="padding:12px;border-radius:9px;">ကင်မရာဖွင့်မယ်</button>
+    <button id="vlStop" style="padding:12px;border-radius:9px;">ရပ်မယ်</button>
+  </div>
+  <p id="vlStatus">နောက်ခံဗီဒီယိုနဲ့ ကင်မရာကို စတင်ရန် အသင့်ဖြစ်ပါပြီ။</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
+<script>
+(() => {
+  const camera = document.getElementById('vlCamera');
+  const bg = document.getElementById('vlBackground');
+  const canvas = document.getElementById('vlCanvas');
+  const ctx = canvas.getContext('2d');
+  const status = document.getElementById('vlStatus');
+  const file = document.getElementById('vlFile');
+  let stream = null;
+  let segmenter = null;
+  let running = false;
+  let busy = false;
+  let bgURL = null;
+
+  canvas.width = 720;
+  canvas.height = 1280;
+
+  function drawBackground() {
+    if (bg.readyState >= 2 && bg.videoWidth) {
+      const scale = Math.max(canvas.width / bg.videoWidth, canvas.height / bg.videoHeight);
+      const w = bg.videoWidth * scale;
+      const h = bg.videoHeight * scale;
+      ctx.drawImage(bg, (canvas.width-w)/2, (canvas.height-h)/2, w, h);
+    } else {
+      ctx.fillStyle = '#263449';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  file.addEventListener('change', () => {
+    const selected = file.files && file.files[0];
+    if (!selected) return;
+    if (bgURL) URL.revokeObjectURL(bgURL);
+    bgURL = URL.createObjectURL(selected);
+    bg.src = bgURL;
+    bg.play().catch(() => {});
+    status.textContent = 'နောက်ခံဗီဒီယို ရွေးချယ်ပြီးပါပြီ။';
+  });
+
+  async function startStudio() {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('ဒီ Browser မှာ Camera အသုံးပြုခွင့် မရပါ။');
+      }
+      status.textContent = 'ကင်မရာဖွင့်နေပါသည်...';
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: 720, height: 1280 },
+        audio: false
+      });
+      camera.srcObject = stream;
+      await camera.play();
+
+      if (!window.SelfieSegmentation) {
+        throw new Error('AI Segmentation မဖွင့်နိုင်ပါ။ Internet စစ်ပါ။');
+      }
+
+      segmenter = new SelfieSegmentation({
+        locateFile: name =>
+          'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/' + name
+      });
+      segmenter.setOptions({ modelSelection: 1 });
+      segmenter.onResults(results => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawBackground();
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      });
+
+      running = true;
+      status.textContent = 'AI Virtual LIVE Studio အလုပ်လုပ်နေပါပြီ။';
+      processFrame();
+    } catch (error) {
+      status.textContent = 'အမှား: ' + error.message;
+      stopStudio();
+    }
+  }
+
+  async function processFrame() {
+    if (!running) return;
+    if (!busy && camera.readyState >= 2) {
+      busy = true;
+      try {
+        await segmenter.send({ image: camera });
+      } catch (error) {
+        status.textContent = 'AI ပုံခွဲခြားမှု အမှားဖြစ်နေပါသည်။';
+      }
+      busy = false;
+    }
+    if (running) requestAnimationFrame(processFrame);
+  }
+
+  function stopStudio() {
+    running = false;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    stream = null;
+    camera.srcObject = null;
+    if (segmenter) {
+      segmenter.close();
+      segmenter = null;
+    }
+    status.textContent = 'ကင်မရာ ရပ်ထားပါသည်။';
+  }
+
+  document.getElementById('vlStart').addEventListener('click', startStudio);
+  document.getElementById('vlStop').addEventListener('click', stopStudio);
+})();
+</script>
+
+  <div class="card" id="liveReader">
   <h2>🎙️ TikTok LIVE AI Comment Reader</h2>
   <p>LIVE မှတ်ချက်များကို မြန်မာအသံဖြင့် အလိုအလျောက် ဖတ်ရန် ဖွင့်ပါ။</p>
   <a href="https://streamhub-tiktok-bridge-sfe3.onrender.com/bridge"
