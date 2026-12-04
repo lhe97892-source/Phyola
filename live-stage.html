@@ -111,6 +111,12 @@ document.getElementById('play').onclick=async()=>{if(!audio){statusEl.textConten
 document.getElementById('pause').onclick=()=>audio?.pause();
 document.getElementById('demo').onclick=()=>addViewer('DemoViewer'+(people.length+1),'');
 function viewerByName(name){return people.find(p=>p.name.toLowerCase()===String(name||'').toLowerCase())}
+function welcomeViewer(name){
+ const p=viewerByName(name);
+ if(!p||p.greeted)return;
+ p.greeted=true;
+ queueCommentVoice('မင်္ဂလာပါ '+name+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');
+}
 function showHearts(name,count=1){
  const p=viewerByName(name);if(!p)return;
  const pos=new THREE.Vector3();p.g.getWorldPosition(pos);pos.y+=2.8;pos.project(camera);
@@ -163,17 +169,17 @@ function addComment(d){
  const row=document.createElement('div');row.textContent='@'+displayName+' : '+(d.text||'');commentFeed.prepend(row);
  while(commentFeed.children.length>30)commentFeed.lastElementChild.remove();
  const p=viewerByName(displayName)||viewerByName(d.username);
- if(p)p.lastSeen=Date.now();
+ if(p){p.lastSeen=Date.now();welcomeViewer(p.name)}
  queueCommentVoice('@'+displayName+' က မှတ်ချက်ပေးပါတယ်။ '+(d.text||''));
 }
 let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>statusEl.textContent='Bridge ချိတ်ဆက်ပြီး';ws.onclose=()=>statusEl.textContent='Bridge မချိတ်ဆက်ပါ — Login ဝင်ထားကြောင်း စစ်ပါ';ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'){
  const name=d.username||d.nickname||'Viewer';
- const p=addViewer(name,d.avatarUrl||'');
- if(p && !p.greeted){p.greeted=true;queueCommentVoice('မင်္ဂလာပါ '+name+' ရေ၊ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။')}
+ addViewer(name,d.avatarUrl||'');
+ welcomeViewer(name);
  }
 if(d.type==='comment')addComment(d);
-if(d.type==='like'){const n=d.username||d.nickname||'Viewer';if(!viewerByName(n))addViewer(n,'');const p=viewerByName(n);if(p)p.lastSeen=Date.now();showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
-if(d.type==='gift')giftDance(d.username||d.nickname||'Viewer',d.giftName||'Gift',d.giftCount||1)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
+if(d.type==='like'){const n=d.username||d.nickname||'Viewer';if(!viewerByName(n))addViewer(n,'');const p=viewerByName(n);if(p){p.lastSeen=Date.now();welcomeViewer(n)}showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
+if(d.type==='gift'){const n=d.username||d.nickname||'Viewer';giftDance(n,d.giftName||'Gift',d.giftCount||1);welcomeViewer(n)}}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
 setInterval(()=>{
  const cutoff=Date.now()-5*60*1000;
  [...people].forEach(p=>{if(p.lastSeen<cutoff)removeViewer(p.name)});
