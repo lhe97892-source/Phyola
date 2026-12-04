@@ -56,7 +56,31 @@ async function loadRealHuman(p,index){
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const scale=2.6/Math.max(size.y,.01);
   model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=Math.min(o.material.metalness||0,.12);o.material.roughness=Math.max(o.material.roughness||.5,.58)}}});
+  const modernLooks=[
+   {top:0x263b59,bottom:0x20242d,shoe:0xe8e8e8,accent:0xd5b477},
+   {top:0xeee9df,bottom:0x34465b,shoe:0x252525,accent:0x8a9bb3},
+   {top:0x75445f,bottom:0x292a35,shoe:0xf0e7dc,accent:0xd6a4b7},
+   {top:0x3e665c,bottom:0x34343b,shoe:0xe4dfd2,accent:0xb9c8a9},
+   {top:0x34343b,bottom:0x9a7656,shoe:0x282828,accent:0xc7a77b}
+  ];
+  const look=modernLooks[index%modernLooks.length];
+  model.traverse(o=>{if(o.isMesh){
+   o.castShadow=true;o.receiveShadow=true;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   const meshLabel=((o.name||'')+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();
+   mats.forEach(m=>{
+    if(!m)return;
+    o.material=Array.isArray(o.material)?o.material.map(x=>x===m?x.clone():x):m.clone();
+    const target=Array.isArray(o.material)?o.material.find(x=>x?.name===m.name)||o.material[0]:o.material;
+    if(target){
+     target.metalness=Math.min(target.metalness||0,.12);
+     target.roughness=Math.max(target.roughness||.5,.58);
+     if(/shoe|sneaker|boot|footwear/.test(meshLabel)&&target.color)target.color.setHex(look.shoe);
+     else if(/pant|trouser|jean|short/.test(meshLabel)&&target.color)target.color.setHex(look.bottom);
+     else if(/shirt|top|jacket|hoodie|coat|sweater|cloth|dress|skirt/.test(meshLabel)&&target.color)target.color.setHex(look.top);
+    }
+   });
+  }});
   // Replace the temporary fallback body with a textured, fully rigged human model.
   p.g.clear();p.g.add(model);p.model=model;
   p.mixer=new THREE.AnimationMixer(model);
@@ -101,7 +125,7 @@ async function loadRealHuman(p,index){
 
 function human(name,avatarUrl,index){
  const g=new THREE.Group();
- const skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x4e75c8,0x9b4d84,0x2b8d83,0xc17b35,0x59627c][index%5]),pants=mat([0x20263a,0x34343d,0x26394a][index%3]),hair=mat(hairColors[index%3]),shoe=mat(0x171820);
+ const skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x263b59,0xeee9df,0x75445f,0x3e665c,0x34343b][index%5]),pants=mat([0x20242d,0x34465b,0x292a35,0x34343b,0x9a7656][index%5]),hair=mat(hairColors[index%3]),shoe=mat([0xe8e8e8,0x252525,0xf0e7dc,0xe4dfd2,0x282828][index%5]);
  const eyeWhite=mat(0xf5eee5),iris=mat([0x39251c,0x263b45,0x493629][index%3]),dark=mat(0x211816),lip=mat(0x854f4c);
  const sphere=(r,sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
  const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),20),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);return o};
