@@ -54,7 +54,7 @@ async function loadRealHuman(p,index){
   const model=data.scene;
   model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  const scale=2.35/Math.max(size.y,.01);
+  const scale=2.6/Math.max(size.y,.01);
   model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.metalness=Math.min(o.material.metalness||0,.12);o.material.roughness=Math.max(o.material.roughness||.5,.58)}}});
   // Replace the temporary fallback body with a textured, fully rigged human model.
