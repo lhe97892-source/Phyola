@@ -63,22 +63,37 @@ async function loadRealHuman(p,index){
   p.playClip=async(kind)=>{
    const requestId=++p.clipRequestId;p.currentClip=kind;
    try{
+    if(kind==='walkdance'){
+     const [walkClip,danceClip]=await Promise.all([getHumanClip(p.gender,'walk'),getHumanClip(p.gender,'dance')]);
+     if(!walkClip||!danceClip||!p.mixer||!people.includes(p)||requestId!==p.clipRequestId)return;
+     if(p.currentAction)p.currentAction.fadeOut(.25);
+     if(p.walkAction)p.walkAction.fadeOut(.25);
+     const walkAction=p.mixer.clipAction(walkClip),danceAction=p.mixer.clipAction(danceClip);
+     for(const action of [walkAction,danceAction]){
+      action.reset();action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);action.fadeIn(.3);action.play();
+     }
+     // Blend both clips together: walking legs with a dance groove in the body.
+     walkAction.setEffectiveWeight(.62);danceAction.setEffectiveWeight(.72);
+     p.walkAction=walkAction;p.currentAction=danceAction;p.currentActions=[walkAction,danceAction];
+     return;
+    }
     const clip=await getHumanClip(p.gender,kind);
     if(!clip||!p.mixer||!people.includes(p)||requestId!==p.clipRequestId)return;
     const previous=p.currentAction;
+    if(p.walkAction){p.walkAction.fadeOut(.22);p.walkAction=null}
     const action=p.mixer.clipAction(clip);action.reset();
     const looping=['idle','walk','dance'].includes(kind);
     action.setLoop(looping?THREE.LoopRepeat:THREE.LoopOnce,looping?Infinity:1);
-    action.clampWhenFinished=!looping;action.setEffectiveTimeScale(1);
+    action.clampWhenFinished=!looping;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);
     if(previous&&previous!==action)action.crossFadeFrom(previous,.28,false);
-    action.play();p.currentAction=action;
+    action.play();p.currentAction=action;p.currentActions=[action];
     if(!looping){
      const onFinished=(event)=>{if(event.action!==action)return;p.mixer.removeEventListener('finished',onFinished);if(p.currentAction===action&&people.includes(p))p.playClip('idle')};
      p.mixer.addEventListener('finished',onFinished);
     }
    }catch(err){console.warn('Character animation unavailable:',kind,err);if(kind!=='idle'&&people.includes(p))p.playClip('idle')}
   };
-  const firstClip=p.pendingClip||(musicPlaying?'dance':'idle');p.pendingClip=null;p.playClip(firstClip);
+  const firstClip=p.pendingClip||(musicPlaying?'walkdance':'idle');p.pendingClip=null;p.playClip(firstClip);
   if(musicPlaying){p.danceStopAt=0;p.nextWalkAt=0}
   p.nextWalkAt=Date.now()+6500+Math.random()*5000;p.walkStopAt=0;
  }catch(err){console.warn('Real 3D character could not load; keeping fallback avatar:',err)}
@@ -198,7 +213,7 @@ function syncMusicDance(playing){
  musicPlaying=playing;
  people.forEach(p=>{
   p.danceStopAt=0;
-  if(playing){p.nextWalkAt=0;if(p.playClip)p.playClip('dance');else p.pendingClip='dance'}
+  if(playing){p.nextWalkAt=0;if(p.playClip)p.playClip('walkdance');else p.pendingClip='walkdance'}
   else{p.nextWalkAt=Date.now()+5000+Math.random()*5000;if(p.playClip)p.playClip('idle');else p.pendingClip='idle'}
  });
  statusEl.textContent=playing?'🎵 သီချင်းစည်းချက်အတိုင်း ဇာတ်ကောင်များ ကခုန်နေသည်':'သီချင်းရပ်ထားသည်';
@@ -299,5 +314,5 @@ setInterval(()=>{
  [...people].forEach(p=>{if(p.lastSeen<cutoff)removeViewer(p.name)});
 },10000);
 const clock=new THREE.Clock(),v3=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const delta=clock.getDelta(),t=clock.elapsedTime;if(analyser){const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);level=a.reduce((s,n)=>s+n,0)/a.length/255;const rise=level-previousLevel;if(rise>.018&&level>.055)beatPulse=Math.min(1,beatPulse+rise*9);previousLevel=level}beatPulse=Math.max(0,beatPulse-delta*2.8);people.forEach((p,i)=>{const beat=Math.min(1,level*1.4+beatPulse*.9);p.g.position.y=Math.abs(Math.sin(t*3+p.phase))*(.08+beat*.25+(p.giftUntil>Date.now()?.32:0));p.g.rotation.y=Math.sin(t*1.2+p.phase)*.16;p.g.rotation.z=Math.sin(t*3.2+p.phase)*(.06+beat*.18);if(p.mixer){if(musicPlaying&&p.currentAction)p.currentAction.setEffectiveTimeScale(.82+Math.min(.9,level*1.8)+beatPulse*.45);p.mixer.update(delta);const now=Date.now();if(!musicPlaying&&p.currentClip==='idle'&&p.nextWalkAt&&now>=p.nextWalkAt){p.walkStopAt=now+2600;p.nextWalkAt=now+22000+Math.random()*9000;p.playClip('walk')}else if(p.currentClip==='walk'&&p.walkStopAt&&now>=p.walkStopAt){p.walkStopAt=0;p.playClip('idle')}else if(p.currentClip==='dance'&&p.danceStopAt&&now>=p.danceStopAt){p.danceStopAt=0;p.playClip('idle')}}v3.copy(p.g.position);v3.y+=3.0;v3.project(camera);p.label.style.left=((v3.x*.5+.5)*host.clientWidth)+'px';p.label.style.top=((-v3.y*.5+.5)*host.clientHeight)+'px'});renderer.render(scene,camera)}animate();
+function animate(){requestAnimationFrame(animate);const delta=clock.getDelta(),t=clock.elapsedTime;if(analyser){const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);level=a.reduce((s,n)=>s+n,0)/a.length/255;const rise=level-previousLevel;if(rise>.018&&level>.055)beatPulse=Math.min(1,beatPulse+rise*9);previousLevel=level}beatPulse=Math.max(0,beatPulse-delta*2.8);people.forEach((p,i)=>{const beat=Math.min(1,level*1.4+beatPulse*.9);p.g.position.y=Math.abs(Math.sin(t*3+p.phase))*(.08+beat*.25+(p.giftUntil>Date.now()?.32:0));p.g.rotation.y=Math.sin(t*1.2+p.phase)*.16;p.g.rotation.z=Math.sin(t*3.2+p.phase)*(.06+beat*.18);if(p.mixer){if(musicPlaying)(p.currentActions||[p.currentAction]).filter(Boolean).forEach(action=>action.setEffectiveTimeScale(.82+Math.min(.9,level*1.8)+beatPulse*.45));p.mixer.update(delta);const now=Date.now();if(!musicPlaying&&p.currentClip==='idle'&&p.nextWalkAt&&now>=p.nextWalkAt){p.walkStopAt=now+2600;p.nextWalkAt=now+22000+Math.random()*9000;p.playClip('walk')}else if(p.currentClip==='walk'&&p.walkStopAt&&now>=p.walkStopAt){p.walkStopAt=0;p.playClip('idle')}else if(p.currentClip==='dance'&&p.danceStopAt&&now>=p.danceStopAt){p.danceStopAt=0;p.playClip('idle')}}v3.copy(p.g.position);v3.y+=3.0;v3.project(camera);p.label.style.left=((v3.x*.5+.5)*host.clientWidth)+'px';p.label.style.top=((-v3.y*.5+.5)*host.clientHeight)+'px'});renderer.render(scene,camera)}animate();
 </script></body></html>
