@@ -159,7 +159,7 @@ async function playCommentVoice(){
  finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playCommentVoice()}
 }
 function addComment(d){
- const displayName=d.nickname||d.username||'Viewer';
+ const displayName=d.username||d.nickname||'Viewer';
  const row=document.createElement('div');row.textContent='@'+displayName+' : '+(d.text||'');commentFeed.prepend(row);
  while(commentFeed.children.length>30)commentFeed.lastElementChild.remove();
  const p=viewerByName(displayName)||viewerByName(d.username);
@@ -167,13 +167,13 @@ function addComment(d){
  queueCommentVoice('@'+displayName+' က မှတ်ချက်ပေးပါတယ်။ '+(d.text||''));
 }
 let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>statusEl.textContent='Bridge ချိတ်ဆက်ပြီး';ws.onclose=()=>statusEl.textContent='Bridge မချိတ်ဆက်ပါ — Login ဝင်ထားကြောင်း စစ်ပါ';ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'){
- const name=d.nickname||d.username||'Viewer';
+ const name=d.username||d.nickname||'Viewer';
  const p=addViewer(name,d.avatarUrl||'');
  if(p && !p.greeted){p.greeted=true;queueCommentVoice('မင်္ဂလာပါ '+name+' ရေ၊ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။')}
  }
 if(d.type==='comment')addComment(d);
-if(d.type==='like'){const n=d.nickname||d.username||'Viewer';if(!viewerByName(n))addViewer(n,'');const p=viewerByName(n);if(p)p.lastSeen=Date.now();showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
-if(d.type==='gift')giftDance(d.nickname||d.username||'Viewer',d.giftName||'Gift',d.giftCount||1)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
+if(d.type==='like'){const n=d.username||d.nickname||'Viewer';if(!viewerByName(n))addViewer(n,'');const p=viewerByName(n);if(p)p.lastSeen=Date.now();showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
+if(d.type==='gift')giftDance(d.username||d.nickname||'Viewer',d.giftName||'Gift',d.giftCount||1)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
 setInterval(()=>{
  const cutoff=Date.now()-5*60*1000;
  [...people].forEach(p=>{if(p.lastSeen<cutoff)removeViewer(p.name)});
