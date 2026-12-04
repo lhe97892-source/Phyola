@@ -33,24 +33,59 @@ function mat(color,roughness=.7){return new THREE.MeshStandardMaterial({color,ro
 const skinColors=[0xc98f69,0x9e674b,0xe0b18e,0x754a38,0xb77c5c],hairColors=[0x211a18,0x3b2820,0x171923];
 const people=[];
 function human(name,avatarUrl,index){
- const g=new THREE.Group(),skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x4e75c8,0x9b4d84,0x2b8d83,0xc17b35,0x59627c][index%5]),pants=mat(0x20263a),hair=mat(hairColors[index%3]),shoe=mat(0x171820);
- const sphere=(r,sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,20),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
- const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);return o};
- sphere(.34,.78,1.18,.63,shirt,0,1.55,0);
- sphere(.17,.85,1.3,.8,shirt,0,1.25,0);
- sphere(.22,.8,1,.7,pants,-.17,.82,0);sphere(.22,.8,1,.7,pants,.17,.82,0);
- limb(new THREE.Vector3(-.16,.72,0),new THREE.Vector3(-.19,.12,0),.13,.09,pants);limb(new THREE.Vector3(.16,.72,0),new THREE.Vector3(.19,.12,0),.13,.09,pants);
- sphere(.15,1.1,.55,1.7,shoe,-.19,.09,.06);sphere(.15,1.1,.55,1.7,shoe,.19,.09,.06);
- limb(new THREE.Vector3(-.38,1.83,0),new THREE.Vector3(-.63,1.22,.02),.105,.075,skin);limb(new THREE.Vector3(.38,1.83,0),new THREE.Vector3(.63,1.22,.02),.105,.075,skin);
- sphere(.085,1,1,1,skin,-.63,1.18,.02);sphere(.085,1,1,1,skin,.63,1.18,.02);
- limb(new THREE.Vector3(0,1.84,0),new THREE.Vector3(0,2.04,0),.12,.12,skin);
- sphere(.27,.83,1.02,.8,skin,0,2.34,0);
- sphere(.275,.87,.43,.83,hair,0,2.55,-.01);
- sphere(.07,.35,.5,.4,skin,-.27,2.33,0);sphere(.07,.35,.5,.4,skin,.27,2.33,0);
- const eyeMat=mat(0x241a19);sphere(.027,1,1,1,eyeMat,-.095,2.38,.218);sphere(.027,1,1,1,eyeMat,.095,2.38,.218);
+ const g=new THREE.Group();
+ const skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x4e75c8,0x9b4d84,0x2b8d83,0xc17b35,0x59627c][index%5]),pants=mat([0x20263a,0x34343d,0x26394a][index%3]),hair=mat(hairColors[index%3]),shoe=mat(0x171820);
+ const eyeWhite=mat(0xf5eee5),iris=mat([0x39251c,0x263b45,0x493629][index%3]),dark=mat(0x211816),lip=mat(0x854f4c);
+ const sphere=(r,sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+ const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),20),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);return o};
+ // Natural adult body proportions: shoulders, waist, hips and articulated limbs.
+ sphere(.34,.92,1.08,.62,shirt,0,1.55,0);
+ sphere(.29,.82,.72,.58,shirt,0,1.27,0);
+ sphere(.105,1,1,.9,skin,0,1.91,0);
+ sphere(.205,.92,.72,.72,pants,0,.91,0);
+ // Legs, knees and shoes.
+ for(const side of [-1,1]){
+  const x=side*.145;
+  limb(new THREE.Vector3(x,.83,0),new THREE.Vector3(x*1.08,.43,.015),.115,.09,pants);
+  sphere(.095,1,1,1,pants,x*1.08,.43,.015);
+  limb(new THREE.Vector3(x*1.08,.43,.015),new THREE.Vector3(x*1.12,.13,.025),.085,.065,pants);
+  sphere(.14,1.12,.48,1.65,shoe,x*1.12,.09,.09);
+ }
+ // Arms with visible shoulders, elbows, wrists and hands.
+ for(const side of [-1,1]){
+  const shoulder=new THREE.Vector3(side*.32,1.77,0),elbow=new THREE.Vector3(side*.49,1.35,.025),wrist=new THREE.Vector3(side*.53,1.03,.055);
+  sphere(.14,1,1,.95,shirt,shoulder.x,shoulder.y,shoulder.z);
+  limb(shoulder,elbow,.105,.078,shirt);sphere(.08,1,1,1,skin,elbow.x,elbow.y,elbow.z);
+  limb(elbow,wrist,.075,.052,skin);
+  sphere(.075,.82,1.15,.72,skin,wrist.x,1.0,.06);
+  for(let f=0;f<3;f++)sphere(.022,.8,1.7,.8,skin,wrist.x+(f-1)*.035,.93,.075);
+ }
+ // Neck and shaped head.
+ limb(new THREE.Vector3(0,1.82,0),new THREE.Vector3(0,2.08,0),.105,.095,skin);
+ sphere(.255,.91,1.12,.82,skin,0,2.34,0);
+ // Ears.
+ for(const side of [-1,1])sphere(.055,.55,.85,.55,skin,side*.235,2.32,0);
+ // Hair cap plus side/back hair to avoid the toy-like single dome.
+ sphere(.258,.98,.43,.91,hair,0,2.56,-.025);
+ sphere(.245,.98,.62,.72,hair,0,2.39,-.145);
+ sphere(.075,.75,1.45,.8,hair,-.225,2.42,-.015);sphere(.075,.75,1.45,.8,hair,.225,2.42,-.015);
+ // Eyes, irises, eyelids, brows, nose and mouth on the front (+Z).
+ for(const side of [-1,1]){
+  sphere(.052,1.15,.72,.42,eyeWhite,side*.092,2.385,.205);
+  sphere(.023,1,1,.55,iris,side*.092,2.382,.228);
+  sphere(.011,1,1,.5,dark,side*.092,2.382,.24);
+  sphere(.067,1.2,.22,.35,hair,side*.092,2.465,.205);
+ }
+ sphere(.045,.58,1.35,.72,skin,0,2.315,.245);
+ sphere(.018,1.2,.75,.8,skin,-.018,2.285,.276);
+ sphere(.047,1.45,.22,.35,lip,0,2.205,.225);
+ sphere(.038,1.35,.18,.35,skin,0,2.19,.229);
+ // Subtle clothing detail: collar and shirt buttons.
+ sphere(.085,1,.34,.5,mat(0xe8e8ef),0,1.83,.205);
+ for(let b=0;b<3;b++)sphere(.012,1,1,.6,mat(0xe7d8b7),0,1.61-b*.105,.296);
  const label=document.createElement('div');label.className='avatar-badge';label.style.cssText='position:absolute;transform:translate(-50%,-100%);padding:4px 8px;border-radius:20px;background:#10182be8;border:1px solid #a7b8ff;color:white;font:600 12px system-ui;white-space:nowrap;pointer-events:none';if(avatarUrl){const photo=document.createElement('img');photo.src=avatarUrl;photo.alt='';label.append(photo)}const nameText=document.createElement('span');nameText.textContent='@'+name;label.append(nameText);host.appendChild(label);
  const p={g,label,name,phase:Math.random()*6.28,baseX:(index-(Math.max(people.length,0))/2)*1.8,avatarUrl,lastSeen:Date.now()};g.position.set((index-1)*1.8,0,index%2?-.25:.35);scene.add(g);people.push(p);updateViewerList();return p;
-}
+ }
 function updateViewerList(){viewersEl.innerHTML='';if(!people.length){viewersEl.innerHTML='<span class="sub">Viewer မဝင်သေးပါ</span>';return}people.forEach(p=>{const el=document.createElement('span');el.className='viewer';if(p.avatarUrl){const im=document.createElement('img');im.src=p.avatarUrl;im.alt='';el.append(im)}el.append(document.createTextNode('@'+p.name));viewersEl.append(el)})}
 function removeViewer(name){
  const index=people.findIndex(p=>p.name.toLowerCase()===String(name||'').toLowerCase());
