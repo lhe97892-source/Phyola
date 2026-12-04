@@ -12,10 +12,10 @@
 <header><div><h1>🌙 StreamHub Mya · LIVE Stage</h1><div class="sub">လူပုံစံ 3D ဇာတ်ကောင်များ · Music Dance</div></div><button class="secondary" onclick="location.href='/studio/index.html'">Studio သို့</button></header>
 <main>
 <section class="stage"><div id="backdrop" class="city"></div><div id="view"></div><div class="stageTitle"><span class="live">LIVE STAGE</span><strong>Welcome to StreamHub Mya</strong><div class="status" id="status">Bridge ချိတ်ဆက်နေသည်…</div></div></section>
-<div class="controls"><label class="file" for="music">🎵 သီချင်းရွေးရန်</label><input id="music" type="file" accept="audio/*"><button id="play">▶ သီချင်းဖွင့်</button><button id="pause" class="secondary">Ⅱ ရပ်ရန်</button><button id="demo" class="secondary">＋ Viewer စမ်းသပ်ရန်</button></div>
+<div class="controls"><label class="file" for="music">🎵 သီချင်းရွေးရန်</label><input id="music" type="file" accept="audio/*"><button id="play">▶ သီချင်းဖွင့်</button><button id="pause" class="secondary">Ⅱ ရပ်ရန်</button><button id="demo" class="secondary">＋ Viewer စမ်းသပ်ရန်</button><button id="voiceToggle">🔊 AI Comment အသံဖွင့်ရန်</button></div>
 <section class="panel"><h2>🖼️ LIVE နောက်ခံ စလိုက်ရှိုး</h2><p>မြို့ပြည၊ သဘာဝတောတောင်၊ ဖျော်ဖြေပွဲစင်မြင့်နဲ့ ကမ်းခြေ နောက်ခံတွေကို အလိုအလျောက် အလှည့်ကျ ပြောင်းပေးပါမယ်။ ကိုယ်ပိုင်ဓာတ်ပုံတွေလည်း ထည့်နိုင်ပါတယ်။</p><div class="controls"><button id="bgPrev" class="secondary">◀ အရင်ပုံ</button><button id="bgNext">နောက်ပုံ ▶</button><button id="bgToggle" class="secondary">Ⅱ အလိုအလျောက်ရပ်</button><label class="file" for="bgFiles">＋ ကိုယ်ပိုင်ပုံထည့်ရန်</label><input id="bgFiles" type="file" accept="image/*" multiple></div><p class="sub" id="bgName">နောက်ခံ ၁ / ၄ · မြို့ပြညအလှ</p></section>
 <section class="panel"><h2>ဝင်လာသော Viewer များ</h2><div class="viewerlist" id="viewers"><span class="sub">Viewer မဝင်သေးပါ</span></div></section>
-<section class="panel"><h2>အခြေအနေ</h2><p>Viewer ဝင်လာလျှင် Stage ပေါ်တွင် လူပုံစံ 3D Avatar တစ်ခု ပေါ်လာပြီး အမည်ကို ခေါင်းပေါ်တွင် ပြသပါမည်။ သီချင်းဖွင့်ထားချိန်တွင် စည်းချက်နှင့်အညီ လှုပ်ရှားပါမည်။</p><p class="note">မှတ်ချက် — TikTok Bridge မှ Viewer ဝင်လာမှု၊ Like နဲ့ Gift event များကို လက်ခံထားပါတယ်။ Viewer ထွက်သွားမှုကိုတော့ TikTok ချိတ်ဆက်မှုက event ပေးမှသာ အလိုအလျောက် ဖယ်ရှားနိုင်ပါမယ်။</p><div class="feed" id="feed"></div></section>
+<section class="panel"><h2>💬 LIVE Comment များ</h2><div class="feed" id="commentFeed">Comment မဝင်သေးပါ</div></section><section class="panel"><h2>အခြေအနေ</h2><p>Viewer ဝင်လာလျှင် Stage ပေါ်တွင် လူပုံစံ 3D Avatar တစ်ခု ပေါ်လာပြီး အမည်ကို ခေါင်းပေါ်တွင် ပြသပါမည်။ သီချင်းဖွင့်ထားချိန်တွင် စည်းချက်နှင့်အညီ လှုပ်ရှားပါမည်။</p><p class="note">မှတ်ချက် — TikTok Bridge မှ Viewer ဝင်လာမှု၊ Like နဲ့ Gift event များကို လက်ခံထားပါတယ်။ Viewer ထွက်သွားမှုကိုတော့ TikTok ချိတ်ဆက်မှုက event ပေးမှသာ အလိုအလျောက် ဖယ်ရှားနိုင်ပါမယ်။</p><div class="feed" id="feed"></div></section>
 </main>
 <script type="module">
 import * as THREE from 'three';
@@ -114,7 +114,46 @@ function giftDance(name,giftName,count){
  const d=document.createElement('div');d.textContent='🎁 @'+name+' က '+giftName+' x'+count+' ပို့လိုက်သည် — ကခုန်နေသည်!';feed.prepend(d);
  statusEl.textContent='🎉 Gift ရရှိသည် — '+(giftName||'Gift');
 }
+const commentFeed=document.getElementById('commentFeed');
+const voiceToggle=document.getElementById('voiceToggle');
+let aiVoiceEnabled=false,voiceBusy=false,voiceQueue=[],audioContext=null;
+voiceToggle.onclick=async()=>{
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error('ဒီ Browser မှာ အသံစနစ် မရပါ');
+  if(!audioContext)audioContext=new AC();
+  await audioContext.resume();
+  aiVoiceEnabled=!aiVoiceEnabled;
+  voiceToggle.textContent=aiVoiceEnabled?'🔇 AI Comment အသံပိတ်ရန်':'🔊 AI Comment အသံဖွင့်ရန်';
+  if(!aiVoiceEnabled)voiceQueue.length=0;else playCommentVoice();
+ }catch(err){statusEl.textContent='အသံဖွင့်ရန် မအောင်မြင်ပါ: '+err.message}
+};
+function queueCommentVoice(text){
+ if(!aiVoiceEnabled||!text)return;
+ if(voiceQueue.length>=12)voiceQueue.shift();
+ voiceQueue.push(text);playCommentVoice();
+}
+async function playCommentVoice(){
+ if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;
+ voiceBusy=true;const text=voiceQueue.shift();
+ try{
+  const response=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:'my-MM-NilarNeural'})});
+  if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||'အသံထုတ်မရပါ')}
+  const bytes=await response.arrayBuffer();
+  if(!audioContext)throw new Error('အသံဖွင့်ခလုတ်ကို အရင်နှိပ်ပါ');
+  await audioContext.resume();const buffer=await audioContext.decodeAudioData(bytes);
+  const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(audioContext.destination);
+  await new Promise(resolve=>{source.onended=resolve;source.start(0)});
+ }catch(err){statusEl.textContent='AI အသံအမှား: '+err.message}
+ finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playCommentVoice()}
+}
+function addComment(d){
+ const row=document.createElement('div');row.textContent='@'+(d.nickname||d.username||'Viewer')+' : '+(d.text||'');commentFeed.prepend(row);
+ while(commentFeed.children.length>30)commentFeed.lastElementChild.remove();
+ queueCommentVoice(d.text||'');
+}
 let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>statusEl.textContent='Bridge ချိတ်ဆက်ပြီး';ws.onclose=()=>statusEl.textContent='Bridge မချိတ်ဆက်ပါ — Login ဝင်ထားကြောင်း စစ်ပါ';ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member')addViewer(d.nickname||d.username||'Viewer',d.avatarUrl||'');
+if(d.type==='comment')addComment(d);
 if(d.type==='like'){const n=d.nickname||d.username||'Viewer';if(!viewerByName(n))addViewer(n,'');showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
 if(d.type==='gift')giftDance(d.nickname||d.username||'Viewer',d.giftName||'Gift',d.giftCount||1)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
 const clock=new THREE.Clock(),v3=new THREE.Vector3();
