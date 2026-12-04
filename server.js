@@ -189,8 +189,7 @@ function connectSocket(){
       status.style.color = d.connected ? '#73e6a0' : '#ffb3b3';
 } else if(d.type === 'member'){
   const name = d.nickname || d.username || 'Viewer';
-  const welcome = `မင်္ဂလာပါ ${name} ရေ၊ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။`;
-
+  const welcome = "မင်္ဂလာပါ " + name + " ရေ၊ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။";
   const el = document.createElement('div');
   el.className = 'comment';
   el.textContent = '👋 ' + welcome;
@@ -540,90 +539,71 @@ app.post('/connect', requireLogin, async (req, res) => {
     activeUsername = username;
 
     const options = {};
-    if (process.env.EULER_SIGN_API_KEY) {
-      options.signApiKey = process.env.EULER_SIGN_API_KEY;
-    }
 
-    connection = new TikTokLiveConnection(username, options);
+if (process.env.EULER_SIGN_API_KEY) {
+  options.signApiKey = process.env.EULER_SIGN_API_KEY;
+}
 
-    connection.on('connected', () => {
-      broadcast({
-        type: 'status',
-        connected: true,
-        username
-      });
-    });
+connection = new TikTokLiveConnection(username, options);
 
-    connection.on('disconnected', () => {
-      broadcast({
-        type: 'status',
-        connected: false,
-        username
-      });
-    });
+connection.on('connected', () => {
+  greetedMembers.clear();
+  broadcast({
+    type: 'status',
+    connected: true,
+    username
+  });
+});
 
-    connection.on('error', (e) => {
-      broadcast({
-        type: 'error',
-        message: String(e?.message || e)
-      });
-    });
+connection.on('disconnected', () => {
+  broadcast({
+    type: 'status',
+    connected: false,
+    username
+  });
+});
 
-    connection.on(WebcastEvent.MEMBER, (event) => {
+connection.on('error', (e) => {
+  broadcast({
+    type: 'error',
+    message: String(e?.message || e)
+  });
+});
+
+connection.on(WebcastEvent.MEMBER, (event) => {
   console.log('TIKTOK MEMBER EVENT:', JSON.stringify(event));
 
+  const user = event?.user || event;
   const memberId = String(
-    event?.uniqueId || event?.displayId || ''
+    user?.uniqueId || user?.displayId || user?.userId || ''
   ).trim();
 
   if (!memberId || greetedMembers.has(memberId)) return;
-
   greetedMembers.add(memberId);
 
   broadcast({
     type: 'member',
     username: memberId,
-    nickname: event?.nickname || memberId,
-    profilePictureUrl: event?.profilePictureUrl || ''
+    nickname: user?.nickname || user?.displayId || memberId
   });
 });
+
+connection.on(WebcastEvent.CHAT, (event) => {
   console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
 
   const commentText = String(
-  event?.comment || event?.content || ''
-).trim();
-  if (!commentText) {
-    console.log('CHAT EVENT RECEIVED BUT COMMENT IS EMPTY');
-    return;
-  }
+    event?.comment || event?.content || ''
+  ).trim();
 
-  const commentData = {
+  if (!commentText) return;
+
+  broadcast({
     type: 'comment',
-    username: event?.user?.uniqueId || event?.user?.displayId || 'Viewer',
+    username: event?.user?.uniqueId ||
+      event?.user?.displayId || 'Viewer',
     nickname: event?.user?.nickname || 'Viewer',
     text: commentText,
     timestamp: Date.now()
-  };
-
-  console.log('BROADCAST COMMENT:', commentData);
-  broadcast(commentData);
-});
-connection.on(WebcastEvent.MEMBER, (event) => {
-  const user = event?.user || {};
-  const memberId = String(
-    user.uniqueId || user.displayId || ''
-  ).trim();
-
-  if (!memberId || greetedMembers.has(memberId)) return;
-
-  greetedMembers.add(memberId);
-
-  broadcast({
-    type: 'member',
-    username: memberId,
-    nickname: user.nickname || user.displayId || memberId,
-    profilePictureUrl:
-      user.profilePictureUrl || ''
   });
 });
     await connection.connect();
