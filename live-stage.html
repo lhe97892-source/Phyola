@@ -92,12 +92,19 @@ async function loadRealHuman(p,index){
      if(!walkClip||!danceClip||!p.mixer||!people.includes(p)||requestId!==p.clipRequestId)return;
      if(p.currentAction)p.currentAction.fadeOut(.25);
      if(p.walkAction)p.walkAction.fadeOut(.25);
-     const walkAction=p.mixer.clipAction(walkClip),danceAction=p.mixer.clipAction(danceClip);
+     // Layer the two animations by body part so they do not fight over the same joints.
+     const lowerBody=/(hips|pelvis|up.?leg|upleg|thigh|leftleg|rightleg|calf|shin|knee|foot|ankle|toe)/i;
+     const upperBody=/(spine|chest|neck|head|shoulder|clavicle|arm|forearm|hand|finger)/i;
+     const walkTracks=walkClip.tracks.filter(track=>lowerBody.test(track.name));
+     const danceTracks=danceClip.tracks.filter(track=>upperBody.test(track.name));
+     const legClip=walkTracks.length?new THREE.AnimationClip('walk_lower_body',walkClip.duration,walkTracks):walkClip;
+     const grooveClip=danceTracks.length?new THREE.AnimationClip('dance_upper_body',danceClip.duration,danceTracks):danceClip;
+     const walkAction=p.mixer.clipAction(legClip),danceAction=p.mixer.clipAction(grooveClip);
      for(const action of [walkAction,danceAction]){
-      action.reset();action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);action.fadeIn(.3);action.play();
+      action.reset();action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);action.fadeIn(.35);action.play();
      }
-     // Blend both clips together: walking legs with a dance groove in the body.
-     walkAction.setEffectiveWeight(.88);danceAction.setEffectiveWeight(.22);
+     // Legs keep a steady walking cycle; arms, shoulders and torso groove gently.
+     walkAction.setEffectiveWeight(1);danceAction.setEffectiveWeight(danceTracks.length?0.78:0.18);
      p.walkAction=walkAction;p.currentAction=danceAction;p.currentActions=[walkAction,danceAction];
      return;
     }
