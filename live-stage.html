@@ -146,9 +146,11 @@ voiceToggle.onclick=async()=>{
  }catch(err){statusEl.textContent='အသံဖွင့်ရန် မအောင်မြင်ပါ: '+err.message}
 };
 function queueCommentVoice(text){
- if(!aiVoiceEnabled||!text)return;
+ if(!text)return;
+ // Keep join greetings/comments until the user enables audio.
  if(voiceQueue.length>=12)voiceQueue.shift();
- voiceQueue.push(text);playCommentVoice();
+ voiceQueue.push(text);
+ if(aiVoiceEnabled)playCommentVoice();
 }
 async function playCommentVoice(){
  if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;
