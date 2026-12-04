@@ -569,7 +569,24 @@ app.post('/connect', requireLogin, async (req, res) => {
       });
     });
 
-    connection.on(WebcastEvent.CHAT, (event) => {
+    connection.on(WebcastEvent.MEMBER, (event) => {
+  console.log('TIKTOK MEMBER EVENT:', JSON.stringify(event));
+
+  const memberId = String(
+    event?.uniqueId || event?.displayId || ''
+  ).trim();
+
+  if (!memberId || greetedMembers.has(memberId)) return;
+
+  greetedMembers.add(memberId);
+
+  broadcast({
+    type: 'member',
+    username: memberId,
+    nickname: event?.nickname || memberId,
+    profilePictureUrl: event?.profilePictureUrl || ''
+  });
+});
   console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
 
   const commentText = String(
