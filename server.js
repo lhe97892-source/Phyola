@@ -378,7 +378,11 @@ app.get('/studio/index.html', requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'index.html'));
 });
 
-app.get('/studio/live-stage.html', requireLogin, (_req, res) => {\n  res.sendFile(join(__dirname, 'live-stage.html'));\n});\n\napp.get('/studio/manifest.webmanifest', (_req, res) => {
+app.get('/studio/live-stage.html', requireLogin, (_req, res) => {
+  res.sendFile(join(__dirname, 'live-stage.html'));
+});
+
+app.get('/studio/manifest.webmanifest', (_req, res) => {
   res.type('application/manifest+json')
     .sendFile(join(__dirname, 'manifest.webmanifest'));
 });
@@ -581,7 +585,15 @@ connection.on(WebcastEvent.MEMBER, (event) => {
   if (!memberId || greetedMembers.has(memberId)) return;
   greetedMembers.add(memberId);
 
-  const profile = user?.profilePicture || user?.avatarThumb || user?.avatarMedium || user?.avatarLarger || {};\n  const avatarUrl = profile?.urlList?.[0] || profile?.url?.[0] || profile?.url || '';\n\n  broadcast({\n    type: 'member',\n    username: memberId,\n    nickname: user?.nickname || user?.displayId || memberId,\n    avatarUrl\n  });;
+  const profile = user?.profilePicture || user?.avatarThumb || user?.avatarMedium || user?.avatarLarger || {};
+  const avatarUrl = profile?.urlList?.[0] || profile?.url?.[0] || profile?.url || '';
+
+  broadcast({
+    type: 'member',
+    username: memberId,
+    nickname: user?.nickname || user?.displayId || memberId,
+    avatarUrl
+  });
 });
 
 connection.on(WebcastEvent.CHAT, (event) => {
