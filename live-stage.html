@@ -41,6 +41,7 @@ const humanClipUrls={
  female:{idle:'https://models.codelove.in/animations/f_idle_neutral_01.glb',wave:'https://models.codelove.in/animations/f_wave_01.glb',dance:'https://models.codelove.in/animations/f_dancing_neutral.glb',cheer:'https://models.codelove.in/animations/f_cheer_01.glb',walk:'https://models.codelove.in/animations/f_walk_neutral_01.glb'}
 };
 const humanClipCache={male:{},female:{}};
+let musicPlaying=false,beatPulse=0,previousLevel=0;
 async function getHumanClip(gender,kind){
  const cache=humanClipCache[gender];if(cache[kind])return cache[kind];
  const file=humanClipUrls[gender][kind];if(!file)return null;
@@ -77,7 +78,8 @@ async function loadRealHuman(p,index){
     }
    }catch(err){console.warn('Character animation unavailable:',kind,err);if(kind!=='idle'&&people.includes(p))p.playClip('idle')}
   };
-  const firstClip=p.pendingClip||'idle';p.pendingClip=null;p.playClip(firstClip);
+  const firstClip=p.pendingClip||(musicPlaying?'dance':'idle');p.pendingClip=null;p.playClip(firstClip);
+  if(musicPlaying){p.danceStopAt=0;p.nextWalkAt=0}
   p.nextWalkAt=Date.now()+6500+Math.random()*5000;p.walkStopAt=0;
  }catch(err){console.warn('Real 3D character could not load; keeping fallback avatar:',err)}
 }
@@ -191,9 +193,20 @@ document.getElementById('bgFiles').onchange=e=>{
 };
 showBackground();startBackgroundTimer();
 let audio=null,ctx=null,analyser=null,source=null,level=0;
-document.getElementById('music').onchange=e=>{const f=e.target.files[0];if(!f)return;if(audio)audio.pause();audio=new Audio(URL.createObjectURL(f));audio.loop=true;audio.onplay=()=>{if(!ctx){ctx=new AudioContext();analyser=ctx.createAnalyser();analyser.fftSize=256;source=ctx.createMediaElementSource(audio);source.connect(analyser);analyser.connect(ctx.destination)}};};
+document.getElementById('music').onchange=e=>{const f=e.target.files[0];if(!f)return;if(audio)audio.pause();audio=new Audio(URL.createObjectURL(f));audio.loop=true;audio.onplay=()=>{if(!ctx){ctx=new AudioContext();analyser=ctx.createAnalyser();analyser.fftSize=256;source=ctx.createMediaElementSource(audio);source.connect(analyser);analyser.connect(ctx.destination)}syncMusicDance(true)};audio.onpause=()=>syncMusicDance(false);audio.onended=()=>syncMusicDance(false);};
+function syncMusicDance(playing){
+ musicPlaying=playing;
+ people.forEach(p=>{
+  p.danceStopAt=0;
+  if(playing){p.nextWalkAt=0;if(p.playClip)p.playClip('dance');else p.pendingClip='dance'}
+  else{p.nextWalkAt=Date.now()+5000+Math.random()*5000;if(p.playClip)p.playClip('idle');else p.pendingClip='idle'}
+ });
+ statusEl.textContent=playing?'🎵 သီချင်းစည်းချက်အတိုင်း ဇာတ်ကောင်များ ကခုန်နေသည်':'သီချင်းရပ်ထားသည်';
+}
 document.getElementById('play').onclick=async()=>{if(!audio){statusEl.textContent='အရင် သီချင်းဖိုင်ရွေးပါ';return}if(ctx?.state==='suspended')await ctx.resume();audio.play().catch(()=>statusEl.textContent='သီချင်းဖွင့်ခွင့်ကို ထပ်နှိပ်ပါ')};
 document.getElementById('pause').onclick=()=>audio?.pause();
+// Keep character dance state synchronized with the actual music player.
+
 document.getElementById('demo').onclick=()=>addViewer('DemoViewer'+(people.length+1),'');
 function viewerByName(name){return people.find(p=>p.name.toLowerCase()===String(name||'').toLowerCase())}
 function welcomeViewer(name){
@@ -286,5 +299,5 @@ setInterval(()=>{
  [...people].forEach(p=>{if(p.lastSeen<cutoff)removeViewer(p.name)});
 },10000);
 const clock=new THREE.Clock(),v3=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const delta=clock.getDelta(),t=clock.elapsedTime;if(analyser){const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);level=a.reduce((s,n)=>s+n,0)/a.length/255}people.forEach((p,i)=>{const beat=level*1.2;p.g.position.y=Math.abs(Math.sin(t*3+p.phase))*(.08+beat*.25+(p.giftUntil>Date.now()?.32:0));p.g.rotation.y=Math.sin(t*1.2+p.phase)*.16;p.g.rotation.z=Math.sin(t*3.2+p.phase)*(.06+beat*.18);if(p.mixer){p.mixer.update(delta);const now=Date.now();if(p.currentClip==='idle'&&p.nextWalkAt&&now>=p.nextWalkAt){p.walkStopAt=now+2600;p.nextWalkAt=now+22000+Math.random()*9000;p.playClip('walk')}else if(p.currentClip==='walk'&&p.walkStopAt&&now>=p.walkStopAt){p.walkStopAt=0;p.playClip('idle')}else if(p.currentClip==='dance'&&p.danceStopAt&&now>=p.danceStopAt){p.danceStopAt=0;p.playClip('idle')}}v3.copy(p.g.position);v3.y+=3.0;v3.project(camera);p.label.style.left=((v3.x*.5+.5)*host.clientWidth)+'px';p.label.style.top=((-v3.y*.5+.5)*host.clientHeight)+'px'});renderer.render(scene,camera)}animate();
+function animate(){requestAnimationFrame(animate);const delta=clock.getDelta(),t=clock.elapsedTime;if(analyser){const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);level=a.reduce((s,n)=>s+n,0)/a.length/255;const rise=level-previousLevel;if(rise>.018&&level>.055)beatPulse=Math.min(1,beatPulse+rise*9);previousLevel=level}beatPulse=Math.max(0,beatPulse-delta*2.8);people.forEach((p,i)=>{const beat=Math.min(1,level*1.4+beatPulse*.9);p.g.position.y=Math.abs(Math.sin(t*3+p.phase))*(.08+beat*.25+(p.giftUntil>Date.now()?.32:0));p.g.rotation.y=Math.sin(t*1.2+p.phase)*.16;p.g.rotation.z=Math.sin(t*3.2+p.phase)*(.06+beat*.18);if(p.mixer){if(musicPlaying&&p.currentAction)p.currentAction.setEffectiveTimeScale(.82+Math.min(.9,level*1.8)+beatPulse*.45);p.mixer.update(delta);const now=Date.now();if(!musicPlaying&&p.currentClip==='idle'&&p.nextWalkAt&&now>=p.nextWalkAt){p.walkStopAt=now+2600;p.nextWalkAt=now+22000+Math.random()*9000;p.playClip('walk')}else if(p.currentClip==='walk'&&p.walkStopAt&&now>=p.walkStopAt){p.walkStopAt=0;p.playClip('idle')}else if(p.currentClip==='dance'&&p.danceStopAt&&now>=p.danceStopAt){p.danceStopAt=0;p.playClip('idle')}}v3.copy(p.g.position);v3.y+=3.0;v3.project(camera);p.label.style.left=((v3.x*.5+.5)*host.clientWidth)+'px';p.label.style.top=((-v3.y*.5+.5)*host.clientHeight)+'px'});renderer.render(scene,camera)}animate();
 </script></body></html>
