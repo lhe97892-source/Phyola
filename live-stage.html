@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>StreamHub Mya · LIVE Stage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090d18;color:#f7f8ff;font-family:system-ui,-apple-system,sans-serif}header{padding:14px 16px;background:#11182a;display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:19px;margin:0;color:#dce4ff}.sub{font-size:12px;color:#9eabc9}button,.file{border:0;border-radius:10px;padding:10px 13px;background:#667cff;color:white;font-weight:700;font-size:14px}main{max-width:1000px;margin:auto;padding:12px}.stage{height:min(66vh,620px);min-height:390px;position:relative;overflow:hidden;border:1px solid #39415e;border-radius:18px;background:radial-gradient(ellipse at 50% 65%,#5d2e72 0,#211b45 42%,#0b1227 78%)}#view{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}.stageTitle{position:absolute;top:12px;left:14px;z-index:2;text-shadow:0 2px 8px #000}.live{display:inline-block;background:#f23c65;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800}.stageTitle strong{display:block;margin-top:5px}.status{font-size:12px;color:#b8c6e8;margin-top:4px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls input[type=file]{display:none}.panel{background:#141c30;border:1px solid #283451;padding:12px;border-radius:14px;margin-top:10px}.panel h2{font-size:15px;margin:0 0 8px}.panel p{font-size:12px;color:#aeb9d4;margin:4px 0}.viewerlist{display:flex;gap:8px;flex-wrap:wrap}.viewer{background:#26314c;border-radius:30px;padding:6px 10px;font-size:12px}.viewer img{width:22px;height:22px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:5px}.note{color:#ffc97b!important}.secondary{background:#2a3550}.feed{max-height:110px;overflow:auto;font-size:12px;color:#cbd5ef}.feed div{padding:3px 0}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header><div><h1>🌙 StreamHub Mya · LIVE Stage</h1><div class="sub">လူပုံစံ 3D ဇာတ်ကောင်များ · Music Dance</div></div><button class="secondary" onclick="location.href='/studio/index.html'">Studio သို့</button></header>
+<main>
+<section class="stage"><div id="view"></div><div class="stageTitle"><span class="live">LIVE STAGE</span><strong>Welcome to StreamHub Mya</strong><div class="status" id="status">Bridge ချိတ်ဆက်နေသည်…</div></div></section>
+<div class="controls"><label class="file" for="music">🎵 သီချင်းရွေးရန်</label><input id="music" type="file" accept="audio/*"><button id="play">▶ သီချင်းဖွင့်</button><button id="pause" class="secondary">Ⅱ ရပ်ရန်</button><button id="demo" class="secondary">＋ Viewer စမ်းသပ်ရန်</button></div>
+<section class="panel"><h2>ဝင်လာသော Viewer များ</h2><div class="viewerlist" id="viewers"><span class="sub">Viewer မဝင်သေးပါ</span></div></section>
+<section class="panel"><h2>အခြေအနေ</h2><p>Viewer ဝင်လာလျှင် Stage ပေါ်တွင် လူပုံစံ 3D Avatar တစ်ခု ပေါ်လာပြီး အမည်ကို ခေါင်းပေါ်တွင် ပြသပါမည်။ သီချင်းဖွင့်ထားချိန်တွင် စည်းချက်နှင့်အညီ လှုပ်ရှားပါမည်။</p><p class="note">မှတ်ချက် — လက်ရှိ Bridge မှာ Viewer ဝင်လာမှု (MEMBER) ကိုသာ လက်ခံထားပါတယ်။ TikTok Profile ဓာတ်ပုံ၊ Like၊ Gift နဲ့ Viewer ထွက်သွားမှု event များကို server ဘက်မှာ ထပ်မံချိတ်ဆက်ရပါမယ်။</p><div class="feed" id="feed"></div></section>
+</main>
+<script type="module">
+import * as THREE from 'three';
+const host=document.getElementById('view'),statusEl=document.getElementById('status'),viewersEl=document.getElementById('viewers'),feed=document.getElementById('feed');
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x17102d,12,30);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,5.2,13);camera.lookAt(0,2.1,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdde8ff,0x44204c,2));
+const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(-4,8,6);key.castShadow=true;scene.add(key);
+const pink=new THREE.PointLight(0xff43c8,22,18);pink.position.set(-4,4,1);scene.add(pink);const blue=new THREE.PointLight(0x4d83ff,22,18);blue.position.set(4,4,-1);scene.add(blue);
+const floor=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.25,64),new THREE.MeshStandardMaterial({color:0x302047,metalness:.45,roughness:.35}));floor.position.y=-.13;floor.receiveShadow=true;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4.4,.035,8,100),new THREE.MeshBasicMaterial({color:0xf18cff}));ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
+for(let i=0;i<14;i++){const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.12,8,8),new THREE.MeshBasicMaterial({color:i%2?0x8d8cff:0xff7edb,transparent:true,opacity:.23}));beam.position.set(Math.sin(i/14*Math.PI*2)*5,3,Math.cos(i/14*Math.PI*2)*5);scene.add(beam)}
+function mat(color,roughness=.7){return new THREE.MeshStandardMaterial({color,roughness})}
+const skinColors=[0xc98f69,0x9e674b,0xe0b18e,0x754a38,0xb77c5c],hairColors=[0x211a18,0x3b2820,0x171923];
+const people=[];
+function human(name,avatarUrl,index){
+ const g=new THREE.Group(),skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x4e75c8,0x9b4d84,0x2b8d83,0xc17b35,0x59627c][index%5]),pants=mat(0x20263a),hair=mat(hairColors[index%3]),shoe=mat(0x171820);
+ const sphere=(r,sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,20),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+ const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);return o};
+ sphere(.34,.78,1.18,.63,shirt,0,1.55,0);
+ sphere(.17,.85,1.3,.8,shirt,0,1.25,0);
+ sphere(.22,.8,1,.7,pants,-.17,.82,0);sphere(.22,.8,1,.7,pants,.17,.82,0);
+ limb(new THREE.Vector3(-.16,.72,0),new THREE.Vector3(-.19,.12,0),.13,.09,pants);limb(new THREE.Vector3(.16,.72,0),new THREE.Vector3(.19,.12,0),.13,.09,pants);
+ sphere(.15,1.1,.55,1.7,shoe,-.19,.09,.06);sphere(.15,1.1,.55,1.7,shoe,.19,.09,.06);
+ limb(new THREE.Vector3(-.38,1.83,0),new THREE.Vector3(-.63,1.22,.02),.105,.075,skin);limb(new THREE.Vector3(.38,1.83,0),new THREE.Vector3(.63,1.22,.02),.105,.075,skin);
+ sphere(.085,1,1,1,skin,-.63,1.18,.02);sphere(.085,1,1,1,skin,.63,1.18,.02);
+ limb(new THREE.Vector3(0,1.84,0),new THREE.Vector3(0,2.04,0),.12,.12,skin);
+ sphere(.27,.83,1.02,.8,skin,0,2.34,0);
+ sphere(.275,.87,.43,.83,hair,0,2.55,-.01);
+ sphere(.07,.35,.5,.4,skin,-.27,2.33,0);sphere(.07,.35,.5,.4,skin,.27,2.33,0);
+ const eyeMat=mat(0x241a19);sphere(.027,1,1,1,eyeMat,-.095,2.38,.218);sphere(.027,1,1,1,eyeMat,.095,2.38,.218);
+ const label=document.createElement('div');label.style.cssText='position:absolute;transform:translate(-50%,-100%);padding:4px 8px;border-radius:20px;background:#10182be8;border:1px solid #a7b8ff;color:white;font:600 12px system-ui;white-space:nowrap;pointer-events:none';label.textContent='@'+name;host.appendChild(label);
+ const p={g,label,name,phase:Math.random()*6.28,baseX:(index-(Math.max(people.length,0))/2)*1.8,avatarUrl};g.position.set((index-1)*1.8,0,index%2?-.25:.35);scene.add(g);people.push(p);updateViewerList();return p;
+}
+function updateViewerList(){viewersEl.innerHTML='';if(!people.length){viewersEl.innerHTML='<span class="sub">Viewer မဝင်သေးပါ</span>';return}people.forEach(p=>{const el=document.createElement('span');el.className='viewer';if(p.avatarUrl){const im=document.createElement('img');im.src=p.avatarUrl;im.alt='';el.append(im)}el.append(document.createTextNode('@'+p.name));viewersEl.append(el)})}
+function addViewer(name,avatarUrl){if(people.some(p=>p.name===name))return;const p=human(name,avatarUrl,people.length);const d=document.createElement('div');d.textContent='👋 @'+name+' Stage ပေါ်ဝင်လာသည်';feed.prepend(d);statusEl.textContent='Viewer '+people.length+' ဦး ဝင်နေသည်'}
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
+let audio=null,ctx=null,analyser=null,source=null,level=0;
+document.getElementById('music').onchange=e=>{const f=e.target.files[0];if(!f)return;if(audio)audio.pause();audio=new Audio(URL.createObjectURL(f));audio.loop=true;audio.onplay=()=>{if(!ctx){ctx=new AudioContext();analyser=ctx.createAnalyser();analyser.fftSize=256;source=ctx.createMediaElementSource(audio);source.connect(analyser);analyser.connect(ctx.destination)}};};
+document.getElementById('play').onclick=async()=>{if(!audio){statusEl.textContent='အရင် သီချင်းဖိုင်ရွေးပါ';return}if(ctx?.state==='suspended')await ctx.resume();audio.play().catch(()=>statusEl.textContent='သီချင်းဖွင့်ခွင့်ကို ထပ်နှိပ်ပါ')};
+document.getElementById('pause').onclick=()=>audio?.pause();
+document.getElementById('demo').onclick=()=>addViewer('DemoViewer'+(people.length+1),'');
+let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>statusEl.textContent='Bridge ချိတ်ဆက်ပြီး';ws.onclose=()=>statusEl.textContent='Bridge မချိတ်ဆက်ပါ — Login ဝင်ထားကြောင်း စစ်ပါ';ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member')addViewer(d.nickname||d.username||'Viewer',d.avatarUrl||'')}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
+const clock=new THREE.Clock(),v3=new THREE.Vector3();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(analyser){const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);level=a.reduce((s,n)=>s+n,0)/a.length/255}people.forEach((p,i)=>{const beat=level*1.2;p.g.position.y=Math.abs(Math.sin(t*3+p.phase))*(.08+beat*.25);p.g.rotation.y=Math.sin(t*1.2+p.phase)*.16;p.g.rotation.z=Math.sin(t*3.2+p.phase)*(.06+beat*.18);p.g.children[10].rotation.z=Math.sin(t*4+p.phase)*.6;p.g.children[11].rotation.z=-Math.sin(t*4+p.phase)*.6;p.g.children[2].rotation.z=Math.sin(t*3+p.phase)*.15;v3.copy(p.g.position);v3.y+=3.0;v3.project(camera);p.label.style.left=((v3.x*.5+.5)*host.clientWidth)+'px';p.label.style.top=((-v3.y*.5+.5)*host.clientHeight)+'px'});renderer.render(scene,camera)}animate();
+</script></body></html>
