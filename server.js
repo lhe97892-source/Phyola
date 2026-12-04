@@ -598,23 +598,36 @@ connection.on('error', (e) => {
   });
 });
 
-connection.on(WebcastEvent.MEMBER, (event) => {
+// Listen by the documented event name so the join event is not missed
+// if the package's enum export changes between compatible versions.
+connection.on('member', (event) => {
   console.log('TIKTOK MEMBER EVENT:', JSON.stringify(event));
 
-  const user = event?.user || event;
+  // Connector versions can expose the viewer either at event.user
+  // or directly on the event object.
+  const user = event?.user || event?.member?.user ||
+    event?.member || event?.data?.user || event || {};
   const memberId = String(
-    user?.uniqueId || user?.displayId || user?.userId || ''
-  ).trim();
+    user?.uniqueId || event?.uniqueId ||
+    user?.displayId || event?.displayId ||
+    user?.userId || event?.userId || ''
+  ).replace(/^@/, '').trim();
 
   if (!memberId || greetedMembers.has(memberId)) return;
   greetedMembers.add(memberId);
 
   const avatarUrl = getAvatarUrl(user, event);
+  const nickname = String(
+    user?.nickname || event?.nickname || user?.displayId ||
+    event?.displayId || memberId
+  ).trim();
+
+  console.log('TIKTOK VIEWER JOIN DETECTED:', memberId);
 
   broadcast({
     type: 'member',
     username: memberId,
-    nickname: user?.nickname || user?.displayId || memberId,
+    nickname,
     avatarUrl
   });
 });
