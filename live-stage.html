@@ -182,10 +182,13 @@ let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocke
 if(d.type==='comment')addComment(d);
 if(d.type==='like'){const n=d.username||d.nickname||'Viewer';if(!viewerByName(n))addViewer(n,'');const p=viewerByName(n);if(p){p.lastSeen=Date.now();welcomeViewer(n)}showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
 if(d.type==='gift'){const n=d.username||d.nickname||'Viewer';giftDance(n,d.giftName||'Gift',d.giftCount||1);welcomeViewer(n)}}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
+// TikTok LIVE does not reliably send a per-viewer leave event.
+ // Use a shorter inactivity fallback: remove a viewer after 2 minutes
+ // without a comment, like, gift, or other activity from that account.
 setInterval(()=>{
- const cutoff=Date.now()-5*60*1000;
+ const cutoff=Date.now()-2*60*1000;
  [...people].forEach(p=>{if(p.lastSeen<cutoff)removeViewer(p.name)});
-},15000);
+},10000);
 const clock=new THREE.Clock(),v3=new THREE.Vector3();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(analyser){const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);level=a.reduce((s,n)=>s+n,0)/a.length/255}people.forEach((p,i)=>{const beat=level*1.2;p.g.position.y=Math.abs(Math.sin(t*3+p.phase))*(.08+beat*.25+(p.giftUntil>Date.now()?.32:0));p.g.rotation.y=Math.sin(t*1.2+p.phase)*.16;p.g.rotation.z=Math.sin(t*3.2+p.phase)*(.06+beat*.18);p.g.children[10].rotation.z=Math.sin(t*4+p.phase)*.6;p.g.children[11].rotation.z=-Math.sin(t*4+p.phase)*.6;p.g.children[2].rotation.z=Math.sin(t*3+p.phase)*.15;v3.copy(p.g.position);v3.y+=3.0;v3.project(camera);p.label.style.left=((v3.x*.5+.5)*host.clientWidth)+'px';p.label.style.top=((-v3.y*.5+.5)*host.clientHeight)+'px'});renderer.render(scene,camera)}animate();
 </script></body></html>
