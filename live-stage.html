@@ -56,14 +56,14 @@ async function loadRealHuman(p,index){
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const scale=2.6/Math.max(size.y,.01);
   model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  // Western-inspired fashion looks: varsity jacket, denim jacket, hoodie,
-  // plaid overshirt and smart casual jacket, paired with jeans and sneakers.
+  // Modern Western casual outfits: varsity, denim, monochrome streetwear,
+  // burgundy overshirt and beige smart-casual looks with clean sneakers.
   const modernLooks=[
-   {top:0x254b91,bottom:0x202b40,shoe:0xf4f4f4,accent:0xe9bd55},
-   {top:0x6b91b8,bottom:0x344b68,shoe:0xf5f0e8,accent:0xdce8f5},
-   {top:0x252b39,bottom:0x252b39,shoe:0xffffff,accent:0xe85b48},
-   {top:0x8a3f38,bottom:0x26364d,shoe:0xeee9df,accent:0xd9b47a},
-   {top:0xddd5c7,bottom:0x46505d,shoe:0x242936,accent:0x9c6b4d}
+   {top:0x173b70,bottom:0x26364b,shoe:0xf7f5ef,accent:0xe8b84f},
+   {top:0x477da5,bottom:0x263d55,shoe:0xf2eee5,accent:0xd9e5ed},
+   {top:0x20232b,bottom:0x20232b,shoe:0xffffff,accent:0xbfc5ce},
+   {top:0x713c43,bottom:0x303b4d,shoe:0xe9e2d8,accent:0xc9a36b},
+   {top:0xc9b99f,bottom:0x555b61,shoe:0xeee9df,accent:0x76533e}
   ];
   const look=modernLooks[index%modernLooks.length];
   model.traverse(o=>{if(o.isMesh){
@@ -152,7 +152,7 @@ async function loadRealHuman(p,index){
 
 function human(name,avatarUrl,index){
  const g=new THREE.Group();
- const skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x254b91,0x6b91b8,0x252b39,0x8a3f38,0xddd5c7][index%5]),pants=mat([0x202b40,0x344b68,0x252b39,0x26364d,0x46505d][index%5]),hair=mat(hairColors[index%hairColors.length]),shoe=mat([0xf4f4f4,0xf5f0e8,0xffffff,0xeee9df,0x242936][index%5]);
+ const skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x173b70,0x477da5,0x20232b,0x713c43,0xc9b99f][index%5]),pants=mat([0x26364b,0x263d55,0x20232b,0x303b4d,0x555b61][index%5]),hair=mat(hairColors[index%hairColors.length]),shoe=mat([0xf7f5ef,0xf2eee5,0xffffff,0xe9e2d8,0xeee9df][index%5]);
  const eyeWhite=mat(0xf5eee5),iris=mat([0x39251c,0x263b45,0x493629][index%3]),dark=mat(0x211816),lip=mat(0x854f4c);
  const sphere=(r,sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
  const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),20),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);return o};
