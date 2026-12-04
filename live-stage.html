@@ -15,7 +15,7 @@
 <div class="controls"><label class="file" for="music">🎵 သီချင်းရွေးရန်</label><input id="music" type="file" accept="audio/*"><button id="play">▶ သီချင်းဖွင့်</button><button id="pause" class="secondary">Ⅱ ရပ်ရန်</button><button id="demo" class="secondary">＋ Viewer စမ်းသပ်ရန်</button><button id="voiceToggle">🔊 AI Comment အသံဖွင့်ရန်</button></div>
 <section class="panel"><h2>🖼️ LIVE နောက်ခံ စလိုက်ရှိုး</h2><p>မြို့ပြည၊ သဘာဝတောတောင်၊ ဖျော်ဖြေပွဲစင်မြင့်နဲ့ ကမ်းခြေ နောက်ခံတွေကို အလိုအလျောက် အလှည့်ကျ ပြောင်းပေးပါမယ်။ ကိုယ်ပိုင်ဓာတ်ပုံတွေလည်း ထည့်နိုင်ပါတယ်။</p><div class="controls"><button id="bgPrev" class="secondary">◀ အရင်ပုံ</button><button id="bgNext">နောက်ပုံ ▶</button><button id="bgToggle" class="secondary">Ⅱ အလိုအလျောက်ရပ်</button><label class="file" for="bgFiles">＋ ကိုယ်ပိုင်ပုံထည့်ရန်</label><input id="bgFiles" type="file" accept="image/*" multiple></div><p class="sub" id="bgName">နောက်ခံ ၁ / ၄ · မြို့ပြညအလှ</p></section>
 <section class="panel"><h2>ဝင်လာသော Viewer များ</h2><div class="viewerlist" id="viewers"><span class="sub">Viewer မဝင်သေးပါ</span></div></section>
-<section class="panel"><h2>💬 LIVE Comment များ</h2><div class="feed" id="commentFeed">Comment မဝင်သေးပါ</div></section><section class="panel"><h2>အခြေအနေ</h2><p>Viewer ဝင်လာလျှင် Stage ပေါ်တွင် လူပုံစံ 3D Avatar တစ်ခု ပေါ်လာပြီး အမည်ကို ခေါင်းပေါ်တွင် ပြသပါမည်။ သီချင်းဖွင့်ထားချိန်တွင် စည်းချက်နှင့်အညီ လှုပ်ရှားပါမည်။</p><p class="note">မှတ်ချက် — TikTok Bridge မှ Viewer ဝင်လာမှု၊ Like နဲ့ Gift event များကို လက်ခံထားပါတယ်။ Viewer ထွက်သွားမှုကိုတော့ TikTok ချိတ်ဆက်မှုက event ပေးမှသာ အလိုအလျောက် ဖယ်ရှားနိုင်ပါမယ်။</p><div class="feed" id="feed"></div></section>
+<section class="panel"><h2>💬 LIVE Comment များ</h2><div class="feed" id="commentFeed">Comment မဝင်သေးပါ</div></section><section class="panel"><h2>အခြေအနေ</h2><p>Viewer ဝင်လာလျှင် Stage ပေါ်တွင် လူပုံစံ 3D Avatar တစ်ခု ပေါ်လာပြီး အမည်ကို ခေါင်းပေါ်တွင် ပြသပါမည်။ သီချင်းဖွင့်ထားချိန်တွင် စည်းချက်နှင့်အညီ လှုပ်ရှားပါမည်။</p><p class="note">မှတ်ချက် — TikTok Bridge မှ Viewer ဝင်လာမှု၊ Like နဲ့ Gift event များကို လက်ခံထားပါတယ်။ မှတ်ချက်၊ Like၊ Gift များမှ နောက်ဆုံးလှုပ်ရှားမှု မတွေ့ရသည်မှာ ၅ မိနစ်ကျော်လျှင် ဇာတ်ကောင်ကို အလိုအလျောက် ဖယ်ရှားပါမည်။ TikTok က တိကျသော Viewer ထွက်ခွာ event မပေးသည့်အခါ အသုံးပြုသည့် ခန့်မှန်းစနစ်ဖြစ်သည်။</p><div class="feed" id="feed"></div></section>
 </main>
 <script type="module">
 import * as THREE from 'three';
@@ -49,12 +49,22 @@ function human(name,avatarUrl,index){
  sphere(.07,.35,.5,.4,skin,-.27,2.33,0);sphere(.07,.35,.5,.4,skin,.27,2.33,0);
  const eyeMat=mat(0x241a19);sphere(.027,1,1,1,eyeMat,-.095,2.38,.218);sphere(.027,1,1,1,eyeMat,.095,2.38,.218);
  const label=document.createElement('div');label.className='avatar-badge';label.style.cssText='position:absolute;transform:translate(-50%,-100%);padding:4px 8px;border-radius:20px;background:#10182be8;border:1px solid #a7b8ff;color:white;font:600 12px system-ui;white-space:nowrap;pointer-events:none';if(avatarUrl){const photo=document.createElement('img');photo.src=avatarUrl;photo.alt='';label.append(photo)}const nameText=document.createElement('span');nameText.textContent='@'+name;label.append(nameText);host.appendChild(label);
- const p={g,label,name,phase:Math.random()*6.28,baseX:(index-(Math.max(people.length,0))/2)*1.8,avatarUrl};g.position.set((index-1)*1.8,0,index%2?-.25:.35);scene.add(g);people.push(p);updateViewerList();return p;
+ const p={g,label,name,phase:Math.random()*6.28,baseX:(index-(Math.max(people.length,0))/2)*1.8,avatarUrl,lastSeen:Date.now()};g.position.set((index-1)*1.8,0,index%2?-.25:.35);scene.add(g);people.push(p);updateViewerList();return p;
 }
 function updateViewerList(){viewersEl.innerHTML='';if(!people.length){viewersEl.innerHTML='<span class="sub">Viewer မဝင်သေးပါ</span>';return}people.forEach(p=>{const el=document.createElement('span');el.className='viewer';if(p.avatarUrl){const im=document.createElement('img');im.src=p.avatarUrl;im.alt='';el.append(im)}el.append(document.createTextNode('@'+p.name));viewersEl.append(el)})}
+function removeViewer(name){
+ const index=people.findIndex(p=>p.name.toLowerCase()===String(name||'').toLowerCase());
+ if(index<0)return;
+ const [p]=people.splice(index,1);
+ scene.remove(p.g);p.label.remove();
+ updateViewerList();
+ statusEl.textContent='Viewer ထွက်သွားသည် — @'+p.name;
+ const d=document.createElement('div');d.textContent='🚪 @'+p.name+' ၏ ဇာတ်ကောင် Stage မှ ထွက်သွားသည်';feed.prepend(d);
+}
 function addViewer(name,avatarUrl){
  let existing=people.find(p=>p.name.toLowerCase()===String(name||'').toLowerCase());
  if(existing){
+  existing.lastSeen=Date.now();
   if(avatarUrl && !existing.avatarUrl){
    existing.avatarUrl=avatarUrl;
    const photo=document.createElement('img');photo.src=avatarUrl;photo.alt='';
@@ -110,6 +120,7 @@ function showHearts(name,count=1){
 }
 function giftDance(name,giftName,count){
  let p=viewerByName(name);if(!p){addViewer(name,'');p=viewerByName(name)}
+ if(p)p.lastSeen=Date.now();
  if(!p)return;p.giftUntil=Date.now()+6000;
  const d=document.createElement('div');d.textContent='🎁 @'+name+' က '+giftName+' x'+count+' ပို့လိုက်သည် — ကခုန်နေသည်!';feed.prepend(d);
  statusEl.textContent='🎉 Gift ရရှိသည် — '+(giftName||'Gift');
@@ -148,14 +159,25 @@ async function playCommentVoice(){
  finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playCommentVoice()}
 }
 function addComment(d){
- const row=document.createElement('div');row.textContent='@'+(d.nickname||d.username||'Viewer')+' : '+(d.text||'');commentFeed.prepend(row);
+ const displayName=d.nickname||d.username||'Viewer';
+ const row=document.createElement('div');row.textContent='@'+displayName+' : '+(d.text||'');commentFeed.prepend(row);
  while(commentFeed.children.length>30)commentFeed.lastElementChild.remove();
- queueCommentVoice(d.text||'');
+ const p=viewerByName(displayName)||viewerByName(d.username);
+ if(p)p.lastSeen=Date.now();
+ queueCommentVoice('@'+displayName+' က မှတ်ချက်ပေးပါတယ်။ '+(d.text||''));
 }
-let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>statusEl.textContent='Bridge ချိတ်ဆက်ပြီး';ws.onclose=()=>statusEl.textContent='Bridge မချိတ်ဆက်ပါ — Login ဝင်ထားကြောင်း စစ်ပါ';ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member')addViewer(d.nickname||d.username||'Viewer',d.avatarUrl||'');
+let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>statusEl.textContent='Bridge ချိတ်ဆက်ပြီး';ws.onclose=()=>statusEl.textContent='Bridge မချိတ်ဆက်ပါ — Login ဝင်ထားကြောင်း စစ်ပါ';ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'){
+ const name=d.nickname||d.username||'Viewer';
+ const p=addViewer(name,d.avatarUrl||'');
+ if(p && !p.greeted){p.greeted=true;queueCommentVoice('မင်္ဂလာပါ '+name+' ရေ၊ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။')}
+ }
 if(d.type==='comment')addComment(d);
-if(d.type==='like'){const n=d.nickname||d.username||'Viewer';if(!viewerByName(n))addViewer(n,'');showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
+if(d.type==='like'){const n=d.nickname||d.username||'Viewer';if(!viewerByName(n))addViewer(n,'');const p=viewerByName(n);if(p)p.lastSeen=Date.now();showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
 if(d.type==='gift')giftDance(d.nickname||d.username||'Viewer',d.giftName||'Gift',d.giftCount||1)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
+setInterval(()=>{
+ const cutoff=Date.now()-5*60*1000;
+ [...people].forEach(p=>{if(p.lastSeen<cutoff)removeViewer(p.name)});
+},15000);
 const clock=new THREE.Clock(),v3=new THREE.Vector3();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(analyser){const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);level=a.reduce((s,n)=>s+n,0)/a.length/255}people.forEach((p,i)=>{const beat=level*1.2;p.g.position.y=Math.abs(Math.sin(t*3+p.phase))*(.08+beat*.25+(p.giftUntil>Date.now()?.32:0));p.g.rotation.y=Math.sin(t*1.2+p.phase)*.16;p.g.rotation.z=Math.sin(t*3.2+p.phase)*(.06+beat*.18);p.g.children[10].rotation.z=Math.sin(t*4+p.phase)*.6;p.g.children[11].rotation.z=-Math.sin(t*4+p.phase)*.6;p.g.children[2].rotation.z=Math.sin(t*3+p.phase)*.15;v3.copy(p.g.position);v3.y+=3.0;v3.project(camera);p.label.style.left=((v3.x*.5+.5)*host.clientWidth)+'px';p.label.style.top=((-v3.y*.5+.5)*host.clientHeight)+'px'});renderer.render(scene,camera)}animate();
 </script></body></html>
