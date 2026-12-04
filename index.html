@@ -99,7 +99,22 @@ body.light-mode #ytPlayer {
   <p>နောက်ခံဗီဒီယို ရွေးချယ်ပါ (MP4)</p>
   <input id="vlFile" type="file" accept="video/*"
     style="width:100%;margin:8px 0;">
-
+<div style="margin-top:15px;padding:12px;background:#263449;border-radius:12px;">
+  <h3>🎬 နောက်ခံဗီဒီယို ၅ မျိုး</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <button type="button" onclick="window.choosePreset(0)">🏙️ မြို့ပြလမ်းမ</button>
+    <button type="button" onclick="window.choosePreset(1)">🚗 ကားလမ်းမ</button>
+    <button type="button" onclick="window.choosePreset(2)">🚆 ရထားဘူတာ</button>
+    <button type="button" onclick="window.choosePreset(3)">🛍️ ဈေးတန်း</button>
+    <button type="button" onclick="window.choosePreset(4)">🌳 သဘာဝတောတောင်</button>
+  </div>
+  <input id="bg1" type="file" accept="video/*" hidden>
+  <input id="bg2" type="file" accept="video/*" hidden>
+  <input id="bg3" type="file" accept="video/*" hidden>
+  <input id="bg4" type="file" accept="video/*" hidden>
+  <input id="bg5" type="file" accept="video/*" hidden>
+  <p id="bgPresetStatus">နောက်ခံဗီဒီယို ရွေးချယ်ရန် အသင့်ဖြစ်ပါပြီ။</p>
+</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
     <button id="vlStart" style="padding:12px;border-radius:9px;">ကင်မရာဖွင့်မယ်</button>
     <button id="vlStop" style="padding:12px;border-radius:9px;">ရပ်မယ်</button>
