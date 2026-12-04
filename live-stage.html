@@ -52,7 +52,23 @@ function human(name,avatarUrl,index){
  const p={g,label,name,phase:Math.random()*6.28,baseX:(index-(Math.max(people.length,0))/2)*1.8,avatarUrl};g.position.set((index-1)*1.8,0,index%2?-.25:.35);scene.add(g);people.push(p);updateViewerList();return p;
 }
 function updateViewerList(){viewersEl.innerHTML='';if(!people.length){viewersEl.innerHTML='<span class="sub">Viewer မဝင်သေးပါ</span>';return}people.forEach(p=>{const el=document.createElement('span');el.className='viewer';if(p.avatarUrl){const im=document.createElement('img');im.src=p.avatarUrl;im.alt='';el.append(im)}el.append(document.createTextNode('@'+p.name));viewersEl.append(el)})}
-function addViewer(name,avatarUrl){if(people.some(p=>p.name===name))return;const p=human(name,avatarUrl,people.length);const d=document.createElement('div');d.textContent='👋 @'+name+' Stage ပေါ်ဝင်လာသည်';feed.prepend(d);statusEl.textContent='Viewer '+people.length+' ဦး ဝင်နေသည်'}
+function addViewer(name,avatarUrl){
+ let existing=people.find(p=>p.name.toLowerCase()===String(name||'').toLowerCase());
+ if(existing){
+  if(avatarUrl && !existing.avatarUrl){
+   existing.avatarUrl=avatarUrl;
+   const photo=document.createElement('img');photo.src=avatarUrl;photo.alt='';
+   photo.onerror=()=>photo.remove();
+   existing.label.insertBefore(photo,existing.label.firstChild);
+   const card=[...viewersEl.children].find(el=>el.textContent.includes('@'+name));
+   if(card){const im=document.createElement('img');im.src=avatarUrl;im.alt='';im.onerror=()=>im.remove();card.insertBefore(im,card.firstChild)}
+  }
+  return existing;
+ }
+ const p=human(name,avatarUrl,people.length);
+ const d=document.createElement('div');d.textContent='👋 @'+name+' Stage ပေါ်ဝင်လာသည်';feed.prepend(d);
+ statusEl.textContent='Viewer '+people.length+' ဦး ဝင်နေသည်';return p
+}
 function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
 const backdrop=document.getElementById('backdrop'),bgName=document.getElementById('bgName'),bgToggle=document.getElementById('bgToggle');
 const bgScenes=[
