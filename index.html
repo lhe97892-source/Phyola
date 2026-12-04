@@ -156,7 +156,59 @@ body.light-mode #ytPlayer {
     bg.play().catch(() => {});
     status.textContent = 'နောက်ခံဗီဒီယို ရွေးချယ်ပြီးပါပြီ။';
   });
+  const presetFiles = [
+    document.getElementById('bg1'),
+    document.getElementById('bg2'),
+    document.getElementById('bg3'),
+    document.getElementById('bg4'),
+    document.getElementById('bg5')
+  ];
 
+  const presetNames = [
+    '🏙️ မြို့ပြလမ်းမ',
+    '🚗 ကားလမ်းမ',
+    '🚆 ရထားဘူတာ',
+    '🛍️ ဈေးတန်း',
+    '🌳 သဘာဝတောတောင်'
+  ];
+
+  const presetURLs = [null, null, null, null, null];
+  const presetStatus = document.getElementById('bgPresetStatus');
+
+  function usePreset(index) {
+    if (!presetURLs[index]) return;
+    bg.src = presetURLs[index];
+    bg.load();
+    bg.play().catch(() => {});
+    presetStatus.textContent =
+      presetNames[index] + ' နောက်ခံကို အသုံးပြုနေပါသည်။';
+    status.textContent =
+      presetNames[index] + ' နောက်ခံဗီဒီယိုကို ရွေးထားပါသည်။';
+  }
+
+  window.choosePreset = function(index) {
+    if (presetURLs[index]) {
+      usePreset(index);
+    } else {
+      presetFiles[index].click();
+    }
+  };
+
+  presetFiles.forEach((input, index) => {
+    input.addEventListener('change', () => {
+      const selected = input.files && input.files[0];
+      if (!selected) return;
+      if (!selected.type.startsWith('video/')) {
+        presetStatus.textContent = 'Video ဖိုင်ကိုသာ ရွေးချယ်ပါ။';
+        return;
+      }
+      if (presetURLs[index]) {
+        URL.revokeObjectURL(presetURLs[index]);
+      }
+      presetURLs[index] = URL.createObjectURL(selected);
+      usePreset(index);
+    });
+  });
   async function startStudio() {
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
