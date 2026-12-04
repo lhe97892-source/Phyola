@@ -596,6 +596,38 @@ connection.on(WebcastEvent.MEMBER, (event) => {
   });
 });
 
+connection.on(WebcastEvent.LIKE, (event) => {
+  const user = event?.user || {};
+  const username = String(user.uniqueId || user.displayId || user.userId || '').trim();
+  if (!username) return;
+  broadcast({
+    type: 'like',
+    username,
+    nickname: user.nickname || username,
+    likeCount: Number(event?.likeCount || 1),
+    totalLikeCount: Number(event?.totalLikeCount || 0)
+  });
+});
+
+connection.on(WebcastEvent.GIFT, (event) => {
+  const details = event?.giftDetails || {};
+  const giftType = Number(details.giftType ?? event?.giftType ?? 0);
+  if (giftType === 1 && event?.repeatEnd !== true) return;
+  const user = event?.user || {};
+  const username = String(user.uniqueId || user.displayId || user.userId || '').trim();
+  if (!username) return;
+  const profile = user?.profilePicture || user?.avatarThumb || user?.avatarMedium || user?.avatarLarger || {};
+  const avatarUrl = profile?.urlList?.[0] || profile?.url?.[0] || profile?.url || '';
+  broadcast({
+    type: 'gift',
+    username,
+    nickname: user.nickname || username,
+    giftName: details.giftName || event?.extendedGiftInfo?.name || 'Gift',
+    giftCount: Number(event?.repeatCount || 1),
+    avatarUrl
+  });
+});
+
 connection.on(WebcastEvent.CHAT, (event) => {
   console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
 
