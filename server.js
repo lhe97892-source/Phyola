@@ -41,25 +41,28 @@ let connecting = false;
 const clients = new Set();
 const greetedMembers = new Set();
 function getAvatarUrl(user = {}, event = {}) {
-  const image = user?.profilePicture || user?.avatarThumb ||
-    user?.avatarMedium || user?.avatarLarger ||
-    event?.profilePicture || event?.avatarThumb ||
-    event?.avatarMedium || event?.avatarLarger || {};
-  const candidates = [
-    user?.profilePictureUrl,
-    user?.avatarUrl,
-    user?.userDetails?.profilePictureUrls?.[0],
-    event?.profilePictureUrl,
-    event?.userDetails?.profilePictureUrls?.[0],
-    image?.urlList?.[0],
-    image?.url_list?.[0],
-    image?.url?.[0],
-    image?.url,
-    image?.uri
-  ];
-  return candidates.find(value =>
-    typeof value === 'string' && /^https:\/\//i.test(value)
-  ) || '';
+  const found = [];
+  const seen = new Set();
+
+  function scan(value, imageContext = false, depth = 0) {
+    if (!value || depth > 7) return;
+    if (typeof value === 'string') {
+      if (imageContext && /^https:\/\//i.test(value)) found.push(value);
+      return;
+    }
+    if (typeof value !== 'object' || seen.has(value)) return;
+    seen.add(value);
+
+    for (const [key, child] of Object.entries(value)) {
+      const imageKey = /avatar|profile.?picture|picture|url.?list|uri/i.test(key);
+      scan(child, imageContext || imageKey, depth + 1);
+    }
+  }
+
+  // TikTok may place the photo on the user, userDetails, or event object.
+  scan(user);
+  scan(event);
+  return found.find(url => /^https:\/\//i.test(url)) || '';
 }
 
 const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamHub TikTok Bridge</title>
