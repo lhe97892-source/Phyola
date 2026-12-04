@@ -32,7 +32,7 @@ const floor=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.25,64),new THREE.Mesh
 const ring=new THREE.Mesh(new THREE.TorusGeometry(4.4,.035,8,100),new THREE.MeshBasicMaterial({color:0xf18cff}));ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
 for(let i=0;i<14;i++){const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.12,8,8),new THREE.MeshBasicMaterial({color:i%2?0x8d8cff:0xff7edb,transparent:true,opacity:.23}));beam.position.set(Math.sin(i/14*Math.PI*2)*5,3,Math.cos(i/14*Math.PI*2)*5);scene.add(beam)}
 function mat(color,roughness=.7){return new THREE.MeshStandardMaterial({color,roughness})}
-const skinColors=[0xc98f69,0x9e674b,0xe0b18e,0x754a38,0xb77c5c],hairColors=[0x211a18,0x3b2820,0x171923];
+const skinColors=[0xc98f69,0x9e674b,0xe0b18e,0x754a38,0xb77c5c],hairColors=[0x211a18,0x3b2820,0x171923,0x4a3024,0x25202a];
 const people=[];
 const humanLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const humanModelUrls={male:'https://models.codelove.in/models/male-adult-01.glb',female:'https://models.codelove.in/models/female-adult-02.glb'};
@@ -56,12 +56,13 @@ async function loadRealHuman(p,index){
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const scale=2.6/Math.max(size.y,.01);
   model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  // Youthful streetwear palette: colorful hoodies, relaxed tops, denim and fresh sneakers.
   const modernLooks=[
-   {top:0x263b59,bottom:0x20242d,shoe:0xe8e8e8,accent:0xd5b477},
-   {top:0xeee9df,bottom:0x34465b,shoe:0x252525,accent:0x8a9bb3},
-   {top:0x75445f,bottom:0x292a35,shoe:0xf0e7dc,accent:0xd6a4b7},
-   {top:0x3e665c,bottom:0x34343b,shoe:0xe4dfd2,accent:0xb9c8a9},
-   {top:0x34343b,bottom:0x9a7656,shoe:0x282828,accent:0xc7a77b}
+   {top:0x4b70d8,bottom:0x252d42,shoe:0xf4f4f4,accent:0x8bd6ff},
+   {top:0xf0f0f4,bottom:0x425b82,shoe:0x262a35,accent:0x75a8ff},
+   {top:0xf078a8,bottom:0x303344,shoe:0xfff0f4,accent:0xffb6d2},
+   {top:0x43a58b,bottom:0x343b4a,shoe:0xf4f1e8,accent:0xa4efd9},
+   {top:0xf0a34b,bottom:0x3a465d,shoe:0x252936,accent:0xffd08b}
   ];
   const look=modernLooks[index%modernLooks.length];
   model.traverse(o=>{if(o.isMesh){
@@ -132,7 +133,7 @@ async function loadRealHuman(p,index){
 
 function human(name,avatarUrl,index){
  const g=new THREE.Group();
- const skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x263b59,0xeee9df,0x75445f,0x3e665c,0x34343b][index%5]),pants=mat([0x20242d,0x34465b,0x292a35,0x34343b,0x9a7656][index%5]),hair=mat(hairColors[index%3]),shoe=mat([0xe8e8e8,0x252525,0xf0e7dc,0xe4dfd2,0x282828][index%5]);
+ const skin=mat(skinColors[index%skinColors.length]),shirt=mat([0x4b70d8,0xf0f0f4,0xf078a8,0x43a58b,0xf0a34b][index%5]),pants=mat([0x252d42,0x425b82,0x303344,0x343b4a,0x3a465d][index%5]),hair=mat(hairColors[index%hairColors.length]),shoe=mat([0xf4f4f4,0x262a35,0xfff0f4,0xf4f1e8,0x252936][index%5]);
  const eyeWhite=mat(0xf5eee5),iris=mat([0x39251c,0x263b45,0x493629][index%3]),dark=mat(0x211816),lip=mat(0x854f4c);
  const sphere=(r,sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
  const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),20),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);return o};
