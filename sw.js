@@ -1,4 +1,4 @@
-const CACHE = 'streamhub-mya-v2';
+const CACHE = 'streamhub-mya-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
