@@ -22,7 +22,7 @@
 #laserWelcome .laserPhoto:after{content:'';position:absolute;left:-10%;top:0;width:120%;height:4px;background:#fff;box-shadow:0 0 8px 4px #42f6ff,0 0 20px 8px #f0f;animation:laserScan 1.15s linear infinite}
 #laserWelcome .laserPhoto img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;filter:contrast(1.12) saturate(1.2);clip-path:inset(0 0 100% 0);animation:photoReveal 1.1s ease-out forwards}
 #laserWelcome .laserFallback{font-size:42px;line-height:104px;color:#fff;text-shadow:0 0 14px #4ef}
-#laserWelcome .laserName{font-size:clamp(19px,5vw,25px);font-weight:900;letter-spacing:.5px;color:#fff;text-shadow:0 0 5px #fff,0 0 12px #36eaff,0 0 24px #d34cff;overflow-wrap:anywhere;animation:nameDraw 1s steps(18,end) both}
+#laserWelcome .laserName{font-size:clamp(19px,5vw,25px);font-weight:900;letter-spacing:.5px;color:#fff;text-shadow:0 0 5px #fff,0 0 12px #36eaff,0 0 24px #d34cff;overflow-wrap:anywhere;animation:nameDraw 1s steps(18,end) 1.25s both}
 #laserWelcome .laserCaption{font-size:12px;color:#9df7ff;margin-top:5px;text-shadow:0 0 10px #2deaff}
 @keyframes laserWelcomeIn{0%{opacity:0;transform:translate(-50%,-42%) scale(.65)}12%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.94)}}
 @keyframes laserScan{from{top:-5%}to{top:105%}}
@@ -352,11 +352,27 @@ function showLaserWelcome(name,avatarUrl){
  void panel.offsetWidth;
  panel.classList.add('active');
 }
+// Process each new viewer in order so the laser machine finishes one drawing before starting the next.
+const laserWelcomeQueue=[];
+let laserWelcomeBusy=false;
+function queueLaserWelcome(name,avatarUrl){
+ laserWelcomeQueue.push({name,avatarUrl:avatarUrl||''});
+ processLaserWelcomeQueue();
+}
+async function processLaserWelcomeQueue(){
+ if(laserWelcomeBusy||!laserWelcomeQueue.length)return;
+ laserWelcomeBusy=true;
+ const next=laserWelcomeQueue.shift();
+ showLaserWelcome(next.name,next.avatarUrl);
+ await new Promise(resolve=>setTimeout(resolve,4300));
+ laserWelcomeBusy=false;
+ processLaserWelcomeQueue();
+}
 function welcomeViewer(name){
  const p=viewerByName(name);
  if(!p||p.greeted)return;
  p.greeted=true;
- showLaserWelcome(p.name,p.avatarUrl||'');
+ queueLaserWelcome(p.name,p.avatarUrl||'');
  if(p.playClip)p.playClip('wave');else p.pendingClip='wave';
  queueCommentVoice('မင်္ဂလာပါ '+name+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');
 }
