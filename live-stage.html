@@ -53,6 +53,8 @@ main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1
 <button id="demo">＋ စမ်းသပ် Viewer</button>
 <button id="voiceToggle">🔊 AI မြန်မာအသံ ဖွင့်ရန်</button>
 <button class="secondary" id="clear">ပြန်စရန်</button>
+<button class="secondary" id="keepAwake">☀️ မျက်နှာပြင်မပိတ်ရန်</button>
+<span id="keepAwakeStatus" style="font-size:12px;color:#ffd18a;align-self:center">iPad မအိပ်စေရန် ဖွင့်နိုင်သည်</span>
 </div>
 <section class="panel"><h2>👥 LIVE Viewer များ</h2><div class="viewerlist" id="viewers"><span class="sub">Viewer မဝင်သေးပါ</span></div></section>
 <section class="panel"><h2>💬 LIVE မှတ်ချက်များ</h2><div class="feed" id="comments">Comment မဝင်သေးပါ</div></section>
@@ -78,5 +80,20 @@ document.getElementById('clear').onclick=()=>{queue=[];viewerMap.clear();renderV
 let ws,reconnect=2000;
 function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like'||d.type==='gift')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
 connect();
+</script>
+<script>
+(()=>{
+ let enabled=false,lock=null;
+ const btn=document.getElementById('keepAwake'),status=document.getElementById('keepAwakeStatus');
+ if(!btn||!status)return;
+ async function requestLock(){
+  if(!enabled||document.visibilityState!=='visible')return;
+  if(!('wakeLock' in navigator)){status.textContent='Safari မပံ့ပိုးပါ။ Settings > Display & Brightness > Auto-Lock > Never ကိုရွေးပါ။';return;}
+  try{lock=await navigator.wakeLock.request('screen');status.textContent='ဖွင့်ထားပါပြီ — မျက်နှာပြင် မပိတ်ပါ။';lock.addEventListener('release',()=>{lock=null;if(enabled)status.textContent='ထိန်းထားမှု ပြတ်သွားသည်။'});}
+  catch(e){status.textContent='မရပါ။ iPad Settings > Display & Brightness > Auto-Lock > Never ကိုရွေးပါ။';}
+ }
+ btn.addEventListener('click',async()=>{enabled=!enabled;btn.textContent=enabled?'🌙 မျက်နှာပြင်မပိတ်ရန် ပိတ်':'☀️ မျက်နှာပြင်မပိတ်ရန်';if(enabled)await requestLock();else{if(lock)await lock.release();lock=null;status.textContent='ပုံမှန် Auto-Lock အတိုင်း ပြန်ထားပါပြီ။'}});
+ document.addEventListener('visibilitychange',()=>{if(enabled&&document.visibilityState==='visible'&&!lock)requestLock();});
+})();
 </script>
 </body></html>
