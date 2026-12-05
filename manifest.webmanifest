@@ -1,14 +1,19 @@
 {
-  "name": "StreamHub Mya Offline Studio",
-  "short_name": "StreamHub Mya",
-  "start_url": "./",
+  "id": "./",
+  "name": "StreamHub Mya",
+  "short_name": "StreamHub",
+  "description": "StreamHub Mya — Video Studio, AI Virtual LIVE, Character Studio and Games.",
+  "start_url": "./?source=homescreen",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#0b1020",
   "theme_color": "#111827",
-  "description": "Offline video playlist studio for mobile devices.",
+  "categories": ["entertainment", "video", "music"],
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
