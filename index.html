@@ -384,6 +384,60 @@ if ("serviceWorker" in navigator) {
   <button id="gameReset" class="secondary">ပြန်စမည်</button>
   <p id="gameStatus">စတင်ကစားရန် နှိပ်ပါ။</p>
 
+  <hr>
+  <section id="liveDanceGame" style="background:#101729;border:1px solid #526dff;border-radius:14px;padding:12px;margin:14px 0">
+    <h3>💃 TikTok LIVE Dance Game</h3>
+    <p class="small">စတိတ်စင်ပုံစံ ၅ မျိုးကို ရွေးပြီး LIVE မစခင် ကခုန်မှုကို ကြိုတင်ကြည့်နိုင်ပါသည်။</p>
+    <label for="danceStageSelect">စတိတ်စင်ပုံစံ ရွေးချယ်ရန်</label>
+    <select id="danceStageSelect" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
+      <option value="neon">၁။ Neon Concert Stage</option>
+      <option value="gold">၂။ ရွှေရောင် Royal Stage</option>
+      <option value="garden">၃။ ပန်းဥယျာဉ် Stage</option>
+      <option value="cyber">၄။ Cyber LED Stage</option>
+      <option value="moon">၅။ လရောင်ည Stage</option>
+    </select>
+    <div id="danceStagePreview" class="dance-stage neon">
+      <div class="stage-lights"></div>
+      <div class="stage-sign">STREAMHUB LIVE</div>
+      <div class="stage-dancers"><span>🕺</span><span>💃</span><span>🕺</span></div>
+      <div class="stage-floor"></div>
+    </div>
+    <div class="controls">
+      <button type="button" id="liveDanceStart">▶ ဇာတ်ကောင်များ ကခုန်မည်</button>
+      <button type="button" class="secondary" id="liveDanceStop">■ ရပ်မည်</button>
+    </div>
+    <p id="liveDanceStatus" class="small" role="status">စတိတ်စင်ရွေးပြီး ကခုန်မှုကို စမ်းကြည့်နိုင်ပါသည်။</p>
+    <p class="small">မှတ်ချက် — ယခုအဆင့်သည် စတိတ်စင်နှင့် ကခုန်မှု Preview ဖြစ်သည်။ TikTok Viewer ဝင်/ထွက်၊ Like နှင့် Gift အစစ်များကို ချိတ်ဆက်ခြင်း မပြီးသေးပါ။</p>
+  </section>
+  <style>
+    .dance-stage{height:230px;position:relative;overflow:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 15%,#6757ff,#17133b 55%,#070b18)}
+    .dance-stage.gold{background:radial-gradient(circle at 50% 10%,#ffe6a0,#85551c 45%,#241307)}
+    .dance-stage.garden{background:radial-gradient(circle at 50% 10%,#b6f7d0,#246b55 48%,#102a28)}
+    .dance-stage.cyber{background:radial-gradient(circle at 50% 10%,#5df5ff,#153b72 48%,#080d27)}
+    .dance-stage.moon{background:radial-gradient(circle at 50% 10%,#d7ddff,#3a477a 48%,#10152e)}
+    .stage-sign{z-index:2;font-weight:900;letter-spacing:3px;text-shadow:0 0 12px #fff;margin-top:14px}
+    .stage-lights{position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 35px,#ffffff18 37px 40px,transparent 43px 70px);animation:stageGlow 2s linear infinite}
+    .stage-dancers{z-index:2;display:flex;gap:18px;align-items:end;margin-top:14px;font-size:52px}
+    .stage-dancers span{display:inline-block;transform-origin:bottom center}
+    .stage-floor{position:absolute;bottom:-45px;width:120%;height:100px;border-radius:50%;background:linear-gradient(90deg,#ffffff22,#ffffff66,#ffffff22);box-shadow:0 0 30px #ffffff55}
+    .dance-stage.dancing .stage-dancers span{animation:stageDance .55s ease-in-out infinite alternate}
+    .dance-stage.dancing .stage-dancers span:nth-child(2){animation-delay:.18s}
+    .dance-stage.dancing .stage-dancers span:nth-child(3){animation-delay:.32s}
+    @keyframes stageDance{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-22px) rotate(12deg)}}
+    @keyframes stageGlow{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+  </style>
+  <script>
+  (() => {
+    const stage=document.getElementById("danceStagePreview");
+    const select=document.getElementById("danceStageSelect");
+    const status=document.getElementById("liveDanceStatus");
+    const themes={neon:"neon",gold:"gold",garden:"garden",cyber:"cyber",moon:"moon"};
+    select.onchange=()=>{stage.className="dance-stage "+themes[select.value];status.textContent=select.options[select.selectedIndex].text+" ကို ရွေးထားပါသည်။";};
+    document.getElementById("liveDanceStart").onclick=()=>{stage.classList.add("dancing");status.textContent="Preview ဇာတ်ကောင်များ ကခုန်နေပါသည်။";};
+    document.getElementById("liveDanceStop").onclick=()=>{stage.classList.remove("dancing");status.textContent="ကခုန်မှု ရပ်ထားပါသည်။";};
+  })();
+  </script>
+
 <hr>
 <h3>🎵 YouTube Music Player</h3>
 <p class="small">YouTube Link ထည့်ပြီး သီချင်းဖွင့်ပါ။</p>
