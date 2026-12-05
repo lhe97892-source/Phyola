@@ -1000,14 +1000,25 @@ const modern = outfit === "အနက်ရောင် Hoodie + Cargo ဘော�
 const cloth = clothesColors[outfit] || 0x345cff;
 const pantsColor = modern ? 0x292a30 : cloth;
 const sleeveColor = modern ? 0x151515 : skin;
-const shoeColor = modern ? 0xf4f4f4 : 0x20202a;
-
+const shoeColor = modern ? 0xf4f4f4 : 
       // လူ့ခန္ဓာကိုယ်
       sphere(character, skin, 0, 1.55, 0, 0.39, 0.35, 0.27);
 
-      // ကိုယ်ထည်နှင့် ပခုံး
+      // Hoodie ကိုယ်ထည်
       sphere(character, cloth, 0, 0.85, 0, 0.62, 0.78, 0.34);
       sphere(character, cloth, 0, 1.35, 0, 0.68, 0.28, 0.34);
+
+      // Hoodie ခေါင်းစွပ်
+      if (modern) {
+        sphere(character, 0x151515, 0, 1.68, -0.25, 0.38, 0.38, 0.22);
+
+        // ရှေ့အိတ်ကပ်
+        sphere(character, 0x292929, 0, 0.62, 0.335, 0.36, 0.16, 0.045);
+
+        // Hoodie ကြိုး
+        limb(character, 0xaaaaaa, [-0.09, 1.25, 0.35], [-0.09, 0.98, 0.36], 0.012);
+        limb(character, 0xaaaaaa, [0.09, 1.25, 0.35], [0.09, 0.98, 0.36], 0.012);
+      }
 
       // လည်ပင်း
       limb(character, skin, [0, 1.48, 0], [0, 1.9, 0], 0.14);
@@ -1017,24 +1028,26 @@ const shoeColor = modern ? 0xf4f4f4 : 0x20202a;
       rightArm = new THREE.Group();
       character.add(leftArm, rightArm);
 
-      limb(leftArm, skin, [-0.63, 1.25, 0], [-0.82, 0.55, 0], 0.13);
-      sphere(leftArm, skin, -0.82, 0.48, 0, 0.15, 0.17, 0.14);
-
-      limb(rightArm, skin, [0.63, 1.25, 0], [0.82, 0.55, 0], 0.13);
-      sphere(rightArm, skin, 0.82, 0.48, 0, 0.15, 0.17, 0.14);
+      limb(leftArm, sleeveColor, [-0.63, 1.25, 0], [-0.82, 0.55, 0], 0.16);
+      limb(rightArm, sleeveColor, [0.63, 1.25, 0], [0.82, 0.55, 0], 0.16);
 
       // လက်ဖဝါး
       sphere(leftArm, skin, -0.82, 0.35, 0, 0.16, 0.17, 0.13);
       sphere(rightArm, skin, 0.82, 0.35, 0, 0.16, 0.17, 0.13);
 
-      // ခြေထောက်နှစ်ဖက်
-      limb(character, cloth, [-0.27, 0.25, 0], [-0.3, -0.55, 0], 0.17);
-      limb(character, cloth, [0.27, 0.25, 0], [0.3, -0.55, 0], 0.17);
+      // Cargo ဘောင်းဘီ
+      limb(character, pantsColor, [-0.27, 0.25, 0], [-0.3, -0.55, 0], 0.19);
+      limb(character, pantsColor, [0.27, 0.25, 0], [0.3, -0.55, 0], 0.19);
 
-      // ဖိနပ်
-      sphere(character, 0x20202a, -0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
-      sphere(character, 0x20202a, 0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
+      // Cargo ဘောင်းဘီ ဘေးအိတ်ကပ်
+      if (modern) {
+        sphere(character, 0x383940, -0.43, -0.05, 0.13, 0.12, 0.19, 0.10);
+        sphere(character, 0x383940, 0.43, -0.05, 0.13, 0.12, 0.19, 0.10);
+      }
 
+      // Sneaker ဖိနပ်
+      sphere(character, shoeColor, -0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
+      sphere(character, shoeColor, 0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
       // အသီးခေါင်း
       head = new THREE.Group();
       character.add(head);
