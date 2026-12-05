@@ -117,9 +117,9 @@ body.light-mode #ytPlayer {
  <div style="margin-top:20px;padding:12px;border:1px solid #888;border-radius:12px;">
   <h3>🎤 TikTok LIVE AI Comment Reader</h3>
   <iframe
-    src="/bridge"
+    src="https://streamhub-tiktok-bridge-sfe3.onrender.com/bridge"
     title="TikTok LIVE AI Comment Reader"
-    style="width:100%;height:650px;border:0;border-radius:10px;"
+    style="width:100%;height:650px;border:0;border-radius:10px;background:#101729;"
     allow="autoplay"
   ></iframe>
 </div>
@@ -246,16 +246,17 @@ body.light-mode #ytPlayer {
       });
       segmenter.setOptions({ modelSelection: 1 });
       segmenter.onResults(results => {
+        // Keep the person from the camera, then place the moving MP4 behind them.
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        drawBackground();
         ctx.save();
-        ctx.globalCompositeOperation = 'destination-out';
+        ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'destination-in';
         ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
         ctx.restore();
 
         ctx.save();
         ctx.globalCompositeOperation = 'destination-over';
-        ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+        drawBackground();
         ctx.restore();
       });
 
@@ -291,41 +292,31 @@ body.light-mode #ytPlayer {
       segmenter.close();
       segmenter = null;
     }
+    micButton.textContent = '🎙️ မိုက်ဖွင့်ထားသည်';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawBackground();
     status.textContent = 'ကင်မရာ ရပ်ထားပါသည်။';
   }
 
   document.getElementById('vlStart').addEventListener('click', startStudio);
   document.getElementById('vlStop').addEventListener('click', stopStudio);
 const micButton = document.getElementById('vlMicToggle');
-
 micButton.textContent = '🎙️ မိုက်ဖွင့်ထားသည်';
 
 micButton.addEventListener('click', () => {
   if (!stream) {
-    status.textContent = 'အရင်ဆုံး ကင်မရာဖွင့်ပါ။';
+    status.textContent = 'မိုက်ကို ပြောင်းရန် အရင်ဆုံး ကင်မရာဖွင့်ပါ။';
     return;
   }
-
   const audioTracks = stream.getAudioTracks();
-
-  if (audioTracks.length === 0) {
-    status.textContent = 'မိုက်ခရိုဖုန်း မတွေ့ပါ။';
+  if (!audioTracks.length) {
+    status.textContent = 'မိုက်ခွင့်ပြုချက် မရသေးပါ။ ကင်မရာကို ပြန်ဖွင့်ပြီး Microphone ခွင့်ပြုပါ။';
     return;
   }
-
-  audioTracks.forEach(track => {
-    track.enabled = !track.enabled;
-  });
-
-  const micOn = audioTracks[0].enabled;
-
-  micButton.textContent = micOn
-    ? '🎙️ မိုက်ဖွင့်ထားသည်'
-    : '🔇 မိုက်ပိတ်ထားသည်';
-
-  status.textContent = micOn
-    ? 'မိုက်ခရိုဖုန်း ဖွင့်ထားပါသည်။'
-    : 'မိုက်ခရိုဖုန်း ပိတ်ထားပါသည်။';
+  const nextEnabled = !audioTracks[0].enabled;
+  audioTracks.forEach(track => { track.enabled = nextEnabled; });
+  micButton.textContent = nextEnabled ? '🎙️ မိုက်ဖွင့်ထားသည်' : '🔇 မိုက်ပိတ်ထားသည်';
+  status.textContent = nextEnabled ? 'မိုက်ခရိုဖုန်း ဖွင့်ထားပါသည်။' : 'မိုက်ခရိုဖုန်း ပိတ်ထားပါသည်။';
 });
 })();
 </script>
