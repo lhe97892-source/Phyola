@@ -37,6 +37,46 @@
   0%, 100% { transform: translateY(0) rotateY(-2deg); }
   50% { transform: translateY(-7px) rotateY(2deg); }
 }
+/* iPad wide-screen layout */
+html, body {
+  width: 100%;
+  min-height: 100%;
+}
+body {
+  max-width: none !important;
+  width: 100%;
+  margin: 0 !important;
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-right: max(22px, env(safe-area-inset-right));
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+  padding-left: max(22px, env(safe-area-inset-left));
+}
+body > header,
+body > section,
+body > .card,
+body > main {
+  width: 100%;
+  max-width: none;
+}
+.card, #virtualLiveStudio, #characterStudio, #liveDanceGame {
+  width: 100%;
+}
+#vlCanvas {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+}
+@media (min-width: 768px) {
+  body { padding-left: 30px; padding-right: 30px; }
+  h1 { font-size: clamp(30px, 3vw, 42px); }
+  h2 { font-size: clamp(22px, 2.2vw, 30px); }
+  .card { padding: clamp(16px, 2vw, 26px); margin-top: 16px; margin-bottom: 16px; }
+  button, .pick { min-height: 46px; }
+}
+@media (max-width: 767px) {
+  body { padding-left: 14px; padding-right: 14px; }
+}
+
 /* StreamHub Mya Day/Night Mode */
 body.light-mode {
   background: #f3f6fc;
