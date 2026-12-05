@@ -20,13 +20,14 @@
 #laserWelcome.active{animation:laserWelcomeIn 4.2s ease forwards}
 #laserWelcome .laserPhoto{position:relative;width:112px;height:112px;margin:0 auto 10px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#fff,#43efff,#c34cff,#fff36d,#43efff);box-shadow:0 0 12px #fff,0 0 26px #31eaff,0 0 44px #b83cff;overflow:hidden}
 #laserWelcome .laserPhoto:after{content:'';position:absolute;left:-10%;top:0;width:120%;height:4px;background:#fff;box-shadow:0 0 8px 4px #42f6ff,0 0 20px 8px #f0f;animation:laserScan 1.15s linear infinite}
-#laserWelcome .laserPhoto img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;filter:contrast(1.12) saturate(1.2);clip-path:inset(0 0 100% 0);animation:photoReveal 1.1s ease-out forwards}
-#laserWelcome .laserFallback{font-size:42px;line-height:104px;color:#fff;text-shadow:0 0 14px #4ef}
-#laserWelcome .laserName{font-size:clamp(19px,5vw,25px);font-weight:900;letter-spacing:.5px;color:#fff;text-shadow:0 0 5px #fff,0 0 12px #36eaff,0 0 24px #d34cff;overflow-wrap:anywhere;animation:nameDraw 1s steps(18,end) 1.25s both}
+#laserWelcome .laserPhoto canvas{width:100%;height:100%;display:block;border-radius:50%;filter:contrast(1.12) saturate(1.2)}
+#laserWelcome .laserPhoto .laserFallback{font-size:42px;line-height:104px;color:#fff;text-shadow:0 0 14px #4ef}
+#laserWelcome .laserName{font-size:clamp(19px,5vw,25px);font-weight:900;letter-spacing:.5px;color:#fff;text-shadow:0 0 5px #fff,0 0 12px #36eaff,0 0 24px #d34cff;overflow-wrap:anywhere;animation:nameDraw 1.7s steps(24,end) 3.15s both}
 #laserWelcome .laserCaption{font-size:12px;color:#9df7ff;margin-top:5px;text-shadow:0 0 10px #2deaff}
-@keyframes laserWelcomeIn{0%{opacity:0;transform:translate(-50%,-42%) scale(.65)}12%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.94)}}
+#laserWelcome .laserPhoto:after{animation:laserScan 3s linear infinite}
+#laserWelcome .machineHead,#laserWelcome .machineBeam{animation-duration:3s}
+@keyframes laserWelcomeIn{0%{opacity:0;transform:translate(-50%,-42%) scale(.65)}8%,88%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.94)}}
 @keyframes laserScan{from{top:-5%}to{top:105%}}
-@keyframes photoReveal{to{clip-path:inset(0 0 0 0)}}
 @keyframes nameDraw{from{opacity:.15;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 
 </style>
@@ -340,10 +341,24 @@ function showLaserWelcome(name,avatarUrl){
  if(!panel||!photo||!nameEl)return;
  photo.replaceChildren();
  if(avatarUrl){
-  const img=document.createElement('img');
-  img.src=avatarUrl;img.alt='@'+name;
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  img.onload=()=>{
+   const canvas=document.createElement('canvas');
+   canvas.width=224;canvas.height=224;
+   const ctx=canvas.getContext('2d');
+   const side=Math.min(img.naturalWidth,img.naturalHeight);
+   const sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
+   const drawRow=(row)=>{
+    const next=Math.min(224,row+4);
+    ctx.drawImage(img,sx,sy+row/2,side,(next-row)/2,0,row,224,next-row);
+    if(next<224)requestAnimationFrame(()=>drawRow(next));
+   };
+   photo.append(canvas);
+   drawRow(0);
+  };
   img.onerror=()=>{photo.replaceChildren();const fallback=document.createElement('span');fallback.className='laserFallback';fallback.textContent='👤';photo.append(fallback)};
-  photo.append(img);
+  img.src=avatarUrl;
  }else{
   const fallback=document.createElement('span');fallback.className='laserFallback';fallback.textContent='👤';photo.append(fallback);
  }
@@ -364,7 +379,7 @@ async function processLaserWelcomeQueue(){
  laserWelcomeBusy=true;
  const next=laserWelcomeQueue.shift();
  showLaserWelcome(next.name,next.avatarUrl);
- await new Promise(resolve=>setTimeout(resolve,4300));
+ await new Promise(resolve=>setTimeout(resolve,6100));
  laserWelcomeBusy=false;
  processLaserWelcomeQueue();
 }
