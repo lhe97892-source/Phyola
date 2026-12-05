@@ -263,6 +263,63 @@ style="width:100%;padding:12px;border-radius:10px;background:#101729;color:white
 
 <p id="ytStatus" class="status">YouTube Link ထည့်ရန် အသင့်ဖြစ်ပါပြီ။</p>
 
+
+<section class="card" id="mp3Music">
+  <h3>🎧 MP3 သီချင်းဖွင့်စက်</h3>
+  <p class="small">ဖုန်း / iPad ထဲရှိ MP3 သီချင်းများကို ရွေးပြီး ဖွင့်နိုင်ပါသည်။</p>
+  <label class="pick" for="mp3Files">＋ MP3 သီချင်းရွေးရန်</label>
+  <input id="mp3Files" class="file" type="file" accept="audio/mpeg,audio/mp3,audio/*" multiple>
+  <audio id="mp3Player" controls playsinline style="display:block;width:100%;margin:12px 0"></audio>
+  <ul id="mp3List" class="playlist"></ul>
+  <p id="mp3Status" class="status">MP3 သီချင်း မရွေးရသေးပါ။</p>
+</section>
+<script>
+(() => {
+  const files = document.getElementById("mp3Files");
+  const audio = document.getElementById("mp3Player");
+  const list = document.getElementById("mp3List");
+  const status = document.getElementById("mp3Status");
+  let tracks = [], current = -1, activeUrl = "";
+  function playTrack(i) {
+    if (i < 0 || i >= tracks.length) return;
+    current = i;
+    if (activeUrl) URL.revokeObjectURL(activeUrl);
+    activeUrl = URL.createObjectURL(tracks[i]);
+    audio.src = activeUrl;
+    audio.play().catch(() => { status.textContent = "သီချင်းဖွင့်ရန် Play ခလုတ်ကို နှိပ်ပါ။"; });
+    status.textContent = "ဖွင့်နေသည်: " + tracks[i].name;
+    render();
+  }
+  function render() {
+    list.replaceChildren();
+    tracks.forEach((track, i) => {
+      const li = document.createElement("li");
+      if (i === current) li.className = "active";
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = (i + 1) + ". " + track.name;
+      const play = document.createElement("button");
+      play.textContent = "▶";
+      play.onclick = () => playTrack(i);
+      li.append(name, play);
+      list.append(li);
+    });
+  }
+  files.onchange = () => {
+    const added = Array.from(files.files).filter(f => f.type.startsWith("audio/") || /\.mp3$/i.test(f.name));
+    tracks.push(...added);
+    files.value = "";
+    render();
+    status.textContent = tracks.length + " ပုဒ် ရွေးထားပါသည်။";
+    if (current < 0 && tracks.length) playTrack(0);
+  };
+  audio.onended = () => {
+    if (current + 1 < tracks.length) playTrack(current + 1);
+    else status.textContent = "Playlist ပြီးဆုံးပါပြီ။";
+  };
+})();
+</script>
+
 <script>
 (() => {
   const input = document.getElementById("ytLink");
