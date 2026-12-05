@@ -367,8 +367,8 @@ function showHearts(name,count=1){
   host.appendChild(el);setTimeout(()=>el.remove(),2050);
  }
 }
-function giftDance(name,giftName,count){
- let p=viewerByName(name);if(!p){addViewer(name,'');p=viewerByName(name)}
+function giftDance(name,giftName,count,avatarUrl=''){
+ let p=viewerByName(name);if(!p||avatarUrl){p=addViewer(name,avatarUrl||'')}
  if(p)p.lastSeen=Date.now();
  if(!p)return;p.giftUntil=Date.now()+6000;p.danceStopAt=Date.now()+6000;if(p.playClip)p.playClip('dance');
  const d=document.createElement('div');d.textContent='🎁 @'+name+' က '+giftName+' x'+count+' ပို့လိုက်သည် — ကခုန်နေသည်!';feed.prepend(d);
@@ -413,8 +413,7 @@ function addComment(d){
  const displayName=d.username||d.nickname||'Viewer';
  const row=document.createElement('div');row.textContent='@'+displayName+' : '+(d.text||'');commentFeed.prepend(row);
  while(commentFeed.children.length>30)commentFeed.lastElementChild.remove();
- let p=viewerByName(displayName)||viewerByName(d.username);
- if(!p)p=addViewer(displayName,'');
+ let p=addViewer(displayName,d.avatarUrl||'');
  if(p){p.lastSeen=Date.now();welcomeViewer(p.name)}
  queueCommentVoice('@'+displayName+' က မှတ်ချက်ပေးပါတယ်။ '+(d.text||''));
 }
@@ -443,15 +442,14 @@ function connectBridge(){
     if(d.type==='comment')addComment(d);
     if(d.type==='like'){
      const n=d.username||d.nickname||'Viewer';
-     if(!viewerByName(n))addViewer(n,'');
-     const p=viewerByName(n);
+     const p=addViewer(n,d.avatarUrl||'');
      if(p){p.lastSeen=Date.now();welcomeViewer(n);if(p.playClip)p.playClip('cheer')}
      showHearts(n,d.likeCount||1);
      const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x);
     }
     if(d.type==='gift'){
      const n=d.username||d.nickname||'Viewer';
-     giftDance(n,d.giftName||'Gift',d.giftCount||1);welcomeViewer(n);
+     giftDance(n,d.giftName||'Gift',d.giftCount||1,d.avatarUrl||'');welcomeViewer(n);
     }
    }catch(err){console.warn('Bridge event error:',err)}
   };
