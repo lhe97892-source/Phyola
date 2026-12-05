@@ -293,7 +293,7 @@ document.getElementById('bgFiles').onchange=e=>{
 };
 showBackground();startBackgroundTimer();
 let audio=null,ctx=null,analyser=null,source=null,level=0;
-document.getElementById('music').onchange=e=>{const f=e.target.files[0];if(!f)return;if(audio)audio.pause();audio=new Audio(URL.createObjectURL(f));audio.loop=true;audio.onplay=()=>{if(!ctx){ctx=new AudioContext();analyser=ctx.createAnalyser();analyser.fftSize=256;source=ctx.createMediaElementSource(audio);source.connect(analyser);analyser.connect(ctx.destination)}syncMusicDance(true)};audio.onpause=()=>syncMusicDance(false);audio.onended=()=>syncMusicDance(false);};
+document.getElementById('music').onchange=e=>{const f=e.target.files[0];if(!f)return;if(audio)audio.pause();audio=new Audio(URL.createObjectURL(f));audio.loop=true;audio.onplay=()=>{if(!ctx){const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass){statusEl.textContent='ဒီ Browser မှာ သီချင်းအသံစနစ် မရပါ';return}ctx=new AudioContextClass();analyser=ctx.createAnalyser();analyser.fftSize=256;source=ctx.createMediaElementSource(audio);source.connect(analyser);analyser.connect(ctx.destination)}syncMusicDance(true)};audio.onpause=()=>syncMusicDance(false);audio.onended=()=>syncMusicDance(false);};
 function syncMusicDance(playing){
  musicPlaying=playing;
  people.forEach(p=>{
@@ -379,23 +379,59 @@ function addComment(d){
  const displayName=d.username||d.nickname||'Viewer';
  const row=document.createElement('div');row.textContent='@'+displayName+' : '+(d.text||'');commentFeed.prepend(row);
  while(commentFeed.children.length>30)commentFeed.lastElementChild.remove();
- const p=viewerByName(displayName)||viewerByName(d.username);
+ let p=viewerByName(displayName)||viewerByName(d.username);
+ if(!p)p=addViewer(displayName,'');
  if(p){p.lastSeen=Date.now();welcomeViewer(p.name)}
  queueCommentVoice('@'+displayName+' က မှတ်ချက်ပေးပါတယ်။ '+(d.text||''));
 }
-let ws;try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>statusEl.textContent='Bridge ချိတ်ဆက်ပြီး';ws.onclose=()=>statusEl.textContent='Bridge မချိတ်ဆက်ပါ — Login ဝင်ထားကြောင်း စစ်ပါ';ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'){
- const name=d.username||d.nickname||'Viewer';
- addViewer(name,d.avatarUrl||'');
- welcomeViewer(name);
+let ws,reconnectTimer=null,reconnectDelay=2000;
+function connectBridge(){
+ if(ws&&(ws.readyState===WebSocket.CONNECTING||ws.readyState===WebSocket.OPEN))return;
+ try{
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  ws=new WebSocket(proto+'//'+location.host+'/ws');
+  ws.onopen=()=>{reconnectDelay=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး'};
+  ws.onclose=()=>{
+   statusEl.textContent='Bridge ပြတ်တောက်သွားသည် — ပြန်ချိတ်ဆက်နေသည်…';
+   clearTimeout(reconnectTimer);
+   reconnectTimer=setTimeout(connectBridge,reconnectDelay);
+   reconnectDelay=Math.min(reconnectDelay*1.7,20000);
+  };
+  ws.onerror=()=>{statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား'};
+  ws.onmessage=e=>{
+   try{
+    const d=JSON.parse(e.data);
+    if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';
+    if(d.type==='member'){
+     const name=d.username||d.nickname||'Viewer';
+     addViewer(name,d.avatarUrl||'');welcomeViewer(name);
+    }
+    if(d.type==='comment')addComment(d);
+    if(d.type==='like'){
+     const n=d.username||d.nickname||'Viewer';
+     if(!viewerByName(n))addViewer(n,'');
+     const p=viewerByName(n);
+     if(p){p.lastSeen=Date.now();welcomeViewer(n);if(p.playClip)p.playClip('cheer')}
+     showHearts(n,d.likeCount||1);
+     const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x);
+    }
+    if(d.type==='gift'){
+     const n=d.username||d.nickname||'Viewer';
+     giftDance(n,d.giftName||'Gift',d.giftCount||1);welcomeViewer(n);
+    }
+   }catch(err){console.warn('Bridge event error:',err)}
+  };
+ }catch(e){
+  statusEl.textContent='Bridge မရရှိပါ — ပြန်ချိတ်ဆက်နေသည်…';
+  clearTimeout(reconnectTimer);reconnectTimer=setTimeout(connectBridge,reconnectDelay);
  }
-if(d.type==='comment')addComment(d);
-if(d.type==='like'){const n=d.username||d.nickname||'Viewer';if(!viewerByName(n))addViewer(n,'');const p=viewerByName(n);if(p){p.lastSeen=Date.now();welcomeViewer(n);if(p.playClip)p.playClip('cheer')}showHearts(n,d.likeCount||1);const x=document.createElement('div');x.textContent='💗 @'+n+' က Like '+(d.likeCount||1)+' ခု ပေးသည်';feed.prepend(x)}
-if(d.type==='gift'){const n=d.username||d.nickname||'Viewer';giftDance(n,d.giftName||'Gift',d.giftCount||1);welcomeViewer(n)}}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ'}
+}
+connectBridge();
 // TikTok LIVE does not reliably send a per-viewer leave event.
  // Use a shorter inactivity fallback: remove a viewer after 2 minutes
  // without a comment, like, gift, or other activity from that account.
 setInterval(()=>{
- const cutoff=Date.now()-2*60*1000;
+ const cutoff=Date.now()-5*60*1000;
  [...people].forEach(p=>{if(p.lastSeen<cutoff)removeViewer(p.name)});
 },10000);
 const clock=new THREE.Clock(),v3=new THREE.Vector3();
