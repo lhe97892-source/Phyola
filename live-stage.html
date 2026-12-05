@@ -234,8 +234,9 @@ function human(name,avatarUrl,index){
  if(stageSlot>=9)stageSlot=people.length%9;
  const col=stageSlot%3,row=Math.floor(stageSlot/3);
  const baseX=(col-1)*2.65,baseZ=(row-1)*1.75;
- const p={g,label,name,baseY,phase:Math.random()*6.28,danceStyle:Math.floor(Math.random()*4),stageSlot,baseX,baseZ,avatarUrl,lastSeen:Date.now(),mixer:null,playClip:null,gender:index%2?'female':'male',pendingClip:null,clipRequestId:0,currentAction:null,currentClip:'idle',nextWalkAt:0,walkStopAt:0,danceStopAt:0};
- const baseY=2.8;g.position.set(baseX,baseY,baseZ);scene.add(g);people.push(p);loadRealHuman(p,index);updateViewerList();return p;
+ const baseY=2.8;
+  const p={g,label,name,baseY,phase:Math.random()*6.28,danceStyle:Math.floor(Math.random()*4),stageSlot,baseX,baseZ,avatarUrl,lastSeen:Date.now(),mixer:null,playClip:null,gender:index%2?'female':'male',pendingClip:null,clipRequestId:0,currentAction:null,currentClip:'idle',nextWalkAt:0,walkStopAt:0,danceStopAt:0};
+ g.position.set(baseX,baseY,baseZ);scene.add(g);people.push(p);loadRealHuman(p,index);updateViewerList();return p;
  }
 function updateViewerList(){viewersEl.innerHTML='';if(!people.length){viewersEl.innerHTML='<span class="sub">Viewer မဝင်သေးပါ</span>';return}people.forEach(p=>{const el=document.createElement('span');el.className='viewer';if(p.avatarUrl){const im=document.createElement('img');im.src=p.avatarUrl;im.alt='';el.append(im)}el.append(document.createTextNode('@'+p.name));viewersEl.append(el)})}
 function removeViewer(name){
