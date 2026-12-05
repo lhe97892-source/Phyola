@@ -342,7 +342,6 @@ function showLaserWelcome(name,avatarUrl){
  photo.replaceChildren();
  if(avatarUrl){
   const img=new Image();
-  img.crossOrigin='anonymous';
   img.onload=()=>{
    const canvas=document.createElement('canvas');
    canvas.width=224;canvas.height=224;
@@ -351,7 +350,9 @@ function showLaserWelcome(name,avatarUrl){
    const sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
    const drawRow=(row)=>{
     const next=Math.min(224,row+4);
-    ctx.drawImage(img,sx,sy+row/2,side,(next-row)/2,0,row,224,next-row);
+    const sourceY=sy+(row/224)*side;
+    const sourceHeight=((next-row)/224)*side;
+    ctx.drawImage(img,sx,sourceY,side,sourceHeight,0,row,224,next-row);
     if(next<224)requestAnimationFrame(()=>drawRow(next));
    };
    photo.append(canvas);
