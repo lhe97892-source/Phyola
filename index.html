@@ -12,12 +12,7 @@
   transform-style: preserve-3d;
 }
 
-#fruitHead {
-  display: inline-block;
-  filter: drop-shadow(5px 10px 5px #0009);
-  transform: rotateY(-8deg);
-  text-shadow: 2px 4px 5px #0008;
-}
+
 
 #faceHair, #faceAccessory {
   filter: drop-shadow(2px 4px 3px #0009);
@@ -558,16 +553,7 @@ style="width:100%;padding:12px;border-radius:10px;background:#101729;color:white
   <label>ဇာတ်ကောင်အမည်</label>
   <input id="charName" placeholder="ဥပမာ - မောင်သရက်" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
 
-  <label>ခေါင်းပုံစံ</label>
-  <select id="charFruit" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
-    <option value="🥭">သရက်သီး</option>
-    <option value="🍎">ပန်းသီး</option>
-    <option value="🍊">လိမ္မော်သီး</option>
-    <option value="🍉">ဖရဲသီး</option>
-    <option value="🍓">စတော်ဘယ်ရီ</option>
-    <option value="🥥">အုန်းသီး</option>
-    <option value="🍍">နာနတ်သီး</option>
-  </select>
+  <label>ဇာတ်ကောင် လိင်ပုံစံ</label><select id="charGender" style="width:100%;padding:12px;border-radius:10px;margin:8px 0"><option value="male">အမျိုးသား</option><option value="female">အမျိုးသမီး</option></select>
 <label>မျက်နှာအမူအရာ</label>
 <select id="charFace" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">
   <option value="😊">ပြုံးနေသောမျက်နှာ</option>
@@ -612,16 +598,7 @@ style="width:100%;padding:12px;border-radius:10px;background:#101729;color:white
 </select>
 <div style="text-align:center;background:linear-gradient(145deg,#34466b,#111827);border-radius:18px;padding:24px;margin:12px 0;box-shadow:inset 0 0 25px #829fff55">
 <div id="char3d" style="width:100%;height:360px;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#263b61,#080d18);"></div>
-  <div id="charPreview" style="position:relative;width:130px;height:130px;margin:auto;font-size:100px;filter:drop-shadow(0 12px 8px #000);">
-    <span id="fruitHead">🥭</span>
-<span id="faceHair" style="position:absolute;top:-18px;left:40px;width:55px;font-size:30px;z-index:2"></span>
-<span id="faceAccessory" style="position:absolute;top:20px;right:0;width:45px;font-size:25px;z-index:3"></span>
-    <div id="faceEyes" style="position:absolute;top:48px;left:20px;width:90px;text-align:center;font-size:25px;font-weight:bold;color:#111;letter-spacing:5px;">• •</div>
-
-<div id="faceMouth" style="position:absolute;top:80px;left:40px;width:50px;text-align:center;font-size:27px;font-weight:bold;color:#111;">ᴗ</div>
-  </div>
-
-  <div style="display:flex;justify-content:center;align-items:center;gap:5px;margin-top:-5px">
+  <div id="charPreview" style="position:relative;width:150px;height:165px;margin:auto;filter:drop-shadow(0 12px 8px #000)"><div id="humanHead" style="position:absolute;left:24px;top:12px;width:102px;height:126px;border-radius:48%;background:linear-gradient(110deg,#e8b58e,#c98c67)"><span id="faceHair" style="position:absolute;top:-12px;left:-4px;width:110px;height:40px;border-radius:55% 55% 20% 20%;background:#29201d;z-index:2"></span><span id="faceAccessory" style="position:absolute;top:37px;right:-13px;width:45px;font-size:25px;z-index:4"></span><div id="faceEyes" style="position:absolute;top:49px;left:13px;width:76px;text-align:center;font-size:20px;font-weight:bold;color:#171717;letter-spacing:10px;z-index:3">• •</div><div id="faceMouth" style="position:absolute;top:83px;left:30px;width:42px;text-align:center;font-size:23px;color:#8d3037;z-index:3">ᴗ</div></div></div><div style="display:flex;justify-content:center;align-items:center;gap:5px;margin-top:-5px">
     <div style="width:25px;height:75px;background:#e8b98e;border-radius:15px"></div>
     <div style="width:95px;height:100px;background:linear-gradient(145deg,#f5d6a5,#8e5b38);border-radius:25px 25px 15px 15px">
       <div style="font-size:22px;padding-top:25px">✨</div>
@@ -649,7 +626,7 @@ style="width:100%;padding:12px;border-radius:10px;background:#101729;color:white
 <script>
 (() => {
   const name = document.getElementById("charName");
-  const fruit = document.getElementById("charFruit");
+  const gender = document.getElementById("charGender");
   const clothes = document.getElementById("charClothes");
   const pose = document.getElementById("charPose");
   const face = document.getElementById("charFace");
@@ -677,7 +654,7 @@ const faceAccessory = document.getElementById("faceAccessory");
   let editingIndex = -1;
 
   function updatePreview() {
-    document.getElementById("fruitHead").textContent = fruit.value;
+    document.getElementById("humanHead").style.background = gender.value === "female" ? "linear-gradient(110deg,#f5d0b1,#dfaa88)" : "linear-gradient(110deg,#e8b58e,#c98c67)"; document.getElementById("faceHair").style.height = gender.value === "female" ? "48px" : "38px";
     previewName.textContent = name.value.trim() || "ဇာတ်ကောင်အသစ်";
     previewClothes.textContent = clothes.value;
 faceHair.textContent = hair.value;
@@ -761,7 +738,7 @@ faceAccessory.textContent = accessory.value;
       item.style.cssText = "padding:12px;border-bottom:1px solid #39445d";
 
       const title = document.createElement("strong");
-      title.textContent = (c.fruit || "🥭") + " " + (c.name || "ဇာတ်ကောင်");
+      title.textContent = (c.gender === "female" ? "👩" : "👨") + " " + (c.name || "ဇာတ်ကောင်");
 
       const detail = document.createElement("p");
       detail.textContent = (c.clothes || "") + " · " + (c.face || "😊");
@@ -771,7 +748,7 @@ faceAccessory.textContent = accessory.value;
       edit.onclick = () => {
         editingIndex = i;
         name.value = c.name || "";
-        fruit.value = c.fruit || "🥭";
+        gender.value = c.gender || "male";
         face.value = c.face || "😊";
         clothes.value = c.clothes || "မြန်မာရိုးရာဝတ်စုံ";
       pose.value = c.pose || "normal";
@@ -802,7 +779,7 @@ accessory.value = c.accessory || "";
 
   function resetForm() {
     name.value = "";
-    fruit.selectedIndex = 0;
+    gender.value = "male";
     face.selectedIndex = 0;
     clothes.selectedIndex = 0;
     hair.selectedIndex = 0;
@@ -816,7 +793,7 @@ accessory.selectedIndex = 0;
   createBtn.onclick = () => {
     const characterData = {
   name: name.value.trim() || "ဇာတ်ကောင် " + (characters.length + 1),
-  fruit: fruit.value,
+  gender: gender.value,
   face: face.value,
   clothes: clothes.value,
     hair: hair.value,
@@ -838,7 +815,7 @@ accessory.selectedIndex = 0;
   clearBtn.onclick = resetForm;
 
   name.oninput = updatePreview;
-  fruit.onchange = updatePreview;
+  gender.onchange = updatePreview;
   clothes.onchange = updatePreview;
   face.onchange = updatePreview;
 pose.onchange = updatePreview;
@@ -854,7 +831,7 @@ accessory.onchange = updatePreview;
     }[ch]));
 
     const title = safe(name.value.trim() || "StreamHub Character");
-    const fruitText = safe(fruit.value);
+    const genderLabel = gender.value === "female" ? "အမျိုးသမီး" : "အမျိုးသား";
     const faceText = safe(face.value);
     const faceExpressions = {
   "😊": { eyes: "•  •", mouth: "ᴗ" },
@@ -879,7 +856,7 @@ const poseAngles = {
 const selectedAngles = poseAngles[pose.value] || poseAngles.normal;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
   <rect width="600" height="800" rx="36" fill="#17243d"/>
-  <text x="300" y="235" text-anchor="middle" font-size="190">${fruitText}</text>
+  <ellipse cx="300" cy="255" rx="108" ry="132" fill="#e8b58e"/><path d="M195 245 Q185 105 300 110 Q420 105 405 245 Q370 165 300 165 Q230 165 195 245" fill="#29201d"/><ellipse cx="255" cy="260" rx="13" ry="18" fill="#fff"/><ellipse cx="345" cy="260" rx="13" ry="18" fill="#fff"/><circle cx="258" cy="263" r="7" fill="#171717"/><circle cx="348" cy="263" r="7" fill="#171717"/><path d="M260 350 Q300 375 340 350" fill="none" stroke="#8d3037" stroke-width="10"/><text x="300" y="85" text-anchor="middle" font-size="30">${genderLabel}</text>
   <text x="300" y="125" text-anchor="middle" font-size="70">${hairText}</text>
   <text x="465" y="250" text-anchor="middle" font-size="60">${accessoryText}</text>
   <text x="300" y="305" text-anchor="middle" font-size="42">${safe(selectedFace.eyes)}</text>
@@ -984,7 +961,7 @@ camera.lookAt(0, 1.70, 0);
       eyePupils = [];
       mouthMesh = null;
 
-      const fruit = document.getElementById("charFruit").value;
+      const gender = document.getElementById("charGender").value;
       const outfit = document.getElementById("charClothes").value;
       const pose = document.getElementById("charPose").value;
       const face = document.getElementById("charFace").value;
@@ -1061,52 +1038,17 @@ const shoeColor = modern ? 0xf4f4f4 : 0x20202a;
       // Sneaker ဖိနပ်
       sphere(character, shoeColor, -0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
       sphere(character, shoeColor, 0.3, -0.62, 0.08, 0.22, 0.12, 0.32);
-      // အသီးခေါင်း
-      head = new THREE.Group();
-      character.add(head);
-
-      let shape = [0.88, 0.95, 0.72];
-      if (fruit === "🥭") shape = [0.78, 1.02, 0.72];
-      if (fruit === "🍉") shape = [0.95, 0.9, 0.78];
-      if (fruit === "🍓") shape = [0.82, 1.05, 0.72];
-      if (fruit === "🥥") shape = [0.88, 0.88, 0.78];
-
-      sphere(
-        head, fruitColors[fruit] || 0xf2a52b,
-        0, 2.55, 0,
-        shape[0], shape[1], shape[2]
-      );
-
-      // အသီးအရွက်
-      if (fruit === "🍍") {
-        for (let i = 0; i < 5; i++) {
-          const leaf = sphere(
-            head, 0x29964a,
-            (i - 2) * 0.16,
-            3.45 - Math.abs(i - 2) * 0.1,
-            0, 0.12, 0.5, 0.12
-          );
-          leaf.rotation.z = (i - 2) * 0.25;
-        }
-      } else {
-        sphere(head, 0x328b42, 0, 3.48, 0, 0.09, 0.24, 0.09);
-      }
-
-      // မျက်လုံးနှင့် မျက်ဆံ
-      for (const x of [-0.31, 0.31]) {
-        const eyeWhite = sphere(head, 0xffffff, x, 2.63, 0.66, 0.17, 0.2, 0.09);
-        const eyePupil = sphere(head, 0x171717, x, 2.63, 0.74, 0.075, 0.1, 0.045);
-        sphere(head, 0xffffff, x + 0.025, 2.68, 0.78, 0.025, 0.03, 0.015);
-        eyeWhites.push(eyeWhite);
-        eyePupils.push(eyePupil);
-      }
-
-      // နှာခေါင်း
-      sphere(head, 0xe69a72, 0, 2.38, 0.76, 0.09, 0.12, 0.1);
-
-      // ပါးစပ်
-      const mouthColor = 0x5b1720;
-      mouthMesh = sphere(head, mouthColor, 0, 2.13, 0.72, 0.16, 0.045, 0.035);
+      // 3D human face and gender presentation
+      head = new THREE.Group(); character.add(head);
+      const female = gender === "female", skinTone = female ? 0xf0c4a0 : 0xe4ad83, hairTone = female ? 0x241b24 : 0x211b18;
+      sphere(head, skinTone, 0, 2.62, 0, 0.72, 0.91, 0.61);
+      sphere(head, skinTone, 0, 2.23, 0.18, 0.53, 0.43, 0.48);
+      sphere(head, skinTone, -0.73, 2.58, 0, 0.15, 0.24, 0.16); sphere(head, skinTone, 0.73, 2.58, 0, 0.15, 0.24, 0.16);
+      sphere(head, hairTone, 0, 3.22, -0.02, 0.74, 0.38, 0.62);
+      if(female){sphere(head,hairTone,-0.62,2.72,-0.02,0.20,0.72,0.34);sphere(head,hairTone,0.62,2.72,-0.02,0.20,0.72,0.34);}else{sphere(head,hairTone,0,3.02,0.42,0.64,0.18,0.22);}
+      for(const x of [-0.30,0.30]) sphere(head,hairTone,x,2.87,0.53,0.22,0.045,0.045);
+      for(const x of [-0.30,0.30]){const ew=sphere(head,0xfffdf8,x,2.68,0.55,0.145,0.105,0.065);const ep=sphere(head,0x241b18,x,2.68,0.61,0.060,0.075,0.035);sphere(head,0xffffff,x+0.018,2.71,0.64,0.020,0.022,0.012);eyeWhites.push(ew);eyePupils.push(ep);}
+      sphere(head,0xd99572,0,2.47,0.66,0.095,0.16,0.12); const mouthColor=0x873b43; mouthMesh=sphere(head,mouthColor,0,2.17,0.57,0.16,0.045,0.035);
 
       // မျက်နှာအမူအရာအလိုက် ပါးစပ်နှင့် မျက်ခုံး
       if (face === "😢") {
@@ -1148,7 +1090,7 @@ const shoeColor = modern ? 0xf4f4f4 : 0x20202a;
 
     buildCharacter();
 
-    ["charFruit", "charClothes", "charPose", "charFace"].forEach(id => {
+    ["charGender", "charClothes", "charPose", "charFace"].forEach(id => {
       document.getElementById(id).addEventListener("change", buildCharacter);
     });
 
