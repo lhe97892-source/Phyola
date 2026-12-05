@@ -987,15 +987,20 @@ camera.lookAt(0, 1.70, 0);
       };
 
       const clothesColors = {
-        "မြန်မာရိုးရာဝတ်စုံ": 0x9b2638,
-        "အနက်ရောင်ဝတ်စုံ": 0x222222,
-        "အဖြူရောင်ဝတ်စုံ": 0xe8e8e8,
-        "စစ်ဝတ်စုံ": 0x65764a,
-        "ခေတ်ပေါ်ဝတ်စုံ": 0x345cff
-      };
+  "မြန်မာရိုးရာဝတ်စုံ": 0x9b2638,
+  "အနက်ရောင်ဝတ်စုံ": 0x222222,
+  "အဖြူရောင်ဝတ်စုံ": 0xe8e8e8,
+  "စစ်ဝတ်စုံ": 0x65764a,
+  "ခေတ်ပေါ်ဝတ်စုံ": 0x345cff,
+  "အနက်ရောင် Hoodie + Cargo ဘောင်းဘီ": 0x151515
+};
 
-      const skin = 0xe8b98e;
-      const cloth = clothesColors[outfit] || 0x345cff;
+const skin = 0xe8b98e;
+const modern = outfit === "အနက်ရောင် Hoodie + Cargo ဘောင်းဘီ";
+const cloth = clothesColors[outfit] || 0x345cff;
+const pantsColor = modern ? 0x292a30 : cloth;
+const sleeveColor = modern ? 0x151515 : skin;
+const shoeColor = modern ? 0xf4f4f4 : 0x20202a;
 
       // လူ့ခန္ဓာကိုယ်
       sphere(character, skin, 0, 1.55, 0, 0.39, 0.35, 0.27);
