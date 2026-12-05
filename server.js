@@ -636,10 +636,12 @@ connection.on(WebcastEvent.LIKE, (event) => {
   const user = event?.user || {};
   const username = String(user.uniqueId || user.displayId || user.userId || '').trim();
   if (!username) return;
+  const avatarUrl = getAvatarUrl(user, event);
   broadcast({
     type: 'like',
     username,
     nickname: user.nickname || username,
+    avatarUrl,
     likeCount: Number(event?.likeCount || 1),
     totalLikeCount: Number(event?.totalLikeCount || 0)
   });
@@ -677,6 +679,7 @@ connection.on(WebcastEvent.CHAT, (event) => {
     username: event?.user?.uniqueId ||
       event?.user?.displayId || 'Viewer',
     nickname: event?.user?.nickname || 'Viewer',
+    avatarUrl: getAvatarUrl(event?.user || {}, event),
     text: commentText,
     timestamp: Date.now()
   });
