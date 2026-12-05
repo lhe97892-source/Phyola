@@ -1108,7 +1108,7 @@ camera.lookAt(0, 1.70, 0);
       requestAnimationFrame(animate);
       const t = performance.now() * 0.001;
 
-      character.position.y = Math.sin(t * 2) * 0.035;
+      character.position.y = -1.0 + Math.sin(t * 2) * 0.035;
       character.rotation.y = Math.sin(t * 0.7) * 0.08;
 
       if (document.getElementById("charPose").value === "wave") {
