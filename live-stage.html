@@ -15,7 +15,8 @@ main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1
 .head{position:absolute;top:0;left:8%;width:35px;height:29px;background:linear-gradient(145deg,#d8e5f3,#596b84);border:2px solid #f5fbff;border-radius:7px;box-shadow:0 0 12px #64eaff;animation:travel 3s ease-in-out infinite alternate}
 .head:after{content:'';position:absolute;left:13px;top:26px;width:6px;height:15px;background:#fff;box-shadow:0 0 8px 5px #00d9ff,0 0 18px 8px #9c48ff}
 @keyframes travel{from{left:3%}to{left:94%}}
-.board{z-index:2;background:#fff;color:#172033;border-radius:2px;width:min(100%,430px);min-height:980px;margin:0 auto;padding:42px 18px 34px;box-shadow:inset 0 0 0 1px #e2e5e9,0 4px 12px #0007;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.woodStand{width:min(108%,520px);height:58px;margin:-2px auto 0;position:relative;background:linear-gradient(180deg,#c28a50 0%,#8b552c 35%,#5b3219 100%);border:3px solid #4b2915;border-radius:4px 4px 12px 12px;box-shadow:0 10px 15px #0008,inset 0 3px 4px #e5b779}.woodStand:before{content:"";position:absolute;left:7%;right:7%;top:10px;height:5px;background:#e1ad70;border-radius:5px;opacity:.7}.woodStand:after{content:"";position:absolute;left:12%;right:12%;bottom:-18px;height:18px;background:linear-gradient(90deg,#4c2a17,#87532d,#4c2a17);border-radius:0 0 5px 5px;box-shadow:0 5px 8px #0008}
+.board{z-index:2;background:#fff;color:#172033;border-radius:2px;width:min(100%,430px);min-height:1320px;margin:0 auto;padding:42px 18px 34px;box-shadow:inset 0 0 0 1px #e2e5e9,0 4px 12px #0007;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.woodStand{width:min(108%,520px);height:58px;margin:-2px auto 0;position:relative;z-index:3;background:linear-gradient(180deg,#c28a50 0%,#8b552c 35%,#5b3219 100%);border:3px solid #4b2915;border-radius:4px 4px 12px 12px;box-shadow:0 10px 15px #0008,inset 0 3px 4px #e5b779}.woodStand:before{content:"";position:absolute;left:7%;right:7%;top:10px;height:5px;background:#e1ad70;border-radius:5px;opacity:.7}.woodStand:after{content:"";position:absolute;left:12%;right:12%;bottom:-18px;height:18px;background:linear-gradient(90deg,#4c2a17,#87532d,#4c2a17);border-radius:0 0 5px 5px;box-shadow:0 5px 8px #0008}
+.paperTail{width:min(100%,430px);height:300px;margin:-1px auto 0;background:linear-gradient(90deg,#e8e8e8 0,#fff 4%,#fff 96%,#e5e5e5 100%);box-shadow:0 5px 12px #0007,inset 0 0 0 1px #e2e5e9;position:relative;z-index:2}.paperTail:after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(180deg,#eee,#d5d5d5);box-shadow:0 2px 4px #0003}
 .boardTitle{font-size:12px;letter-spacing:3px;color:#66758b;margin:0 0 0}
 .photoFrame{width:min(78%,360px);aspect-ratio:1/1;height:auto;flex:0 0 auto;margin:70px auto 28px;border:4px solid #c7d1df;border-radius:50%;overflow:hidden;position:relative;background:#f1f4f8;box-shadow:0 3px 12px #26364a25}
 #portrait{width:100%;height:100%;display:block}
@@ -43,6 +44,7 @@ main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1
 <div class="caption">PHOTO FIRST · ACCOUNT NAME NEXT</div>
 </div>
 <div class="woodStand" aria-label="သစ်သားခုံ"></div>
+<div class="paperTail" aria-label="စက္ကူအောက်ပိုင်း"></div>
 </section>
 <div class="controls">
 <button id="demo">＋ စမ်းသပ် Viewer</button>
