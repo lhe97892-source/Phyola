@@ -7,24 +7,24 @@
 *{box-sizing:border-box}body{margin:0;background:#101522;color:#f5f7ff;font-family:system-ui,-apple-system,sans-serif}
 header{padding:15px;background:#182238;display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:18px;margin:0}.sub{font-size:12px;color:#aab8d5}
 button{border:0;border-radius:10px;padding:11px 14px;background:#566ff0;color:white;font-weight:700;font-size:14px}
-main{max-width:760px;margin:auto;padding:14px}.status{padding:10px;background:#1b2941;border-radius:10px;font-size:13px;margin-bottom:12px}
-.boardWrap{background:#1c263a;border:1px solid #35445f;border-radius:18px;padding:12px;overflow:hidden}
+main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1b2941;border-radius:10px;font-size:13px;margin-bottom:12px}
+.boardWrap{background:#1c263a;border:1px solid #35445f;border-radius:18px;padding:12px;overflow:hidden}.machine{max-width:560px;margin-left:auto;margin-right:auto}
 .machine{height:55px;position:relative;margin:0 3% 6px;border-bottom:8px solid #75839a;border-radius:5px}
 .machine:before{content:'';position:absolute;left:0;right:0;top:9px;height:7px;background:linear-gradient(90deg,#53677e,#dce7f5,#53677e);border-radius:8px}
 .head{position:absolute;top:0;left:8%;width:35px;height:29px;background:linear-gradient(145deg,#d8e5f3,#596b84);border:2px solid #f5fbff;border-radius:7px;box-shadow:0 0 12px #64eaff;animation:travel 3s ease-in-out infinite alternate}
 .head:after{content:'';position:absolute;left:13px;top:26px;width:6px;height:15px;background:#fff;box-shadow:0 0 8px 5px #00d9ff,0 0 18px 8px #9c48ff}
-@keyframes travel{from{left:8%}to{left:88%}}
-.board{background:#fff;color:#172033;border-radius:7px;min-height:450px;padding:25px 12px 18px;box-shadow:inset 0 0 0 2px #d4dbe5,0 5px 20px #0008;text-align:center;position:relative}
-.boardTitle{font-size:12px;letter-spacing:3px;color:#66758b;margin:0 0 14px}
-.photoFrame{width:min(62vw,260px);height:min(62vw,260px);max-width:260px;max-height:260px;margin:0 auto 14px;border:3px solid #c7d1df;border-radius:8px;overflow:hidden;position:relative;background:#f1f4f8;box-shadow:0 2px 8px #26364a22}
+@keyframes travel{from{left:3%}to{left:94%}}
+.board{background:#fff;color:#172033;border-radius:7px;width:min(100%,560px);min-height:clamp(620px,82vh,820px);margin:0 auto;padding:34px 18px 28px;box-shadow:inset 0 0 0 3px #d4dbe5,0 5px 20px #0008;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.boardTitle{font-size:12px;letter-spacing:3px;color:#66758b;margin:0 0 28px}
+.photoFrame{width:min(74%,360px);aspect-ratio:1/1;height:auto;flex:0 0 auto;margin:0 auto 24px;border:4px solid #c7d1df;border-radius:8px;overflow:hidden;position:relative;background:#f1f4f8;box-shadow:0 3px 12px #26364a25}
 #portrait{width:100%;height:100%;display:block}
 .scanline{position:absolute;left:0;right:0;top:0;height:3px;background:#00bde9;box-shadow:0 0 7px 3px #00cfff,0 0 16px 5px #a44cff;opacity:0}
 .drawing .scanline{opacity:1;animation:scan 3.2s linear forwards}
 @keyframes scan{from{top:0}to{top:100%}}
-#accountName{min-height:42px;font-size:clamp(21px,6vw,32px);font-weight:900;letter-spacing:1px;color:#16243b;overflow-wrap:anywhere;margin:8px auto 4px;display:inline-block}
+#accountName{min-height:54px;width:92%;font-size:clamp(23px,6vw,38px);font-weight:900;letter-spacing:1px;color:#16243b;overflow-wrap:anywhere;margin:10px auto 4px;display:inline-block}
 #accountName.draw{animation:writeName 1.8s steps(26,end) both}
 @keyframes writeName{from{clip-path:inset(0 100% 0 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
-.caption{font-size:11px;letter-spacing:2px;color:#8491a5;margin-top:12px}
+.caption{font-size:11px;letter-spacing:2px;color:#8491a5;margin-top:20px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.panel{background:#19243a;border:1px solid #2d3b55;padding:12px;border-radius:13px;margin-top:10px}.panel h2{font-size:15px;margin:0 0 9px}.viewerlist{display:flex;gap:8px;flex-wrap:wrap}.viewer{background:#293954;border-radius:24px;padding:6px 10px;font-size:12px;display:flex;align-items:center;gap:6px}.viewer img{width:25px;height:25px;border-radius:50%;object-fit:cover}.feed{font-size:12px;color:#d5def0;max-height:140px;overflow:auto}.feed div{padding:5px 0;border-bottom:1px solid #34415a}
 .secondary{background:#34445f}.note{font-size:12px;color:#ffd18a;line-height:1.6}
 </style>
