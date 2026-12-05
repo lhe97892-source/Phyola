@@ -140,6 +140,10 @@ body.light-mode #ytPlayer {
     <iframe title="StreamHub Mya LIVE Stage" src="/studio/live-stage.html" style="display:block;width:100%;height:2350px;border:0;border-radius:10px;background:#101522" allow="autoplay"></iframe>
   </section>
   <p style="font-size:12px;color:#ffd18a;margin:8px 2px">မှတ်ချက် — အပေါ်က TikTok Bridge မှာ Username ထည့်ပြီး Connect လုပ်ပါ။ အောက်က LIVE Stage မှာ AI မြန်မာအသံ ဖွင့်ထားပါ။</p>
+  <div style="margin:12px 0;padding:12px;background:#1b2941;border-radius:12px">
+    <button id="keepScreenAwake" type="button" style="padding:12px 16px;border:0;border-radius:10px;background:#526dff;color:white;font-weight:700">☀️ iPad မအိပ်စေရန် ဖွင့်ရန်</button>
+    <span id="keepScreenStatus" style="display:block;margin-top:8px;font-size:13px;color:#b9c5dc">App ဖွင့်ထားစဉ် မျက်နှာပြင်မပိတ်စေရန်</span>
+  </div>
 </section>
 <header>
   <h1>🌙 StreamHub Mya</h1>
@@ -1049,6 +1053,21 @@ const shoeColor = modern ? 0xf4f4f4 : 0x20202a;
       localStorage.setItem("streamhubTheme", next);
     } catch (e) {}
   });
+})();
+</script>
+<script>
+(()=>{
+ let enabled=false,lock=null;
+ const btn=document.getElementById('keepScreenAwake'),status=document.getElementById('keepScreenStatus');
+ if(!btn||!status)return;
+ async function requestLock(){
+   if(!enabled||document.visibilityState!=='visible')return;
+   if(!('wakeLock' in navigator)){status.textContent='ဒီ Safari မှာ Screen Wake Lock မရပါ။ Settings > Display & Brightness > Auto-Lock > Never ကိုရွေးပါ။';return;}
+   try{lock=await navigator.wakeLock.request('screen');status.textContent='ဖွင့်ထားပါပြီ — iPad မျက်နှာပြင် အလိုအလျောက် မပိတ်တော့ပါ။';lock.addEventListener('release',()=>{lock=null;if(enabled)status.textContent='မျက်နှာပြင်ထိန်းထားမှု ပြတ်သွားသည်။ App ကိုပြန်ဖွင့်ထားပါ။'});}
+   catch(e){status.textContent='မဖွင့်နိုင်ပါ။ iPad Settings > Display & Brightness > Auto-Lock > Never ကိုရွေးပါ။';}
+ }
+ btn.addEventListener('click',async()=>{enabled=!enabled;btn.textContent=enabled?'🌙 မျက်နှာပြင်ထိန်းထားမှု ပိတ်ရန်':'☀️ iPad မအိပ်စေရန် ဖွင့်ရန်';if(enabled)await requestLock();else{if(lock)await lock.release();lock=null;status.textContent='ပုံမှန် Auto-Lock အတိုင်း ပြန်ထားပါပြီ။'}});
+ document.addEventListener('visibilitychange',()=>{if(enabled&&document.visibilityState==='visible'&&!lock)requestLock();});
 })();
 </script>
 </body>
