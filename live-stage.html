@@ -32,12 +32,42 @@ main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1
 .caption{font-size:11px;letter-spacing:2px;color:#8491a5;margin-top:22px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.panel{background:#19243a;border:1px solid #2d3b55;padding:12px;border-radius:13px;margin-top:10px}.panel h2{font-size:15px;margin:0 0 9px}.viewerlist{display:flex;gap:8px;flex-wrap:wrap}.viewer{background:#293954;border-radius:24px;padding:6px 10px;font-size:12px;display:flex;align-items:center;gap:6px}.viewer img{width:25px;height:25px;border-radius:50%;object-fit:cover}.feed{font-size:12px;color:#d5def0;max-height:140px;overflow:auto}.feed div{padding:5px 0;border-bottom:1px solid #34415a}
 .secondary{background:#34445f}.note{font-size:12px;color:#ffd18a;line-height:1.6}
+
+/* TikTok LIVE inspired stage layout */
+.liveTop{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 0;background:#080b12;border:1px solid #283044;border-radius:14px}
+.liveAvatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f7c7dc,#8b72d8);font-size:23px;border:2px solid #fff}
+.liveMeta{min-width:0;flex:1}.liveMeta strong{display:block;font-size:14px}.liveMeta small{color:#aab5c8;font-size:11px}
+.followBtn{background:#ff3f75;border-radius:22px;padding:8px 13px}
+.liveCount{font-size:12px;color:#fff;background:#30394b;border-radius:20px;padding:7px 10px}
+.livePreview{position:relative;min-height:260px;margin:12px 0 16px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 95%,#ffb32b 0,#f15a18 13%,#542016 31%,#17121a 60%,#080b12 100%);border:1px solid #30384a}
+.fireGlow{position:absolute;left:0;right:0;bottom:0;height:72%;background:radial-gradient(ellipse at 50% 100%,#ffe37a 0,#ff8b19 12%,#e13d12 27%,transparent 63%);filter:blur(9px);animation:firePulse 1.3s ease-in-out infinite alternate}
+.fireGlow:before,.fireGlow:after{content:"";position:absolute;bottom:0;width:42%;height:88%;background:linear-gradient(0deg,#27100d 0%,#f14b13 34%,#ffb12d 62%,transparent 82%);clip-path:polygon(50% 100%,5% 45%,29% 62%,38% 0,65% 55%,78% 22%,100% 100%);filter:blur(3px);animation:flame 1s ease-in-out infinite alternate}
+.fireGlow:before{left:13%}.fireGlow:after{right:13%;transform:scaleX(-1) scale(.86);animation-delay:.35s}
+@keyframes firePulse{from{opacity:.72;transform:scaleY(.92)}to{opacity:1;transform:scaleY(1.08)}}
+@keyframes flame{from{transform:scaleY(.9) skewX(-3deg)}to{transform:scaleY(1.08) skewX(3deg)}}
+.fireLabel{position:absolute;top:12px;left:12px;font-weight:800;font-size:13px;text-shadow:0 2px 5px #000}
+.liveChatOverlay{position:absolute;left:12px;right:100px;bottom:12px;display:flex;flex-direction:column;gap:5px;max-height:115px;overflow:hidden}
+.liveChatOverlay div{font-size:12px;text-shadow:0 1px 3px #000;background:#0006;border-radius:14px;padding:4px 8px;width:fit-content;max-width:100%}
+.giftRail{position:absolute;right:9px;bottom:18px;display:flex;flex-direction:column;gap:7px}
+.giftRail span{font-size:10px;background:#252b38dd;border-radius:9px;padding:7px 8px;min-width:76px;text-align:center}
+.liveInputBar{display:flex;align-items:center;gap:8px;background:#151923;border-radius:25px;padding:9px 12px;margin:0 0 12px;color:#aab1c0;font-size:12px}
+.liveInputBar b{margin-left:auto;font-size:18px}
+@media(max-width:430px){.livePreview{min-height:235px}.liveChatOverlay{right:86px}.giftRail span{min-width:68px;padding:6px 5px}}
+
 </style>
 </head>
 <body>
 <header><div><h1>⚡ StreamHub Mya · Laser LIVE</h1><div class="sub">TikTok Viewer ဓာတ်ပုံနှင့် နာမည် လေဆာဆွဲစနစ်</div></div><button class="secondary" onclick="location.href='/studio/index.html'">Studio</button></header>
 <main>
 <div class="status" id="status">Bridge ချိတ်ဆက်နေသည်…</div>
+
+<div class="liveTop">
+ <div class="liveAvatar">🌸</div>
+ <div class="liveMeta"><strong>StreamHub Mya · LIVE</strong><small>Laser Photo Studio · Viewer ကြိုဆိုရေး</small></div>
+ <button class="followBtn" type="button">＋ FOLLOW</button>
+ <span class="liveCount">👥 LIVE</span>
+</div>
+
 <section class="boardWrap">
 <div class="machine" aria-label="Laser drawing machine"><div class="head"></div></div>
 <div class="board">
@@ -49,6 +79,15 @@ main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1
 <div class="woodStand" aria-label="သစ်သားခုံ"></div>
 <div class="paperTail" aria-label="စက္ကူအောက်ပိုင်း"></div>
 </section>
+
+<section class="livePreview" aria-label="LIVE နောက်ခံမြင်ကွင်း">
+ <div class="fireGlow"></div>
+ <div class="fireLabel">🔥 STREAMHUB MYA · LIVE ROOM</div>
+ <div class="liveChatOverlay" id="liveChatOverlay"><div>မင်္ဂလာပါ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ် 💜</div></div>
+ <div class="giftRail"><span>🌹 Rose</span><span>🎁 Gift</span><span>💎 Diamond</span></div>
+</section>
+<div class="liveInputBar">Comment ရေးရန်… <b>☺　🌹　🎁</b></div>
+
 <div class="controls">
 <button id="demo">＋ စမ်းသပ် Viewer</button>
 <button id="voiceToggle">🔊 AI မြန်မာအသံ ဖွင့်ရန်</button>
@@ -155,7 +194,7 @@ document.getElementById('voiceToggle').onclick=()=>{aiVoiceEnabled=!aiVoiceEnabl
 function drawViewer(item){const {name,avatarUrl}=item;const wrapEl=document.querySelector('.boardWrap'),machineEl=document.querySelector('.machine');wrapEl.classList.remove('feeding');void wrapEl.offsetWidth;wrapEl.classList.add('feeding');machineEl.classList.add('active');nameEl.classList.remove('draw');nameEl.textContent='';photoFrame.classList.remove('drawing');drawPlaceholder();const finishName=()=>{machineEl.classList.remove('active');nameEl.textContent='@'+name;void nameEl.offsetWidth;nameEl.classList.add('draw')};const fallback=()=>drawPlaceholderByLaser(()=>setTimeout(finishName,350));if(avatarUrl){const img=new Image();img.onload=()=>{if(!img.naturalWidth||!img.naturalHeight){fallback();return}const side=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;let row=0;photoFrame.classList.add('drawing');ctx.save();ctx.filter='saturate(1.75) contrast(1.08)';function scan(){const next=Math.min(320,row+4);try{ctx.drawImage(img,sx,sy+(row/320)*side,side,((next-row)/320)*side,0,row,320,next-row)}catch(e){ctx.restore();fallback();return}row=next;if(row<320)setTimeout(scan,45);else{ctx.restore();setTimeout(finishName,350)}}scan()};img.onerror=fallback;img.src=avatarUrl}else fallback()}
 function enqueueViewer(name,avatarUrl){if(!name)return;stopIdleDrawing();const key=String(name).trim();if(!key)return;const old=viewerMap.get(key);if(old===undefined||(!old&&avatarUrl))viewerMap.set(key,avatarUrl||old||'');renderViewers();if(old!==undefined)return;queue.push({name:key,avatarUrl:avatarUrl||''});speak('မင်္ဂလာပါ '+key+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');processQueue()}
 async function processQueue(){if(busy)return;if(!queue.length){startIdleDrawing();return}stopIdleDrawing();busy=true;drawViewer(queue.shift());await new Promise(r=>setTimeout(r,10500));busy=false;processQueue()}
-function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();enqueueViewer(name,d.avatarUrl||'');if(text)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
+function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();const overlay=document.getElementById('liveChatOverlay');if(overlay){const line=document.createElement('div');line.textContent='@'+name+'  '+text;overlay.append(line);while(overlay.children.length>4)overlay.firstElementChild.remove()}enqueueViewer(name,d.avatarUrl||'');if(text)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
 document.getElementById('demo').onclick=()=>enqueueViewer('DemoViewer'+(viewerMap.size+1),'');
 document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder();processQueue()};
 let ws,reconnect=2000;
