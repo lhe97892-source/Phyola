@@ -428,6 +428,17 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 <p class="note" id="aiCommentStatus">AI အသံဖွင့်ရန် အပေါ်က “AI မြန်မာအသံ ဖွင့်ရန်” ကို တစ်ကြိမ်နှိပ်ပါ။</p>
 </section>
 
+<section class="panel" id="manualViewerPanel">
+<h2>📷 Viewer ဓာတ်ပုံနှင့် နာမည် ကိုယ်တိုင်ထည့်ရန်</h2>
+<p class="note">TikTok Viewer ပုံကို ကိုယ်တိုင်ရွေးပြီး နာမည်ထည့်ပါ။ လေဆာစက်က ပုံနှင့် နာမည်ကို အစဉ်လိုက် ဆွဲပြပါမည်။</p>
+<div style="display:grid;gap:9px">
+<input id="manualViewerName" type="text" maxlength="40" placeholder="Viewer နာမည်ထည့်ပါ" autocomplete="off" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52627d;background:#101a2b;color:white;font-size:16px">
+<input id="manualViewerPhoto" type="file" accept="image/*" style="width:100%;padding:9px;border-radius:10px;background:#101a2b;color:white">
+<button id="manualViewerAdd" type="button">🖼️ ဓာတ်ပုံနှင့် နာမည်ကို လေဆာဆွဲရန်</button>
+<p class="note" id="manualViewerStatus">ဓာတ်ပုံရွေးပြီး နာမည်ထည့်ပါ။</p>
+</div>
+</section>
+
 <div class="controls">
 <button id="demo">＋ စမ်းသပ် Viewer</button>
 <button id="voiceToggle">🔊 AI မြန်မာအသံ ဖွင့်ရန်</button>
@@ -582,7 +593,7 @@ function drawViewer(item){
    setTimeout(scan,350);
   };
   if(avatarUrl){
-   const img=new Image();img.crossOrigin='anonymous';
+   const img=new Image();
    img.onload=()=>{if(!img.naturalWidth||!img.naturalHeight){finish();return}
     const side=Math.min(img.naturalWidth,img.naturalHeight);
     raster(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side)};
@@ -594,6 +605,28 @@ function enqueueViewer(name,avatarUrl){if(!name)return;stopIdleDrawing();const k
 async function processQueue(){if(busy)return;if(!queue.length){startIdleDrawing();return}stopIdleDrawing();busy=true;await drawViewer(queue.shift());busy=false;processQueue()}
 function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();const overlay=document.getElementById('liveChatOverlay');if(overlay){const line=document.createElement('div');line.textContent='@'+name+'  '+text;overlay.append(line);while(overlay.children.length>4)overlay.firstElementChild.remove()}enqueueViewer(name,d.avatarUrl||'');if(text&&document.getElementById('autoReadComments')?.checked)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
 const demoButton=document.getElementById('demo');if(demoButton)demoButton.remove();
+const manualAdd=document.getElementById('manualViewerAdd');
+if(manualAdd)manualAdd.addEventListener('click',()=>{
+ const nameInput=document.getElementById('manualViewerName');
+ const photoInput=document.getElementById('manualViewerPhoto');
+ const note=document.getElementById('manualViewerStatus');
+ const name=(nameInput?.value||'').trim();
+ const file=photoInput?.files?.[0];
+ if(!name){if(note)note.textContent='Viewer နာမည်ကို အရင်ထည့်ပါ။';return;}
+ if(!file){if(note)note.textContent='Viewer ဓာတ်ပုံကို အရင်ရွေးပါ။';return;}
+ if(!file.type.startsWith('image/')){if(note)note.textContent='ဓာတ်ပုံဖိုင်ကိုသာ ရွေးပေးပါ။';return;}
+ if(file.size>8*1024*1024){if(note)note.textContent='ဓာတ်ပုံဖိုင် 8MB ထက် မကြီးစေရပါ။';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const dataUrl=String(reader.result||'');
+  if(!dataUrl.startsWith('data:image/')){if(note)note.textContent='ဓာတ်ပုံဖတ်မရပါ။ ထပ်ရွေးပေးပါ။';return;}
+  enqueueViewer(name,dataUrl);
+  if(note)note.textContent='လေဆာစက်က @'+name+' ရဲ့ ဓာတ်ပုံကို ဆွဲနေပါပြီ။';
+  nameInput.value='';photoInput.value='';
+ };
+ reader.onerror=()=>{if(note)note.textContent='ဓာတ်ပုံဖတ်မရပါ။ ထပ်စမ်းပါ။';};
+ reader.readAsDataURL(file);
+});
 document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder();processQueue()};
 let ws,reconnect=2000;
 async function connectTikTok(){statusEl.textContent='လုံခြုံရေးအတွက် TikTok LIVE ချိတ်ဆက်မှုကို ယာယီပိတ်ထားပါသည်။ TikTok App တစ်ခုတည်းဖြင့် LIVE လွှင့်ပါ။'}
