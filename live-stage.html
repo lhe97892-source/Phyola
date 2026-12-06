@@ -418,57 +418,20 @@ function drawPlaceholder(){ctx.clearRect(0,0,320,320)}
 function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);if(done)done()}
 drawPlaceholder();
 function stopIdleDrawing(){idleActive=false;idleToken++;if(idleTimer){clearTimeout(idleTimer);idleTimer=null}document.querySelector('.machine').classList.remove('active');photoFrame.classList.remove('drawing')}
-function makeIdlePortrait(){
- const art=document.createElement('canvas');art.width=320;art.height=320;
- const c=art.getContext('2d');
- c.fillStyle='#f5f3ed';c.fillRect(0,0,320,320);
- const bg=c.createRadialGradient(160,125,20,160,155,210);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#d8d6d0');c.fillStyle=bg;c.fillRect(0,0,320,320);
- // shoulders and shirt
- c.fillStyle='#343638';c.beginPath();c.moveTo(48,320);c.quadraticCurveTo(55,245,112,232);c.lineTo(208,232);c.quadraticCurveTo(270,250,278,320);c.fill();
- c.fillStyle='#e4e1da';c.beginPath();c.moveTo(130,230);c.lineTo(160,275);c.lineTo(190,230);c.lineTo(178,320);c.lineTo(142,320);c.fill();
- // neck
- const skin=c.createLinearGradient(120,190,205,260);skin.addColorStop(0,'#9b8172');skin.addColorStop(.45,'#e2c5b1');skin.addColorStop(1,'#80695f');
- c.fillStyle=skin;c.fillRect(126,190,68,68);
- // ears
- c.fillStyle='#b68f7b';c.beginPath();c.ellipse(91,143,18,29,0,0,Math.PI*2);c.ellipse(229,143,18,29,0,0,Math.PI*2);c.fill();
- // face
- const face=c.createRadialGradient(132,105,12,160,150,112);face.addColorStop(0,'#f0d5c2');face.addColorStop(.65,'#c9a795');face.addColorStop(1,'#80695f');
- c.fillStyle=face;c.beginPath();c.moveTo(95,83);c.quadraticCurveTo(98,39,160,38);c.quadraticCurveTo(224,39,225,91);c.lineTo(216,171);c.quadraticCurveTo(205,226,160,235);c.quadraticCurveTo(114,226,103,171);c.closePath();c.fill();
- // hair silhouette
- c.fillStyle='#242323';c.beginPath();c.moveTo(91,132);c.quadraticCurveTo(74,55,126,31);c.quadraticCurveTo(174,5,216,42);c.quadraticCurveTo(244,66,229,137);c.lineTo(213,105);c.quadraticCurveTo(195,77,170,74);c.quadraticCurveTo(135,91,104,77);c.closePath();c.fill();
- // hair highlights
- c.strokeStyle='#66615d';c.lineWidth=3;c.beginPath();c.quadraticCurveTo(132,30,176,35);c.quadraticCurveTo(204,38,216,62);c.stroke();
- // brows
- c.strokeStyle='#493832';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(116,119);c.quadraticCurveTo(132,109,146,119);c.moveTo(174,119);c.quadraticCurveTo(190,109,204,119);c.stroke();
- // eyes
- for(const x of [132,188]){c.fillStyle='#f5eee7';c.beginPath();c.ellipse(x,137,15,8,0,0,Math.PI*2);c.fill();c.fillStyle='#302824';c.beginPath();c.arc(x,137,6,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-2,134,2,0,Math.PI*2);c.fill()}
- // nose
- c.strokeStyle='#8d7063';c.lineWidth=3;c.beginPath();c.moveTo(160,139);c.quadraticCurveTo(153,166,148,174);c.quadraticCurveTo(160,182,173,174);c.stroke();
- // lips
- c.fillStyle='#875f59';c.beginPath();c.moveTo(139,196);c.quadraticCurveTo(150,188,160,194);c.quadraticCurveTo(172,188,182,196);c.quadraticCurveTo(170,211,160,208);c.quadraticCurveTo(148,211,139,196);c.fill();
- // soft cheek and chin shading
- c.fillStyle='rgba(92,60,49,.12)';c.beginPath();c.ellipse(117,171,12,22,-.2,0,Math.PI*2);c.ellipse(203,171,12,22,.2,0,Math.PI*2);c.fill();
- c.strokeStyle='rgba(65,48,42,.35)';c.lineWidth=1.5;c.beginPath();c.arc(160,164,57,.3,2.8);c.stroke();
- // grayscale engraving treatment
- const pixels=c.getImageData(0,0,320,320),d=pixels.data;
- for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,(y-128)*1.22+128));}
- c.putImageData(pixels,0,0);return art;
-}
 function startIdleDrawing(){
- if(busy||queue.length||idleActive)return;
- idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine'),headEl=machineEl.querySelector('.head');
- const art=makeIdlePortrait();let row=0;
- machineEl.classList.add('active');photoFrame.classList.add('drawing');
- nameEl.classList.remove('draw');nameEl.textContent='နမူနာ လူပုံကို လေဆာဖြင့် ဆွဲနေသည်…';ctx.clearRect(0,0,320,320);
- const scan=()=>{
-  if(!idleActive||token!==idleToken||busy||queue.length)return;
-  const forward=row%2===0;headEl.style.left=(forward?12:88)+'%';headEl.style.transform='translate(-50%,'+(row*.55)+'px)';
-  ctx.drawImage(art,0,row,320,1,0,row,320,1);row++;
-  if(row<320){idleTimer=setTimeout(()=>{if(!idleActive||token!==idleToken)return;headEl.style.left=(forward?88:12)+'%';idleTimer=setTimeout(scan,12)},12)}
-  else{machineEl.classList.remove('active');headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';photoFrame.classList.remove('drawing');nameEl.textContent='နမူနာ လူပုံ';idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken){idleActive=false;startIdleDrawing()}},1800)}
- };
- scan();
+ // Viewer မဝင်သေးလျှင် စက်ကိုရပ်ထားပြီး ဘုတ်ကိုအလွတ်ထားပါ။
+ if(busy||queue.length)return;
+ idleActive=false;
+ if(idleTimer){clearTimeout(idleTimer);idleTimer=null}
+ document.querySelector('.machine').classList.remove('active');
+ photoFrame.classList.remove('drawing');
+ headElReset();
 }
+function headElReset(){
+ const head=document.querySelector('.machine .head');
+ if(head){head.style.left='50%';head.style.transform='translate(-50%,0)';head.style.animation='';head.style.transition=''}
+}
+
 function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewersEl.textContent='Viewer မဝင်သေးပါ';return}for(const [name,avatar] of viewerMap){const el=document.createElement('span');el.className='viewer';if(avatar){const im=document.createElement('img');im.src=avatar;im.onerror=()=>im.remove();el.append(im)}el.append(document.createTextNode('@'+name));viewersEl.append(el)}}
 function speak(text){if(!text)return;if(voiceQueue.length>15)voiceQueue.shift();voiceQueue.push(text);if(aiVoiceEnabled)playVoice()}
 async function playVoice(){if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;voiceBusy=true;const text=voiceQueue.shift();try{if(!voiceContext)throw new Error('အသံဖွင့်ရန် AI အသံခလုတ်ကို တစ်ကြိမ်နှိပ်ပါ');if(voiceContext.state==='suspended')await voiceContext.resume();const res=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:'my-MM-NilarNeural'})});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'အသံထုတ်မရပါ')}const bytes=await res.arrayBuffer();const audioBuffer=await voiceContext.decodeAudioData(bytes);const source=voiceContext.createBufferSource();source.buffer=audioBuffer;source.connect(voiceContext.destination);await new Promise(resolve=>{source.onended=resolve;source.start(0)})}catch(e){statusEl.textContent='AI အသံ: '+e.message}finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playVoice()}}
