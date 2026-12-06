@@ -63,20 +63,44 @@ main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1
 <script>
 const statusEl=document.getElementById('status'),viewersEl=document.getElementById('viewers'),commentsEl=document.getElementById('comments');
 const canvas=document.getElementById('portrait'),ctx=canvas.getContext('2d'),photoFrame=document.getElementById('photoFrame'),nameEl=document.getElementById('accountName');
-let viewerMap=new Map(),queue=[],busy=false,aiVoiceEnabled=false,voiceBusy=false,voiceQueue=[],lastVoice='',voiceContext=null;
+let viewerMap=new Map(),queue=[],busy=false,idleTimer=null,idleActive=false,idleToken=0,aiVoiceEnabled=false,voiceBusy=false,voiceQueue=[],lastVoice='',voiceContext=null;
 function drawPlaceholder(){ctx.fillStyle='#eef2f7';ctx.fillRect(0,0,320,320);ctx.fillStyle='#9aa8ba';ctx.beginPath();ctx.arc(160,112,58,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(160,300,118,Math.PI,0);ctx.fill()}
 function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);const temp=document.createElement('canvas');temp.width=320;temp.height=320;const t=temp.getContext('2d');t.fillStyle='#eef2f7';t.fillRect(0,0,320,320);t.fillStyle='#9aa8ba';t.beginPath();t.arc(160,112,58,0,Math.PI*2);t.fill();t.beginPath();t.arc(160,300,118,Math.PI,0);t.fill();let row=0;photoFrame.classList.add('drawing');function scan(){const next=Math.min(320,row+4);ctx.drawImage(temp,0,row,320,next-row,0,row,320,next-row);row=next;if(row<320)setTimeout(scan,35);else if(done)done()}scan()}
 drawPlaceholder();
+function stopIdleDrawing(){idleActive=false;idleToken++;if(idleTimer){clearTimeout(idleTimer);idleTimer=null}document.querySelector('.machine').classList.remove('active');photoFrame.classList.remove('drawing')}
+function startIdleDrawing(){
+ if(idleActive||busy||queue.length||viewerMap.size)return;
+ idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine');machineEl.classList.add('active');
+ const art=document.createElement('canvas');art.width=320;art.height=320;const a=art.getContext('2d');
+ a.fillStyle='#f4f6f9';a.fillRect(0,0,320,320);a.strokeStyle='#8797ad';a.lineWidth=5;a.lineCap='round';a.lineJoin='round';
+ // အလှဆင်နေ၊ တောင်တန်းနှင့် နေရောင်ပုံ
+ a.beginPath();a.arc(160,105,43,0,Math.PI*2);a.stroke();
+ a.beginPath();a.moveTo(160,48);a.lineTo(160,32);a.moveTo(103,105);a.lineTo(87,105);a.moveTo(217,105);a.lineTo(233,105);a.moveTo(120,65);a.lineTo(108,53);a.moveTo(200,65);a.lineTo(212,53);a.stroke();
+ a.beginPath();a.moveTo(35,255);a.lineTo(112,165);a.lineTo(158,218);a.lineTo(205,155);a.lineTo(285,255);a.stroke();
+ a.beginPath();a.moveTo(42,274);a.quadraticCurveTo(160,245,278,274);a.stroke();
+ a.beginPath();a.arc(160,210,12,0,Math.PI*2);a.stroke();
+ function scan(){
+  if(!idleActive||token!==idleToken||busy||queue.length){stopIdleDrawing();return}
+  let row=0;ctx.clearRect(0,0,320,320);photoFrame.classList.add('drawing');
+  function line(){
+   if(!idleActive||token!==idleToken||busy||queue.length){stopIdleDrawing();return}
+   const next=Math.min(320,row+4);ctx.drawImage(art,0,row,320,next-row,0,row,320,next-row);row=next;
+   if(row<320)idleTimer=setTimeout(line,24);
+   else{idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken)scan()},1200)}
+  }line();
+ }
+ nameEl.classList.remove('draw');nameEl.textContent='လေဆာဖြင့် အလှပုံဆွဲနေသည်';scan();
+}
 function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewersEl.textContent='Viewer မဝင်သေးပါ';return}for(const [name,avatar] of viewerMap){const el=document.createElement('span');el.className='viewer';if(avatar){const im=document.createElement('img');im.src=avatar;im.onerror=()=>im.remove();el.append(im)}el.append(document.createTextNode('@'+name));viewersEl.append(el)}}
 function speak(text){if(!text)return;if(voiceQueue.length>15)voiceQueue.shift();voiceQueue.push(text);if(aiVoiceEnabled)playVoice()}
 async function playVoice(){if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;voiceBusy=true;const text=voiceQueue.shift();try{if(!voiceContext)throw new Error('အသံဖွင့်ရန် AI အသံခလုတ်ကို တစ်ကြိမ်နှိပ်ပါ');if(voiceContext.state==='suspended')await voiceContext.resume();const res=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:'my-MM-NilarNeural'})});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'အသံထုတ်မရပါ')}const bytes=await res.arrayBuffer();const audioBuffer=await voiceContext.decodeAudioData(bytes);const source=voiceContext.createBufferSource();source.buffer=audioBuffer;source.connect(voiceContext.destination);await new Promise(resolve=>{source.onended=resolve;source.start(0)})}catch(e){statusEl.textContent='AI အသံ: '+e.message}finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playVoice()}}
 document.getElementById('voiceToggle').onclick=()=>{aiVoiceEnabled=!aiVoiceEnabled;document.getElementById('voiceToggle').textContent=aiVoiceEnabled?'🔇 AI မြန်မာအသံ ပိတ်ရန်':'🔊 AI မြန်မာအသံ ဖွင့်ရန်';if(aiVoiceEnabled){try{const AC=window.AudioContext||window.webkitAudioContext;if(!voiceContext&&AC)voiceContext=new AC();if(voiceContext)voiceContext.resume()}catch(e){}playVoice()}else voiceQueue=[]};
 function drawViewer(item){const {name,avatarUrl}=item;const wrapEl=document.querySelector('.boardWrap'),machineEl=document.querySelector('.machine');wrapEl.classList.remove('feeding');void wrapEl.offsetWidth;wrapEl.classList.add('feeding');machineEl.classList.add('active');nameEl.classList.remove('draw');nameEl.textContent='';photoFrame.classList.remove('drawing');drawPlaceholder();const finishName=()=>{machineEl.classList.remove('active');nameEl.textContent='@'+name;void nameEl.offsetWidth;nameEl.classList.add('draw')};const fallback=()=>drawPlaceholderByLaser(()=>setTimeout(finishName,350));if(avatarUrl){const img=new Image();img.onload=()=>{if(!img.naturalWidth||!img.naturalHeight){fallback();return}const side=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;let row=0;photoFrame.classList.add('drawing');ctx.save();ctx.filter='saturate(1.75) contrast(1.08)';function scan(){const next=Math.min(320,row+4);try{ctx.drawImage(img,sx,sy+(row/320)*side,side,((next-row)/320)*side,0,row,320,next-row)}catch(e){ctx.restore();fallback();return}row=next;if(row<320)setTimeout(scan,45);else{ctx.restore();setTimeout(finishName,350)}}scan()};img.onerror=fallback;img.src=avatarUrl}else fallback()}
-function enqueueViewer(name,avatarUrl){if(!name)return;const key=String(name).trim();if(!key)return;const old=viewerMap.get(key);if(old===undefined||(!old&&avatarUrl))viewerMap.set(key,avatarUrl||old||'');renderViewers();if(old!==undefined)return;queue.push({name:key,avatarUrl:avatarUrl||''});speak('မင်္ဂလာပါ '+key+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');processQueue()}
-async function processQueue(){if(busy||!queue.length)return;busy=true;drawViewer(queue.shift());await new Promise(r=>setTimeout(r,10500));busy=false;processQueue()}
+function enqueueViewer(name,avatarUrl){if(!name)return;stopIdleDrawing();const key=String(name).trim();if(!key)return;const old=viewerMap.get(key);if(old===undefined||(!old&&avatarUrl))viewerMap.set(key,avatarUrl||old||'');renderViewers();if(old!==undefined)return;queue.push({name:key,avatarUrl:avatarUrl||''});speak('မင်္ဂလာပါ '+key+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');processQueue()}
+async function processQueue(){if(busy)return;if(!queue.length){startIdleDrawing();return}stopIdleDrawing();busy=true;drawViewer(queue.shift());await new Promise(r=>setTimeout(r,10500));busy=false;processQueue()}
 function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();enqueueViewer(name,d.avatarUrl||'');if(text)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
 document.getElementById('demo').onclick=()=>enqueueViewer('DemoViewer'+(viewerMap.size+1),'');
-document.getElementById('clear').onclick=()=>{queue=[];viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder()};
+document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder();processQueue()};
 let ws,reconnect=2000;
 function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like'||d.type==='gift')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
 connect();
