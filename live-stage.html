@@ -537,7 +537,7 @@ function startIdleDrawing(){
    headEl.style.animation='';headEl.style.transition='';photoFrame.classList.remove('drawing');
    photoFrame.classList.add('alive');
    nameEl.textContent='နမူနာလူပုံ ပြီးပါပြီ';
-   idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length){idleActive=false;startIdleDrawing()}},1000);
+   idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length){idleActive=false;}},8000);
   }
  };
  idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length)scan()},350);
