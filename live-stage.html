@@ -366,11 +366,14 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 @media(max-width:520px){.machineMotor{width:34px;height:58px}.cableChain{right:12%;width:36%;height:18px;top:-19px}.head{width:50px!important}}
 
 
-/* 3D-style motion for the engraved portrait (local visual effect) */
-@keyframes engravedPortraitLife{0%,100%{transform:perspective(700px) rotateY(-4deg) rotateX(1deg) scale(.98)}50%{transform:perspective(700px) rotateY(4deg) rotateX(-1deg) scale(1.035)}}
-.photoFrame.alive #portrait{animation:engravedPortraitLife 3.8s ease-in-out infinite;transform-origin:center center;will-change:transform}
-.photoFrame.alive{box-shadow:0 0 16px #00cfff88,0 3px 14px #26364a35}
-@media(prefers-reduced-motion:reduce){.photoFrame.alive #portrait{animation:none}}
+/* Visible 3D-style movement after laser engraving */
+@keyframes engravedPortraitLife{
+  0%,100%{transform:perspective(650px) rotateY(-13deg) rotateX(2deg) scale(.94) translateY(0)}
+  50%{transform:perspective(650px) rotateY(13deg) rotateX(-2deg) scale(1.04) translateY(-5px)}
+}
+.photoFrame.alive{animation:engravedPortraitLife 2.8s ease-in-out infinite;transform-origin:center center;will-change:transform;box-shadow:0 0 20px #00cfffaa,0 3px 14px #26364a55}
+.photoFrame.alive #portrait{display:block}
+
 </style>
 </head>
 <body>
