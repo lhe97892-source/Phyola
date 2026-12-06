@@ -418,18 +418,60 @@ function drawPlaceholder(){ctx.clearRect(0,0,320,320)}
 function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);if(done)done()}
 drawPlaceholder();
 function stopIdleDrawing(){idleActive=false;idleToken++;if(idleTimer){clearTimeout(idleTimer);idleTimer=null}document.querySelector('.machine').classList.remove('active');photoFrame.classList.remove('drawing')}
-function startIdleDrawing(){
- // Viewer မဝင်သေးလျှင် စက်ကိုရပ်ထားပြီး ဘုတ်ကိုအလွတ်ထားပါ။
- if(busy||queue.length)return;
- idleActive=false;
- if(idleTimer){clearTimeout(idleTimer);idleTimer=null}
- document.querySelector('.machine').classList.remove('active');
- photoFrame.classList.remove('drawing');
- headElReset();
+function makeDifferentSamplePortrait(){
+ const art=document.createElement('canvas');art.width=320;art.height=320;
+ const c=art.getContext('2d');
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const skin=pick(['#e7c2a8','#c99578','#f0d2bd','#ad8069','#d8ad91']);
+ const hair=pick(['#171717','#29201d','#3a302b','#171e25','#514039']);
+ const shirt=pick(['#343b48','#55504b','#293d3b','#51404a','#3d4145']);
+ const faceW=rnd(78,94),faceH=rnd(100,116),eyeY=rnd(130,145),eyeGap=rnd(43,55);
+ const cx=160,cy=143,style=pick(['short','side','long','curly','fringe']);
+ c.fillStyle='#f3f1ec';c.fillRect(0,0,320,320);
+ const bg=c.createRadialGradient(160,120,10,160,160,210);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#cbc9c4');c.fillStyle=bg;c.fillRect(0,0,320,320);
+ // shoulders and neck
+ c.fillStyle=shirt;c.beginPath();c.moveTo(28,320);c.quadraticCurveTo(38,252,111,231);c.lineTo(209,231);c.quadraticCurveTo(282,252,292,320);c.fill();
+ const sg=c.createLinearGradient(130,190,194,260);sg.addColorStop(0,skin);sg.addColorStop(1,'#80675b');c.fillStyle=sg;c.fillRect(130,190,60,70);
+ // ears and face
+ c.fillStyle=skin;c.beginPath();c.ellipse(cx-faceW*.48,cy+8,15,25,0,0,Math.PI*2);c.ellipse(cx+faceW*.48,cy+8,15,25,0,0,Math.PI*2);c.fill();
+ const fg=c.createRadialGradient(130,100,10,160,151,135);fg.addColorStop(0,'#f5ddcc');fg.addColorStop(.55,skin);fg.addColorStop(1,'#765d52');
+ c.fillStyle=fg;c.beginPath();c.moveTo(cx-faceW/2,cy-45);c.quadraticCurveTo(cx-faceW*.58,cy+30,cx-faceW*.34,cy+faceH*.42);c.quadraticCurveTo(cx,cy+faceH*.65,cx+faceW*.34,cy+faceH*.42);c.quadraticCurveTo(cx+faceW*.58,cy+30,cx+faceW/2,cy-45);c.quadraticCurveTo(cx,cy-92,cx-faceW/2,cy-45);c.fill();
+ // different hair silhouettes
+ c.fillStyle=hair;c.beginPath();
+ if(style==='long'){c.moveTo(cx-faceW*.58,cy+65);c.quadraticCurveTo(cx-faceW*.85,cy-100,cx,cy-94);c.quadraticCurveTo(cx+faceW*.85,cy-100,cx+faceW*.58,cy+65);c.lineTo(cx+faceW*.42,cy+115);c.lineTo(cx-faceW*.42,cy+115)}
+ else if(style==='curly'){for(let k=0;k<13;k++){const x=cx-faceW*.55+k*faceW*1.1/12;c.beginPath();c.arc(x,cy-52+Math.sin(k)*8, rnd(17,24),0,Math.PI*2);c.fill()} }
+ else {c.moveTo(cx-faceW*.58,cy+12);c.quadraticCurveTo(cx-faceW*.7,cy-100,cx,cy-94);c.quadraticCurveTo(cx+faceW*.72,cy-100,cx+faceW*.58,cy+12);c.lineTo(cx+faceW*.43,cy-30);if(style==='side')c.quadraticCurveTo(cx-5,cy-78,cx-faceW*.45,cy-45);if(style==='fringe')c.quadraticCurveTo(cx,cy-4,cx-faceW*.35,cy-38);c.closePath();c.fill()}
+ // brows and eyes
+ c.strokeStyle=hair;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(cx-eyeGap/2-13,eyeY-13);c.quadraticCurveTo(cx-eyeGap/2,eyeY-20,cx-eyeGap/2+13,eyeY-12);c.moveTo(cx+eyeGap/2-13,eyeY-12);c.quadraticCurveTo(cx+eyeGap/2,eyeY-20,cx+eyeGap/2+13,eyeY-13);c.stroke();
+ for(const x of [cx-eyeGap/2,cx+eyeGap/2]){c.fillStyle='#f8f3ed';c.beginPath();c.ellipse(x,eyeY,13,7,0,0,Math.PI*2);c.fill();c.fillStyle=pick(['#241b17','#352820','#171717']);c.beginPath();c.arc(x,eyeY,5.5,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-2,eyeY-2,2,0,Math.PI*2);c.fill()}
+ // nose, lips and optional glasses
+ c.strokeStyle='rgba(80,53,44,.65)';c.lineWidth=2.5;c.beginPath();c.moveTo(cx,eyeY+7);c.quadraticCurveTo(cx-7,eyeY+34,cx-10,eyeY+39);c.quadraticCurveTo(cx,eyeY+47,cx+10,eyeY+39);c.stroke();
+ c.fillStyle=pick(['#95665f','#a87369','#80554f']);c.beginPath();c.moveTo(cx-19,eyeY+62);c.quadraticCurveTo(cx-8,eyeY+53,cx,eyeY+60);c.quadraticCurveTo(cx+8,eyeY+53,cx+19,eyeY+62);c.quadraticCurveTo(cx+5,eyeY+78,cx-19,eyeY+62);c.fill();
+ if(Math.random()<.28){c.strokeStyle='#393c40';c.lineWidth=3;c.strokeRect(cx-eyeGap/2-17,eyeY-11,34,23);c.strokeRect(cx+eyeGap/2-17,eyeY-11,34,23);c.beginPath();c.moveTo(cx-9,eyeY);c.lineTo(cx+9,eyeY);c.stroke()}
+ // soft monochrome engraving finish
+ const px=c.getImageData(0,0,320,320),d=px.data;
+ for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,(y-128)*1.18+128))}
+ c.putImageData(px,0,0);return art;
 }
-function headElReset(){
- const head=document.querySelector('.machine .head');
- if(head){head.style.left='50%';head.style.transform='translate(-50%,0)';head.style.animation='';head.style.transition=''}
+function startIdleDrawing(){
+ if(busy||queue.length||idleActive)return;
+ idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine'),headEl=machineEl.querySelector('.head');
+ const art=makeDifferentSamplePortrait();let row=0;
+ machineEl.classList.add('active');photoFrame.classList.add('drawing');
+ nameEl.classList.remove('draw');nameEl.textContent='နမူနာလူပုံကို လေဆာဖြင့် ဆွဲနေသည်…';ctx.clearRect(0,0,320,320);
+ const scan=()=>{
+  if(!idleActive||token!==idleToken||busy||queue.length)return;
+  const forward=row%2===0;headEl.style.left=(forward?12:88)+'%';headEl.style.transform='translate(-50%,'+(row*.55)+'px)';
+  ctx.drawImage(art,0,row,320,1,0,row,320,1);row++;
+  if(row<320){idleTimer=setTimeout(()=>{if(!idleActive||token!==idleToken)return;headEl.style.left=(forward?88:12)+'%';idleTimer=setTimeout(scan,12)},12)}
+  else{
+   machineEl.classList.remove('active');headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';photoFrame.classList.remove('drawing');
+   nameEl.textContent='နမူနာလူပုံ ပြီးပါပြီ';
+   idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length){idleActive=false;startIdleDrawing()}},1000);
+  }
+ };
+ scan();
 }
 
 function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewersEl.textContent='Viewer မဝင်သေးပါ';return}for(const [name,avatar] of viewerMap){const el=document.createElement('span');el.className='viewer';if(avatar){const im=document.createElement('img');im.src=avatar;im.onerror=()=>im.remove();el.append(im)}el.append(document.createTextNode('@'+name));viewersEl.append(el)}}
