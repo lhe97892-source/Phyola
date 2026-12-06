@@ -346,6 +346,25 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
  .controls{gap:12px}
 }
 
+
+/* Detailed desktop laser engraver hardware */
+.machine{height:58px!important;flex-basis:58px!important;border:2px solid #111b29!important;border-radius:5px!important;background:linear-gradient(180deg,#111923 0%,#39495b 12%,#111b29 25%,#65788d 37%,#202d3d 58%,#080f18 100%)!important;box-shadow:0 9px 13px #000c,inset 0 2px 3px #ffffff66!important}
+.machine:before{top:19px!important;left:5px!important;right:5px!important;height:8px!important;border:1px solid #aebdca;background:linear-gradient(180deg,#17283a,#e3edf7 40%,#526b83 70%,#18283a)!important;box-shadow:0 1px 4px #000!important}
+.machine:after{display:none!important}
+.machineMotor{position:absolute;top:-5px;width:46px;height:66px;border:2px solid #0b121c;border-radius:5px;background:linear-gradient(90deg,#080e15,#536579 18%,#1a2939 42%,#71859b 58%,#111c29 82%,#050a10);box-shadow:0 5px 8px #000b,inset 0 0 4px #fff8}
+.machineMotor:before{content:"";position:absolute;left:7px;right:7px;top:8px;height:7px;background:repeating-linear-gradient(90deg,#0c1520 0 3px,#9eafbf 4px 5px);border-radius:2px}
+.machineMotor:after{content:"";position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#101c29;border:2px solid #b7c7d6}
+.motorLeft{left:-8px}.motorRight{right:-8px}
+.head{top:-8px!important;width:58px!important;height:43px!important;border:2px solid #111d2a!important;border-radius:5px!important;background:linear-gradient(90deg,#101a27,#9babb9 18%,#26394c 35%,#d4e0e9 52%,#34485c 75%,#101a27)!important;box-shadow:0 5px 9px #000c,inset 0 2px 4px #fff!important}
+.head:before{top:8px!important;left:8px!important;right:8px!important;width:auto!important;height:6px!important;transform:none!important;border:1px solid #0d1824!important;background:repeating-linear-gradient(90deg,#172638 0 3px,#91a4b8 4px 6px)!important}
+.head:after{top:40px!important;width:5px!important;height:175px!important;background:linear-gradient(180deg,#dffcff,#08dfff 35%,#716dff 75%,transparent)!important}
+.laserFan{position:absolute;left:50%;top:17px;transform:translateX(-50%);width:24px;height:14px;border:2px solid #111d2a;border-radius:3px;background:repeating-linear-gradient(90deg,#182536 0 2px,#a9bac9 3px 4px)}
+.laserNozzle{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:17px;height:17px;border:2px solid #111a25;border-radius:2px 2px 7px 7px;background:linear-gradient(90deg,#121e2b,#d4e0e9 45%,#26394e)}
+.laserNozzle:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#31eaff;box-shadow:0 0 8px 3px #20dfff}
+.cableChain{position:absolute;z-index:11;right:13%;top:-24px;width:34%;height:23px;border:5px solid #090f17;border-bottom:0;border-radius:15px 15px 0 0;display:flex;justify-content:space-around;overflow:hidden}
+.cableChain i{display:block;width:5px;height:18px;background:linear-gradient(90deg,#080d14,#465568,#0a111b);border-right:1px solid #718194}
+@media(max-width:520px){.machineMotor{width:34px;height:58px}.cableChain{right:12%;width:36%;height:18px;top:-19px}.head{width:50px!important}}
+
 </style>
 </head>
 <body>
@@ -361,7 +380,7 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 </div>
 
 <section class="boardWrap" aria-label="TikTok LIVE laser engraving machine">
-<div class="machine" aria-label="အပေါ်သံတန်းနှင့် ရွေ့လျားလေဆာခေါင်း"><div class="head"></div></div>
+<div class="machine" aria-label="သတ္တုဘောင်၊ ရွေ့လျားလေဆာခေါင်းနှင့် ကေဘယ်လ်ကြိုး"><div class="machineMotor motorLeft"></div><div class="machineMotor motorRight"></div><div class="cableChain"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="head"><span class="laserFan"></span><span class="laserNozzle"></span></div></div>
 <div class="board">
 <div class="boardTitle">STREAMHUB MYA · VIEWER LASER ENGRAVING</div>
 <div class="photoFrame" id="photoFrame"><canvas id="portrait" width="320" height="320"></canvas><div class="scanline"></div></div>
