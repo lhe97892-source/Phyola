@@ -454,28 +454,6 @@ function makeDifferentSamplePortrait(){
  for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,(y-128)*1.18+128))}
  c.putImageData(px,0,0);return art;
 }
-function laserRaster(art,onDone){
- const head=document.querySelector('.machine .head');
- const machine=document.querySelector('.machine');
- let y=0,x=0,dir=1;
- const step=()=>{
-  if(!busy && onDone!==idleDone)return;
-  const width=Math.min(32,320-x);
-  head.style.left=(10+(x/320)*80)+'%';
-  head.style.transform='translate(-50%,'+(y*.55)+'px)';
-  ctx.drawImage(art,x,y,width,1,x,y,width,1);
-  x+=width;
-  if(x>=320){
-   y++;x=0;
-   if(y>=320){onDone();return}
-   dir=1;
-  }
-  idleTimer=setTimeout(step,3);
- };
- function idleDone(){}
- machine.classList.add('active');
- step();
-}
 function startIdleDrawing(){
  if(busy||queue.length||idleActive)return;
  idleActive=true;const token=++idleToken;
@@ -485,15 +463,15 @@ function startIdleDrawing(){
  machineEl.classList.add('active');photoFrame.classList.add('drawing');
  nameEl.classList.remove('draw');nameEl.textContent='လေဆာမီး အဆက်မပြတ်ရွေ့လျားပြီး လူပုံကို ဆွဲနေသည်…';
  ctx.clearRect(0,0,320,320);
- let y=0,x=0;
+ let y=0,x=0,dir=1;
  const scan=()=>{
   if(!idleActive||token!==idleToken||busy||queue.length)return;
-  const w=Math.min(32,320-x);
-  headEl.style.left=(10+(x/320)*80)+'%';
+  const w=Math.min(32,320-x),sx=dir===1?x:320-x-w;
+  headEl.style.left=(10+(sx/320)*80)+'%';
   headEl.style.transform='translate(-50%,'+(y*.55)+'px)';
-  ctx.drawImage(art,x,y,w,1,x,y,w,1);
+  ctx.drawImage(art,sx,y,w,1,sx,y,w,1);
   x+=w;
-  if(x>=320){x=0;y++}
+  if(x>=320){x=0;y++;dir*=-1}
   if(y<320)idleTimer=setTimeout(scan,3);
   else{
    machineEl.classList.remove('active');headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';
@@ -529,14 +507,14 @@ function drawViewer(item){
    const ac=art.getContext('2d');ac.fillStyle='#f7f7f2';ac.fillRect(0,0,320,320);
    ac.filter='grayscale(1) contrast(1.35) brightness(1.04)';
    ac.drawImage(source,sx,sy,sw,sh,0,0,320,320);ac.filter='none';
-   let y=0,x=0;
+   let y=0,x=0,dir=1;
    const scan=()=>{
     if(!busy){resolve();return}
-    const w=Math.min(32,320-x);
-    headEl.style.left=(10+(x/320)*80)+'%';
+    const w=Math.min(32,320-x),sx=dir===1?x:320-x-w;
+    headEl.style.left=(10+(sx/320)*80)+'%';
     headEl.style.transform='translate(-50%,'+(y*.55)+'px)';
-    ctx.drawImage(art,x,y,w,1,x,y,w,1);
-    x+=w;if(x>=320){x=0;y++}
+    ctx.drawImage(art,sx,y,w,1,sx,y,w,1);
+    x+=w;if(x>=320){x=0;y++;dir*=-1}
     if(y<320)setTimeout(scan,3);else setTimeout(finish,220);
    };
    setTimeout(scan,350);
