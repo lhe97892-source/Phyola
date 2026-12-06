@@ -504,7 +504,7 @@ app.post('/voice', requireLogin, async (req, res) => {
       OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3
     );
 
-    const { audioStream } = tts.toStream(myanmarText);
+    const { audioStream } = await tts.toStream(myanmarText);
 
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Cache-Control', 'no-store');
