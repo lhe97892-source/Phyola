@@ -393,6 +393,31 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 </div>
 <p class="note" style="margin-top:8px">မှတ်ချက် - YouTube ကြော်ငြာ၊ အသုံးပြုခွင့်နှင့် iPad အသံဖွင့်ခွင့်များအပေါ် မူတည်နိုင်သည်။ Screen ပိတ်ထားချိန်တွင် ဆက်ဖွင့်မည်ဟု အာမမခံနိုင်ပါ။</p>
 </div>
+
+<section class="panel" id="aiCommentPanel">
+<h2>🤖 AI Comment Reader · မြန်မာအသံဖြင့် ဖတ်ပေးရန်</h2>
+<div class="controls" style="margin:8px 0">
+<label style="display:flex;align-items:center;gap:7px"><input id="autoReadComments" type="checkbox" checked style="width:18px;height:18px"> Comment အသစ်များကို အလိုအလျောက်ဖတ်ရန်</label>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<label for="aiVoiceChoice">အသံ</label>
+<select id="aiVoiceChoice" style="padding:10px;border-radius:9px">
+<option value="my-MM-NilarNeural">အမျိုးသမီးအသံ</option>
+<option value="my-MM-ThihaNeural">အမျိုးသားအသံ</option>
+</select>
+<label for="aiVoiceSpeed">အမြန်နှုန်း</label>
+<select id="aiVoiceSpeed" style="padding:10px;border-radius:9px">
+<option value="0.8">ဖြည်းဖြည်း</option>
+<option value="1" selected>ပုံမှန်</option>
+<option value="1.2">မြန်</option>
+<option value="1.4">မြန်မြန်</option>
+</select>
+<button class="secondary" id="skipAiComment">⏭️ လက်ရှိဖတ်နေသည်ကို ကျော်ရန်</button>
+<button class="secondary" id="clearAiQueue">🗑️ စောင့်နေသော Comment ရှင်းရန်</button>
+</div>
+<p class="note" id="aiCommentStatus">AI အသံဖွင့်ရန် အပေါ်က “AI မြန်မာအသံ ဖွင့်ရန်” ကို တစ်ကြိမ်နှိပ်ပါ။</p>
+</section>
+
 <div class="controls">
 <button id="demo">＋ စမ်းသပ် Viewer</button>
 <button id="voiceToggle">🔊 AI မြန်မာအသံ ဖွင့်ရန်</button>
@@ -436,7 +461,7 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 <script>
 const statusEl=document.getElementById('status'),viewersEl=document.getElementById('viewers'),commentsEl=document.getElementById('comments');
 const canvas=document.getElementById('portrait'),ctx=canvas.getContext('2d'),photoFrame=document.getElementById('photoFrame'),nameEl=document.getElementById('accountName');
-let viewerMap=new Map(),queue=[],busy=false,idleTimer=null,idleActive=false,idleToken=0,aiVoiceEnabled=false,voiceBusy=false,voiceQueue=[],lastVoice='',voiceContext=null;
+let viewerMap=new Map(),queue=[],busy=false,idleTimer=null,idleActive=false,idleToken=0,aiVoiceEnabled=false,voiceBusy=false,voiceQueue=[],lastVoice='',voiceContext=null,currentVoiceSource=null;
 function drawPlaceholder(){ctx.clearRect(0,0,320,320)}
 function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);if(done)done()}
 drawPlaceholder();
@@ -507,7 +532,7 @@ function startIdleDrawing(){
 }
 function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewersEl.textContent='Viewer မဝင်သေးပါ';return}for(const [name,avatar] of viewerMap){const el=document.createElement('span');el.className='viewer';if(avatar){const im=document.createElement('img');im.src=avatar;im.onerror=()=>im.remove();el.append(im)}el.append(document.createTextNode('@'+name));viewersEl.append(el)}}
 function speak(text){if(!text)return;if(voiceQueue.length>15)voiceQueue.shift();voiceQueue.push(text);if(aiVoiceEnabled)playVoice()}
-async function playVoice(){if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;voiceBusy=true;const text=voiceQueue.shift();try{if(!voiceContext)throw new Error('အသံဖွင့်ရန် AI အသံခလုတ်ကို တစ်ကြိမ်နှိပ်ပါ');if(voiceContext.state==='suspended')await voiceContext.resume();const res=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:'my-MM-NilarNeural'})});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'အသံထုတ်မရပါ')}const bytes=await res.arrayBuffer();const audioBuffer=await voiceContext.decodeAudioData(bytes);const source=voiceContext.createBufferSource();source.buffer=audioBuffer;source.connect(voiceContext.destination);await new Promise(resolve=>{source.onended=resolve;source.start(0)})}catch(e){statusEl.textContent='AI အသံ: '+e.message}finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playVoice()}}
+async function playVoice(){if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;voiceBusy=true;const text=voiceQueue.shift();try{if(!voiceContext)throw new Error('အသံဖွင့်ရန် AI အသံခလုတ်ကို တစ်ကြိမ်နှိပ်ပါ');if(voiceContext.state==='suspended')await voiceContext.resume();const voice=document.getElementById('aiVoiceChoice')?.value||'my-MM-NilarNeural';const res=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice})});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'အသံထုတ်မရပါ')}const bytes=await res.arrayBuffer();const audioBuffer=await voiceContext.decodeAudioData(bytes);const source=voiceContext.createBufferSource();currentVoiceSource=source;source.buffer=audioBuffer;source.playbackRate.value=Number(document.getElementById('aiVoiceSpeed')?.value||1);source.connect(voiceContext.destination);await new Promise(resolve=>{source.onended=resolve;source.start(0)})}catch(e){if(e.name!=='AbortError')statusEl.textContent='AI အသံ: '+e.message}finally{voiceBusy=false;currentVoiceSource=null;const s=document.getElementById('aiCommentStatus');if(s)s.textContent=aiVoiceEnabled?'AI Comment Reader ဖွင့်ထားသည်':'AI အသံပိတ်ထားသည်';if(aiVoiceEnabled&&voiceQueue.length)playVoice()}}
 document.getElementById('voiceToggle').onclick=()=>{aiVoiceEnabled=!aiVoiceEnabled;document.getElementById('voiceToggle').textContent=aiVoiceEnabled?'🔇 AI မြန်မာအသံ ပိတ်ရန်':'🔊 AI မြန်မာအသံ ဖွင့်ရန်';if(aiVoiceEnabled){try{const AC=window.AudioContext||window.webkitAudioContext;if(!voiceContext&&AC)voiceContext=new AC();if(voiceContext)voiceContext.resume()}catch(e){}playVoice()}else voiceQueue=[]};
 function drawViewer(item){
  const {name,avatarUrl}=item;
@@ -553,7 +578,7 @@ function drawViewer(item){
 }
 function enqueueViewer(name,avatarUrl){if(!name)return;stopIdleDrawing();const key=String(name).trim();if(!key)return;const old=viewerMap.get(key);if(old===undefined||(!old&&avatarUrl))viewerMap.set(key,avatarUrl||old||'');renderViewers();if(old!==undefined)return;queue.push({name:key,avatarUrl:avatarUrl||''});speak('မင်္ဂလာပါ '+key+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');processQueue()}
 async function processQueue(){if(busy)return;if(!queue.length){startIdleDrawing();return}stopIdleDrawing();busy=true;await drawViewer(queue.shift());busy=false;processQueue()}
-function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();const overlay=document.getElementById('liveChatOverlay');if(overlay){const line=document.createElement('div');line.textContent='@'+name+'  '+text;overlay.append(line);while(overlay.children.length>4)overlay.firstElementChild.remove()}enqueueViewer(name,d.avatarUrl||'');if(text)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
+function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();const overlay=document.getElementById('liveChatOverlay');if(overlay){const line=document.createElement('div');line.textContent='@'+name+'  '+text;overlay.append(line);while(overlay.children.length>4)overlay.firstElementChild.remove()}enqueueViewer(name,d.avatarUrl||'');if(text&&document.getElementById('autoReadComments')?.checked)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
 const demoButton=document.getElementById('demo');if(demoButton)demoButton.remove();
 document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder();processQueue()};
 let ws,reconnect=2000;
