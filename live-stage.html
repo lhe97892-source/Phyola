@@ -371,6 +371,15 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 <header><div><h1>⚡ StreamHub Mya · Laser LIVE</h1><div class="sub">TikTok Viewer ဓာတ်ပုံနှင့် နာမည် လေဆာဆွဲစနစ်</div></div><button class="secondary" onclick="location.href='/studio/index.html'">Studio</button></header>
 <main>
 <div class="status" id="status">Bridge ချိတ်ဆက်နေသည်…</div>
+<div class="panel" id="tiktokConnectPanel">
+<h2>🔗 TikTok LIVE ချိတ်ဆက်ရန်</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input id="tiktokUsername" type="text" autocomplete="off" placeholder="TikTok username ( @ မပါဘဲ )" style="flex:1;min-width:190px;padding:12px;border-radius:10px;border:1px solid #52627d;background:#101a2b;color:white;font-size:15px">
+<button id="tiktokConnect">ချိတ်ဆက်မည်</button>
+<button class="secondary" id="tiktokDisconnect">ဖြုတ်မည်</button>
+</div>
+<p class="note" style="margin-bottom:0">TikTok LIVE လွှင့်နေသော အကောင့်၏ username ကို @ မပါဘဲ ထည့်ပါ။</p>
+</div>
 <div class="controls">
 <button id="demo">＋ စမ်းသပ် Viewer</button>
 <button id="voiceToggle">🔊 AI မြန်မာအသံ ဖွင့်ရန်</button>
@@ -535,6 +544,11 @@ function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||
 const demoButton=document.getElementById('demo');if(demoButton)demoButton.remove();
 document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder();processQueue()};
 let ws,reconnect=2000;
+async function connectTikTok(){const input=document.getElementById('tiktokUsername');const username=(input.value||'').trim().replace(/^@/,'');if(!username){statusEl.textContent='TikTok username ထည့်ပါ';input.focus();return}statusEl.textContent='TikTok LIVE ချိတ်ဆက်နေသည်: @'+username;try{const res=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});const data=await res.json().catch(()=>({}));if(!res.ok||data.error)throw new Error(data.error||'ချိတ်ဆက်မရပါ');statusEl.textContent=data.message||'TikTok LIVE ချိတ်ဆက်ရန် တောင်းဆိုပြီးပါပြီ: @'+username}catch(e){statusEl.textContent='TikTok ချိတ်ဆက်မှု: '+e.message}}
+async function disconnectTikTok(){try{const res=await fetch('/disconnect',{method:'POST'});const data=await res.json().catch(()=>({}));statusEl.textContent=res.ok?'TikTok LIVE ချိတ်ဆက်မှု ဖြုတ်ပြီးပါပြီ':(data.error||'ဖြုတ်မရပါ')}catch(e){statusEl.textContent='ဖြုတ်မရပါ: '+e.message}}
+document.getElementById('tiktokConnect').addEventListener('click',connectTikTok);
+document.getElementById('tiktokDisconnect').addEventListener('click',disconnectTikTok);
+document.getElementById('tiktokUsername').addEventListener('keydown',e=>{if(e.key==='Enter')connectTikTok()});
 function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like'||d.type==='gift')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
 connect();
 processQueue(); // Viewer အစစ် ဝင်လာမှသာ လေဆာဆွဲရန်
