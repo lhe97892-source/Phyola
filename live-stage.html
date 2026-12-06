@@ -530,15 +530,9 @@ function drawViewer(item){
    const art=document.createElement('canvas');art.width=320;art.height=320;
    const ac=art.getContext('2d',{willReadFrequently:true});
    ac.fillStyle='#f7f7f2';ac.fillRect(0,0,320,320);
+   ac.filter='grayscale(1) contrast(1.35) brightness(1.04)';
    ac.drawImage(source,sx,sy,sw,sh,0,0,320,320);
-   const pixels=ac.getImageData(0,0,320,320);
-   for(let i=0;i<pixels.data.length;i+=4){
-     const gray=(pixels.data[i]*.299+pixels.data[i+1]*.587+pixels.data[i+2]*.114);
-     const engraved=gray<128?Math.max(0,gray-28):Math.min(255,gray+18);
-     pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=engraved;
-     pixels.data[i+3]=255;
-   }
-   ac.putImageData(pixels,0,0);
+   ac.filter='none';
    let row=0;
    const scan=()=>{
      if(!busy)return;
