@@ -117,6 +117,7 @@ document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerM
 let ws,reconnect=2000;
 function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like'||d.type==='gift')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
 connect();
+processQueue(); // စာမျက်နှာဖွင့်ချင်း Viewer မရှိလည်း idle လေဆာပုံဆွဲစတင်ရန်
 </script>
 <script>
 (()=>{
