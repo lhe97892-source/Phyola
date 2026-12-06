@@ -118,6 +118,23 @@ body.light-mode #ytPlayer {
 #themeToggle {
   margin-top: 10px;
 }
+
+/* iPad full-screen app layout */
+html{width:100%;min-height:100%;margin:0}
+body{width:100%;max-width:none!important;margin:0!important;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#allInOneLive{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;padding:clamp(8px,1.5vw,18px)!important}
+#allInOneLive>section{width:100%;margin:8px 0!important}
+#allInOneLive iframe{width:100%;display:block}
+@media(min-width:768px){
+ body{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ #allInOneLive h1{font-size:clamp(22px,2.4vw,32px)!important}
+ #allInOneLive iframe[title="TikTok LIVE Bridge controls"]{height: min(76vh,850px)!important}
+ #allInOneLive iframe[title="StreamHub Mya LIVE Stage"]{height: min(100vh,1100px)!important}
+}
+@media(display-mode:standalone){
+ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+}
+
 </style>
 <script type="importmap">
 {
