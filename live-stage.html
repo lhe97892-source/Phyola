@@ -458,15 +458,16 @@ function startIdleDrawing(){
  if(busy||queue.length||idleActive)return;
  idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine'),headEl=machineEl.querySelector('.head');
  const art=makeDifferentSamplePortrait();let row=0;
+ headEl.style.animation='none';headEl.style.transition='left 18ms linear, transform 18ms linear';
  machineEl.classList.add('active');photoFrame.classList.add('drawing');
  nameEl.classList.remove('draw');nameEl.textContent='နမူနာလူပုံကို လေဆာဖြင့် ဆွဲနေသည်…';ctx.clearRect(0,0,320,320);
  const scan=()=>{
   if(!idleActive||token!==idleToken||busy||queue.length)return;
-  const forward=row%2===0;headEl.style.left=(forward?12:88)+'%';headEl.style.transform='translate(-50%,'+(row*.55)+'px)';
+  headEl.style.left='50%';headEl.style.transform='translate(-50%,'+(row*.55)+'px)';
   ctx.drawImage(art,0,row,320,1,0,row,320,1);row++;
-  if(row<320){idleTimer=setTimeout(()=>{if(!idleActive||token!==idleToken)return;headEl.style.left=(forward?88:12)+'%';idleTimer=setTimeout(scan,12)},12)}
+  if(row<320){idleTimer=setTimeout(()=>{if(!idleActive||token!==idleToken)return;headEl.style.left='50%';idleTimer=setTimeout(scan,12)},12)}
   else{
-   machineEl.classList.remove('active');headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';photoFrame.classList.remove('drawing');
+   machineEl.classList.remove('active');headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';headEl.style.animation='';headEl.style.transition='';photoFrame.classList.remove('drawing');
    nameEl.textContent='နမူနာလူပုံ ပြီးပါပြီ';
    idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length){idleActive=false;startIdleDrawing()}},1000);
   }
@@ -513,16 +514,14 @@ function drawViewer(item){
    const scan=()=>{
      if(!busy)return;
      const y=row;
-     const forward=(y%2===0);
-     const x=forward?0:319;
-     headEl.style.left=(forward?12:88)+'%';
+     headEl.style.left='50%';
      headEl.style.transform='translate(-50%,'+(y*.55)+'px)';
      ctx.drawImage(art,0,y,320,1,0,y,320,1);
      row++;
      if(row<320){
        setTimeout(()=>{
          if(!busy)return;
-         headEl.style.left=(forward?88:12)+'%';
+         headEl.style.left='50%';
          setTimeout(scan,12);
        },12);
      }else{
