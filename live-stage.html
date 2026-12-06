@@ -414,90 +414,11 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 const statusEl=document.getElementById('status'),viewersEl=document.getElementById('viewers'),commentsEl=document.getElementById('comments');
 const canvas=document.getElementById('portrait'),ctx=canvas.getContext('2d'),photoFrame=document.getElementById('photoFrame'),nameEl=document.getElementById('accountName');
 let viewerMap=new Map(),queue=[],busy=false,idleTimer=null,idleActive=false,idleToken=0,aiVoiceEnabled=false,voiceBusy=false,voiceQueue=[],lastVoice='',voiceContext=null;
-function drawPlaceholder(){ctx.fillStyle='#eef2f7';ctx.fillRect(0,0,320,320);ctx.fillStyle='#9aa8ba';ctx.beginPath();ctx.arc(160,112,58,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(160,300,118,Math.PI,0);ctx.fill()}
-function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);const temp=document.createElement('canvas');temp.width=320;temp.height=320;const t=temp.getContext('2d');t.fillStyle='#eef2f7';t.fillRect(0,0,320,320);t.fillStyle='#9aa8ba';t.beginPath();t.arc(160,112,58,0,Math.PI*2);t.fill();t.beginPath();t.arc(160,300,118,Math.PI,0);t.fill();let row=0;photoFrame.classList.add('drawing');function scan(){const next=Math.min(320,row+4);ctx.drawImage(temp,0,row,320,next-row,0,row,320,next-row);row=next;if(row<320)setTimeout(scan,35);else if(done)done()}scan()}
+function drawPlaceholder(){ctx.clearRect(0,0,320,320)}
+function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);if(done)done()}
 drawPlaceholder();
 function stopIdleDrawing(){idleActive=false;idleToken++;if(idleTimer){clearTimeout(idleTimer);idleTimer=null}document.querySelector('.machine').classList.remove('active');photoFrame.classList.remove('drawing')}
-let idlePictureIndex=0;
-function startIdleDrawing(){
- if(idleActive||busy||queue.length)return;
- idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine'),wrapEl=document.querySelector('.boardWrap');
- const art=document.createElement('canvas');art.width=320;art.height=320;const a=art.getContext('2d');
- function makeArt(kind){
-  a.fillStyle='#eaf6ff';a.fillRect(0,0,320,320);a.lineWidth=5;a.lineCap='round';a.lineJoin='round';
-  if(kind===0){
-   // ရောင်စုံ နေထွက်တောင်တန်း
-   a.fillStyle='#ffd34e';a.beginPath();a.arc(160,92,42,0,Math.PI*2);a.fill();a.strokeStyle='#f0a928';a.stroke();
-   a.fillStyle='#62a9d8';a.beginPath();a.moveTo(0,245);a.lineTo(110,165);a.lineTo(160,220);a.lineTo(210,155);a.lineTo(320,250);a.lineTo(320,320);a.lineTo(0,320);a.closePath();a.fill();
-   a.fillStyle='#55a96b';a.beginPath();a.moveTo(0,270);a.lineTo(110,190);a.lineTo(160,245);a.lineTo(210,180);a.lineTo(320,275);a.lineTo(320,320);a.lineTo(0,320);a.closePath();a.fill();
-   a.strokeStyle='#287b52';a.beginPath();a.moveTo(30,278);a.quadraticCurveTo(160,248,290,278);a.stroke();
-  }else if(kind===1){
-   // အရောင်စုံ အိမ်လေး
-   a.fillStyle='#f6c66a';a.fillRect(70,140,180,130);a.strokeStyle='#a85e36';a.strokeRect(70,140,180,130);
-   a.fillStyle='#dc654e';a.beginPath();a.moveTo(50,145);a.lineTo(160,55);a.lineTo(270,145);a.closePath();a.fill();a.strokeStyle='#963d32';a.stroke();
-   a.fillStyle='#8b5738';a.fillRect(140,195,42,75);a.strokeStyle='#633d2b';a.strokeRect(140,195,42,75);
-   a.fillStyle='#83d8f2';a.fillRect(92,165,35,35);a.fillRect(195,165,35,35);a.strokeStyle='#fff';a.strokeRect(92,165,35,35);a.strokeRect(195,165,35,35);
-   a.fillStyle='#58a96b';a.fillRect(0,270,320,50);
-  }else if(kind===2){
-   // ပန်းရောင်ပန်းနှင့် အစိမ်းရောင်အရွက်
-   a.strokeStyle='#398d52';a.lineWidth=11;a.beginPath();a.moveTo(160,195);a.lineTo(160,285);a.moveTo(160,235);a.lineTo(115,205);a.moveTo(160,245);a.lineTo(205,215);a.stroke();
-   a.fillStyle='#58b96d';a.beginPath();a.ellipse(126,220,25,11,-.5,0,Math.PI*2);a.ellipse(194,230,25,11,.5,0,Math.PI*2);a.fill();
-   for(let i=0;i<8;i++){const ang=i*Math.PI/4;a.fillStyle=i%2?'#ff8fb3':'#f45c91';a.beginPath();a.arc(160+Math.cos(ang)*63,160+Math.sin(ang)*63,31,0,Math.PI*2);a.fill();}
-   a.fillStyle='#ffd34e';a.beginPath();a.arc(160,160,35,0,Math.PI*2);a.fill();a.strokeStyle='#d69b28';a.lineWidth=4;a.stroke();
-  }else if(kind===3){
-   // သစ်ပင်
-   a.fillStyle='#8b5738';a.fillRect(145,145,30,145);a.strokeStyle='#633d2b';a.lineWidth=4;a.strokeRect(145,145,30,145);
-   const leaves=[['#3e9b58',160,90,68],['#65bd63',112,125,48],['#2f8750',208,125,48],['#82cc68',160,145,48]];
-   for(const [color,x,y,r] of leaves){a.fillStyle=color;a.beginPath();a.arc(x,y,r,0,Math.PI*2);a.fill();}
-   a.fillStyle='#65ad55';a.fillRect(0,285,320,35);
-  }else{
-   // 3D ကာတွန်း လူပုံ — မျက်နှာ၊ ဆံပင်၊ အင်္ကျီ အရောင်စုံ
-   const bg=a.createLinearGradient(0,0,320,320);bg.addColorStop(0,'#d9f3ff');bg.addColorStop(1,'#fce2f0');a.fillStyle=bg;a.fillRect(0,0,320,320);
-   a.fillStyle='rgba(255,255,255,.55)';a.beginPath();a.arc(65,62,25,0,Math.PI*2);a.fill();a.beginPath();a.arc(260,90,16,0,Math.PI*2);a.fill();
-   // ကိုယ်ခန္ဓာနှင့် အင်္ကျီ
-   let shirt=a.createLinearGradient(70,205,260,320);shirt.addColorStop(0,'#47d4e8');shirt.addColorStop(.48,'#2876df');shirt.addColorStop(1,'#243eaa');
-   a.fillStyle=shirt;a.beginPath();a.moveTo(48,320);a.quadraticCurveTo(55,232,112,220);a.lineTo(208,220);a.quadraticCurveTo(265,232,272,320);a.closePath();a.fill();
-   a.fillStyle='rgba(255,255,255,.35)';a.beginPath();a.moveTo(100,244);a.quadraticCurveTo(160,225,220,244);a.lineTo(202,320);a.lineTo(118,320);a.closePath();a.fill();
-   // လည်ပင်း
-   let neck=a.createLinearGradient(135,185,190,245);neck.addColorStop(0,'#ffd9ad');neck.addColorStop(1,'#c77b50');a.fillStyle=neck;a.fillRect(132,190,56,55);
-   // နား
-   a.fillStyle='#d99069';a.beginPath();a.ellipse(91,137,19,29,0,0,Math.PI*2);a.ellipse(229,137,19,29,0,0,Math.PI*2);a.fill();
-   // မျက်နှာ 3D အလင်းအမှောင်
-   let skin=a.createRadialGradient(130,105,12,160,145,105);skin.addColorStop(0,'#ffe7c8');skin.addColorStop(.68,'#f4bd91');skin.addColorStop(1,'#bd7656');
-   a.fillStyle=skin;a.beginPath();a.ellipse(160,137,73,91,0,0,Math.PI*2);a.fill();
-   // ဆံပင်
-   let hair=a.createLinearGradient(90,40,220,135);hair.addColorStop(0,'#49302d');hair.addColorStop(.5,'#171923');hair.addColorStop(1,'#68443a');
-   a.fillStyle=hair;a.beginPath();a.moveTo(88,132);a.quadraticCurveTo(72,45,145,38);a.quadraticCurveTo(225,24,235,112);a.lineTo(220,105);a.quadraticCurveTo(190,73,160,83);a.quadraticCurveTo(120,72,99,127);a.closePath();a.fill();
-   a.fillStyle='rgba(255,255,255,.22)';a.beginPath();a.ellipse(135,65,35,9,-.3,0,Math.PI*2);a.fill();
-   // မျက်ခုံးနှင့် မျက်လုံး
-   a.strokeStyle='#57372f';a.lineWidth=6;a.beginPath();a.arc(130,128,17,Math.PI*1.12,Math.PI*1.88);a.arc(190,128,17,Math.PI*1.12,Math.PI*1.88);a.stroke();
-   for(const x of [130,190]){a.fillStyle='#fff';a.beginPath();a.ellipse(x,148,15,11,0,0,Math.PI*2);a.fill();a.fillStyle='#35251f';a.beginPath();a.arc(x+1,149,7,0,Math.PI*2);a.fill();a.fillStyle='#fff';a.beginPath();a.arc(x+3,146,2.5,0,Math.PI*2);a.fill();}
-   // နှာခေါင်းနှင့် ပြုံးနေသော ပါးစပ်
-   a.strokeStyle='#c17d5d';a.lineWidth=4;a.beginPath();a.moveTo(160,148);a.quadraticCurveTo(150,174,164,176);a.stroke();
-   a.fillStyle='rgba(235,105,112,.25)';a.beginPath();a.ellipse(112,173,17,8,0,0,Math.PI*2);a.ellipse(208,173,17,8,0,0,Math.PI*2);a.fill();
-   a.strokeStyle='#9b4147';a.lineWidth=5;a.beginPath();a.arc(160,181,23,.15,Math.PI-.15);a.stroke();
-   // အလင်းပြန်
-   a.fillStyle='rgba(255,255,255,.28)';a.beginPath();a.ellipse(113,111,10,24,-.3,0,Math.PI*2);a.fill();
-  }
- }
- function scanOne(){
-  if(!idleActive||token!==idleToken||busy||queue.length){stopIdleDrawing();return}
-  makeArt(idlePictureIndex%5);idlePictureIndex++;let row=0;
-  ctx.clearRect(0,0,320,320);photoFrame.classList.add('drawing');machineEl.classList.add('active');
-  nameEl.classList.remove('draw');nameEl.textContent='လေဆာက ပုံတစ်ပုံချင်း ဆွဲနေသည်';
-  function line(){
-   if(!idleActive||token!==idleToken||busy||queue.length){stopIdleDrawing();return}
-   const next=Math.min(320,row+4);ctx.drawImage(art,0,row,320,next-row,0,row,320,next-row);row=next;
-   if(row<320)idleTimer=setTimeout(line,24);
-   else{
-    machineEl.classList.remove('active');photoFrame.classList.remove('drawing');nameEl.textContent='ပုံပြီးပါပြီ · စက္ကူအောက်သို့ ရွှေ့နေသည်';
-    wrapEl.classList.remove('feeding');void wrapEl.offsetWidth;wrapEl.classList.add('feeding');
-    idleTimer=setTimeout(()=>{wrapEl.classList.remove('feeding');if(idleActive&&token===idleToken)scanOne()},5300);
-   }
-  }line();
- }
- scanOne();
-}
+function startIdleDrawing(){ stopIdleDrawing(); }
 function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewersEl.textContent='Viewer မဝင်သေးပါ';return}for(const [name,avatar] of viewerMap){const el=document.createElement('span');el.className='viewer';if(avatar){const im=document.createElement('img');im.src=avatar;im.onerror=()=>im.remove();el.append(im)}el.append(document.createTextNode('@'+name));viewersEl.append(el)}}
 function speak(text){if(!text)return;if(voiceQueue.length>15)voiceQueue.shift();voiceQueue.push(text);if(aiVoiceEnabled)playVoice()}
 async function playVoice(){if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;voiceBusy=true;const text=voiceQueue.shift();try{if(!voiceContext)throw new Error('အသံဖွင့်ရန် AI အသံခလုတ်ကို တစ်ကြိမ်နှိပ်ပါ');if(voiceContext.state==='suspended')await voiceContext.resume();const res=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:'my-MM-NilarNeural'})});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'အသံထုတ်မရပါ')}const bytes=await res.arrayBuffer();const audioBuffer=await voiceContext.decodeAudioData(bytes);const source=voiceContext.createBufferSource();source.buffer=audioBuffer;source.connect(voiceContext.destination);await new Promise(resolve=>{source.onended=resolve;source.start(0)})}catch(e){statusEl.textContent='AI အသံ: '+e.message}finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playVoice()}}
@@ -555,32 +476,27 @@ function drawViewer(item){
    };
    scan();
  };
- const fallbackArt=document.createElement('canvas');fallbackArt.width=320;fallbackArt.height=320;
- const fc=fallbackArt.getContext('2d');
- fc.fillStyle='#eef2f7';fc.fillRect(0,0,320,320);
- fc.fillStyle='#9aa8ba';fc.beginPath();fc.arc(160,112,58,0,Math.PI*2);fc.fill();
- fc.beginPath();fc.arc(160,300,118,Math.PI,0);fc.fill();
  if(avatarUrl){
    const img=new Image();
    img.crossOrigin='anonymous';
    img.onload=()=>{
-     if(!img.naturalWidth||!img.naturalHeight){raster(fallbackArt);return}
+     if(!img.naturalWidth||!img.naturalHeight){finishName();return}
      const side=Math.min(img.naturalWidth,img.naturalHeight);
      raster(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side);
    };
-   img.onerror=()=>raster(fallbackArt);
+   img.onerror=()=>finishName();
    img.src=avatarUrl;
- }else raster(fallbackArt);
+ }else finishName();
 }
 function enqueueViewer(name,avatarUrl){if(!name)return;stopIdleDrawing();const key=String(name).trim();if(!key)return;const old=viewerMap.get(key);if(old===undefined||(!old&&avatarUrl))viewerMap.set(key,avatarUrl||old||'');renderViewers();if(old!==undefined)return;queue.push({name:key,avatarUrl:avatarUrl||''});speak('မင်္ဂလာပါ '+key+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');processQueue()}
 async function processQueue(){if(busy)return;if(!queue.length){startIdleDrawing();return}stopIdleDrawing();busy=true;drawViewer(queue.shift());await new Promise(r=>setTimeout(r,10500));busy=false;processQueue()}
 function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();const overlay=document.getElementById('liveChatOverlay');if(overlay){const line=document.createElement('div');line.textContent='@'+name+'  '+text;overlay.append(line);while(overlay.children.length>4)overlay.firstElementChild.remove()}enqueueViewer(name,d.avatarUrl||'');if(text)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
-document.getElementById('demo').onclick=()=>enqueueViewer('DemoViewer'+(viewerMap.size+1),'');
+const demoButton=document.getElementById('demo');if(demoButton)demoButton.remove();
 document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder();processQueue()};
 let ws,reconnect=2000;
 function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like'||d.type==='gift')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
 connect();
-processQueue(); // စာမျက်နှာဖွင့်ချင်း Viewer မရှိလည်း idle လေဆာပုံဆွဲစတင်ရန်
+processQueue(); // Viewer အစစ် ဝင်လာမှသာ လေဆာဆွဲရန်
 </script>
 <script>
 (()=>{
