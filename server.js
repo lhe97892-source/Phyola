@@ -539,6 +539,7 @@ app.post('/voice', requireLogin, async (req, res) => {
 });
 
 app.post('/connect', requireLogin, async (req, res) => {
+  return res.status(503).json({ error: 'TikTok LIVE ချိတ်ဆက်မှုကို လုံခြုံရေးအတွက် ယာယီပိတ်ထားပါသည်။' });
   const username = String(req.body?.username || '')
     .replace(/^@/, '')
     .trim();
