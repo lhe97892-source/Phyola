@@ -74,16 +74,32 @@ function startIdleDrawing(){
  idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine'),wrapEl=document.querySelector('.boardWrap');
  const art=document.createElement('canvas');art.width=320;art.height=320;const a=art.getContext('2d');
  function makeArt(kind){
-  a.fillStyle='#f4f6f9';a.fillRect(0,0,320,320);a.strokeStyle='#8797ad';a.fillStyle='#8797ad';a.lineWidth=5;a.lineCap='round';a.lineJoin='round';
+  a.fillStyle='#eaf6ff';a.fillRect(0,0,320,320);a.lineWidth=5;a.lineCap='round';a.lineJoin='round';
   if(kind===0){
-   a.beginPath();a.arc(160,92,42,0,Math.PI*2);a.stroke();a.beginPath();a.moveTo(160,34);a.lineTo(160,18);a.moveTo(102,92);a.lineTo(86,92);a.moveTo(218,92);a.lineTo(234,92);a.moveTo(119,51);a.lineTo(107,39);a.moveTo(201,51);a.lineTo(213,39);a.stroke();
-   a.beginPath();a.moveTo(30,258);a.lineTo(110,165);a.lineTo(160,220);a.lineTo(210,155);a.lineTo(290,258);a.stroke();a.beginPath();a.moveTo(42,278);a.quadraticCurveTo(160,248,278,278);a.stroke();
+   // ရောင်စုံ နေထွက်တောင်တန်း
+   a.fillStyle='#ffd34e';a.beginPath();a.arc(160,92,42,0,Math.PI*2);a.fill();a.strokeStyle='#f0a928';a.stroke();
+   a.fillStyle='#62a9d8';a.beginPath();a.moveTo(0,245);a.lineTo(110,165);a.lineTo(160,220);a.lineTo(210,155);a.lineTo(320,250);a.lineTo(320,320);a.lineTo(0,320);a.closePath();a.fill();
+   a.fillStyle='#55a96b';a.beginPath();a.moveTo(0,270);a.lineTo(110,190);a.lineTo(160,245);a.lineTo(210,180);a.lineTo(320,275);a.lineTo(320,320);a.lineTo(0,320);a.closePath();a.fill();
+   a.strokeStyle='#287b52';a.beginPath();a.moveTo(30,278);a.quadraticCurveTo(160,248,290,278);a.stroke();
   }else if(kind===1){
-   a.strokeRect(70,140,180,130);a.beginPath();a.moveTo(50,145);a.lineTo(160,55);a.lineTo(270,145);a.stroke();a.strokeRect(140,195,42,75);a.strokeRect(92,165,35,35);a.strokeRect(195,165,35,35);a.beginPath();a.moveTo(160,55);a.lineTo(160,30);a.stroke();
+   // အရောင်စုံ အိမ်လေး
+   a.fillStyle='#f6c66a';a.fillRect(70,140,180,130);a.strokeStyle='#a85e36';a.strokeRect(70,140,180,130);
+   a.fillStyle='#dc654e';a.beginPath();a.moveTo(50,145);a.lineTo(160,55);a.lineTo(270,145);a.closePath();a.fill();a.strokeStyle='#963d32';a.stroke();
+   a.fillStyle='#8b5738';a.fillRect(140,195,42,75);a.strokeStyle='#633d2b';a.strokeRect(140,195,42,75);
+   a.fillStyle='#83d8f2';a.fillRect(92,165,35,35);a.fillRect(195,165,35,35);a.strokeStyle='#fff';a.strokeRect(92,165,35,35);a.strokeRect(195,165,35,35);
+   a.fillStyle='#58a96b';a.fillRect(0,270,320,50);
   }else if(kind===2){
-   a.beginPath();for(let i=0;i<8;i++){const ang=i*Math.PI/4;a.moveTo(160+Math.cos(ang)*28,160+Math.sin(ang)*28);a.lineTo(160+Math.cos(ang)*105,160+Math.sin(ang)*105)}a.stroke();a.beginPath();a.arc(160,160,35,0,Math.PI*2);a.stroke();a.beginPath();a.moveTo(160,195);a.lineTo(160,280);a.moveTo(160,235);a.lineTo(115,205);a.moveTo(160,245);a.lineTo(205,215);a.stroke();
+   // ပန်းရောင်ပန်းနှင့် အစိမ်းရောင်အရွက်
+   a.strokeStyle='#398d52';a.lineWidth=11;a.beginPath();a.moveTo(160,195);a.lineTo(160,285);a.moveTo(160,235);a.lineTo(115,205);a.moveTo(160,245);a.lineTo(205,215);a.stroke();
+   a.fillStyle='#58b96d';a.beginPath();a.ellipse(126,220,25,11,-.5,0,Math.PI*2);a.ellipse(194,230,25,11,.5,0,Math.PI*2);a.fill();
+   for(let i=0;i<8;i++){const ang=i*Math.PI/4;a.fillStyle=i%2?'#ff8fb3':'#f45c91';a.beginPath();a.arc(160+Math.cos(ang)*63,160+Math.sin(ang)*63, thirty=31,0,Math.PI*2);a.fill();}
+   a.fillStyle='#ffd34e';a.beginPath();a.arc(160,160,35,0,Math.PI*2);a.fill();a.strokeStyle='#d69b28';a.lineWidth=4;a.stroke();
   }else{
-   a.beginPath();a.moveTo(160,275);a.lineTo(160,135);a.stroke();a.beginPath();a.arc(160,105,62,0,Math.PI*2);a.stroke();a.beginPath();a.moveTo(115,150);a.lineTo(85,185);a.moveTo(205,150);a.lineTo(235,185);a.moveTo(160,275);a.lineTo(115,292);a.moveTo(160,275);a.lineTo(205,292);a.stroke();
+   // သစ်ပင်
+   a.fillStyle='#8b5738';a.fillRect(145,145,30,145);a.strokeStyle='#633d2b';a.lineWidth=4;a.strokeRect(145,145,30,145);
+   const leaves=[['#3e9b58',160,90,68],['#65bd63',112,125,48],['#2f8750',208,125,48],['#82cc68',160,145,48]];
+   for(const [color,x,y,r] of leaves){a.fillStyle=color;a.beginPath();a.arc(x,y,r,0,Math.PI*2);a.fill();}
+   a.fillStyle='#65ad55';a.fillRect(0,285,320,35);
   }
  }
  function scanOne(){
