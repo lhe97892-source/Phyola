@@ -94,17 +94,45 @@ function startIdleDrawing(){
    a.fillStyle='#58b96d';a.beginPath();a.ellipse(126,220,25,11,-.5,0,Math.PI*2);a.ellipse(194,230,25,11,.5,0,Math.PI*2);a.fill();
    for(let i=0;i<8;i++){const ang=i*Math.PI/4;a.fillStyle=i%2?'#ff8fb3':'#f45c91';a.beginPath();a.arc(160+Math.cos(ang)*63,160+Math.sin(ang)*63,31,0,Math.PI*2);a.fill();}
    a.fillStyle='#ffd34e';a.beginPath();a.arc(160,160,35,0,Math.PI*2);a.fill();a.strokeStyle='#d69b28';a.lineWidth=4;a.stroke();
-  }else{
+  }else if(kind===3){
    // သစ်ပင်
    a.fillStyle='#8b5738';a.fillRect(145,145,30,145);a.strokeStyle='#633d2b';a.lineWidth=4;a.strokeRect(145,145,30,145);
    const leaves=[['#3e9b58',160,90,68],['#65bd63',112,125,48],['#2f8750',208,125,48],['#82cc68',160,145,48]];
    for(const [color,x,y,r] of leaves){a.fillStyle=color;a.beginPath();a.arc(x,y,r,0,Math.PI*2);a.fill();}
    a.fillStyle='#65ad55';a.fillRect(0,285,320,35);
+  }else{
+   // 3D ကာတွန်း လူပုံ — မျက်နှာ၊ ဆံပင်၊ အင်္ကျီ အရောင်စုံ
+   const bg=a.createLinearGradient(0,0,320,320);bg.addColorStop(0,'#d9f3ff');bg.addColorStop(1,'#fce2f0');a.fillStyle=bg;a.fillRect(0,0,320,320);
+   a.fillStyle='rgba(255,255,255,.55)';a.beginPath();a.arc(65,62,25,0,Math.PI*2);a.fill();a.beginPath();a.arc(260,90,16,0,Math.PI*2);a.fill();
+   // ကိုယ်ခန္ဓာနှင့် အင်္ကျီ
+   let shirt=a.createLinearGradient(70,205,260,320);shirt.addColorStop(0,'#47d4e8');shirt.addColorStop(.48,'#2876df');shirt.addColorStop(1,'#243eaa');
+   a.fillStyle=shirt;a.beginPath();a.moveTo(48,320);a.quadraticCurveTo(55,232,112,220);a.lineTo(208,220);a.quadraticCurveTo(265,232,272,320);a.closePath();a.fill();
+   a.fillStyle='rgba(255,255,255,.35)';a.beginPath();a.moveTo(100,244);a.quadraticCurveTo(160,225,220,244);a.lineTo(202,320);a.lineTo(118,320);a.closePath();a.fill();
+   // လည်ပင်း
+   let neck=a.createLinearGradient(135,185,190,245);neck.addColorStop(0,'#ffd9ad');neck.addColorStop(1,'#c77b50');a.fillStyle=neck;a.fillRect(132,190,56,55);
+   // နား
+   a.fillStyle='#d99069';a.beginPath();a.ellipse(91,137,19,29,0,0,Math.PI*2);a.ellipse(229,137,19,29,0,0,Math.PI*2);a.fill();
+   // မျက်နှာ 3D အလင်းအမှောင်
+   let skin=a.createRadialGradient(130,105,12,160,145,105);skin.addColorStop(0,'#ffe7c8');skin.addColorStop(.68,'#f4bd91');skin.addColorStop(1,'#bd7656');
+   a.fillStyle=skin;a.beginPath();a.ellipse(160,137,73,91,0,0,Math.PI*2);a.fill();
+   // ဆံပင်
+   let hair=a.createLinearGradient(90,40,220,135);hair.addColorStop(0,'#49302d');hair.addColorStop(.5,'#171923');hair.addColorStop(1,'#68443a');
+   a.fillStyle=hair;a.beginPath();a.moveTo(88,132);a.quadraticCurveTo(72,45,145,38);a.quadraticCurveTo(225,24,235,112);a.lineTo(220,105);a.quadraticCurveTo(190,73,160,83);a.quadraticCurveTo(120,72,99,127);a.closePath();a.fill();
+   a.fillStyle='rgba(255,255,255,.22)';a.beginPath();a.ellipse(135,65,35,9,-.3,0,Math.PI*2);a.fill();
+   // မျက်ခုံးနှင့် မျက်လုံး
+   a.strokeStyle='#57372f';a.lineWidth=6;a.beginPath();a.arc(130,128,17,Math.PI*1.12,Math.PI*1.88);a.arc(190,128,17,Math.PI*1.12,Math.PI*1.88);a.stroke();
+   for(const x of [130,190]){a.fillStyle='#fff';a.beginPath();a.ellipse(x,148,15,11,0,0,Math.PI*2);a.fill();a.fillStyle='#35251f';a.beginPath();a.arc(x+1,149,7,0,Math.PI*2);a.fill();a.fillStyle='#fff';a.beginPath();a.arc(x+3,146,2.5,0,Math.PI*2);a.fill();}
+   // နှာခေါင်းနှင့် ပြုံးနေသော ပါးစပ်
+   a.strokeStyle='#c17d5d';a.lineWidth=4;a.beginPath();a.moveTo(160,148);a.quadraticCurveTo(150,174,164,176);a.stroke();
+   a.fillStyle='rgba(235,105,112,.25)';a.beginPath();a.ellipse(112,173,17,8,0,0,Math.PI*2);a.ellipse(208,173,17,8,0,0,Math.PI*2);a.fill();
+   a.strokeStyle='#9b4147';a.lineWidth=5;a.beginPath();a.arc(160,181,23,.15,Math.PI-.15);a.stroke();
+   // အလင်းပြန်
+   a.fillStyle='rgba(255,255,255,.28)';a.beginPath();a.ellipse(113,111,10,24,-.3,0,Math.PI*2);a.fill();
   }
  }
  function scanOne(){
   if(!idleActive||token!==idleToken||busy||queue.length){stopIdleDrawing();return}
-  makeArt(idlePictureIndex%4);idlePictureIndex++;let row=0;
+  makeArt(idlePictureIndex%5);idlePictureIndex++;let row=0;
   ctx.clearRect(0,0,320,320);photoFrame.classList.add('drawing');machineEl.classList.add('active');
   nameEl.classList.remove('draw');nameEl.textContent='လေဆာက ပုံတစ်ပုံချင်း ဆွဲနေသည်';
   function line(){
