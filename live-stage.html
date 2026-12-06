@@ -460,7 +460,8 @@ function startIdleDrawing(){
  const art=makeDifferentSamplePortrait();let row=0;
  headEl.style.animation='none';headEl.style.transition='left 18ms linear, transform 18ms linear';
  machineEl.classList.add('active');photoFrame.classList.add('drawing');
- nameEl.classList.remove('draw');nameEl.textContent='နမူနာလူပုံကို လေဆာဖြင့် ဆွဲနေသည်…';ctx.clearRect(0,0,320,320);
+ nameEl.classList.remove('draw');nameEl.textContent='လေဆာမီး အလယ်တည့်တည့် ထောက်ပြီး ပုံဆွဲနေသည်…';ctx.clearRect(0,0,320,320);
+ headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';
  const scan=()=>{
   if(!idleActive||token!==idleToken||busy||queue.length)return;
   headEl.style.left='50%';headEl.style.transform='translate(-50%,'+(row*.55)+'px)';
@@ -472,7 +473,7 @@ function startIdleDrawing(){
    idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length){idleActive=false;startIdleDrawing()}},1000);
   }
  };
- scan();
+ idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length)scan()},650);
 }
 
 function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewersEl.textContent='Viewer မဝင်သေးပါ';return}for(const [name,avatar] of viewerMap){const el=document.createElement('span');el.className='viewer';if(avatar){const im=document.createElement('img');im.src=avatar;im.onerror=()=>im.remove();el.append(im)}el.append(document.createTextNode('@'+name));viewersEl.append(el)}}
@@ -488,6 +489,7 @@ function drawViewer(item){
  machineEl.classList.add('active');
  headEl.style.animation='none';
  headEl.style.transition='left 18ms linear, transform 18ms linear';
+ headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';
  nameEl.classList.remove('draw');
  nameEl.textContent='လေဆာစက်က ပုံကို တစ်ကြောင်းချင်း ထွင်းဆွဲနေသည်…';
  photoFrame.classList.add('drawing');
@@ -528,7 +530,7 @@ function drawViewer(item){
        setTimeout(finishName,250);
      }
    };
-   scan();
+   setTimeout(scan,650);
  };
  if(avatarUrl){
    const img=new Image();
