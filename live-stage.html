@@ -69,7 +69,7 @@ function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);const temp=docu
 drawPlaceholder();
 function stopIdleDrawing(){idleActive=false;idleToken++;if(idleTimer){clearTimeout(idleTimer);idleTimer=null}document.querySelector('.machine').classList.remove('active');photoFrame.classList.remove('drawing')}
 function startIdleDrawing(){
- if(idleActive||busy||queue.length||viewerMap.size)return;
+ if(idleActive||busy||queue.length)return;
  idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine');machineEl.classList.add('active');
  const art=document.createElement('canvas');art.width=320;art.height=320;const a=art.getContext('2d');
  a.fillStyle='#f4f6f9';a.fillRect(0,0,320,320);a.strokeStyle='#8797ad';a.lineWidth=5;a.lineCap='round';a.lineJoin='round';
