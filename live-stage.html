@@ -249,6 +249,88 @@ main{max-width:700px;margin:auto;padding:14px}.status{padding:10px;background:#1
  .paperTail{flex-basis:190px;height:190px}
 }
 
+
+/* Reference match: angled tabletop laser engraver */
+.boardWrap{
+  isolation:isolate; perspective:1200px;
+  background:
+    repeating-linear-gradient(90deg,rgba(55,29,13,.18) 0 2px,transparent 2px 24px),
+    linear-gradient(90deg,#553018 0%,#a86b3b 12%,#c18a55 50%,#a86b3b 88%,#553018 100%);
+  border:1px solid #3b2416; border-radius:3px;
+  padding-top:22px; box-shadow:inset 0 0 0 5px #5a351d,inset 0 0 28px #241307,0 16px 28px #0009;
+}
+.boardWrap:before,.boardWrap:after{
+  top:54px; bottom:55px; width:13px; border-radius:7px;
+  background:linear-gradient(90deg,#26384a 0%,#8295a9 20%,#e4edf5 42%,#71869c 66%,#26384a 100%);
+  box-shadow:0 0 0 2px #526579,0 4px 8px #000a,inset 0 0 3px #fff;
+}
+.boardWrap:before{left:8.5%}.boardWrap:after{right:8.5%}
+.machine{
+  width:84%;height:48px;flex-basis:48px;position:relative;z-index:10;
+  border:2px solid #d7e0e8;border-radius:7px 7px 3px 3px;
+  background:linear-gradient(180deg,#f4f7f8 0%,#9aa7ae 18%,#e3e8e8 31%,#667985 53%,#283943 100%);
+  box-shadow:0 7px 12px #000b,inset 0 3px 4px #fff,inset 0 -5px 6px #1b2930;
+}
+.machine:before{
+  left:8px;right:8px;top:9px;height:5px;
+  background:linear-gradient(90deg,#354a55,#f4f6f5 48%,#354a55);
+}
+.machine:after{
+  width:58px;height:24px;bottom:-15px;
+  border:2px solid #28343b;border-radius:5px;
+  background:linear-gradient(180deg,#f4f4ef 0%,#aeb8b8 40%,#293941 100%);
+  box-shadow:0 5px 7px #000b;
+}
+.head{
+  width:48px;height:34px;top:-4px;z-index:12;
+  border:2px solid #e4e9e9;border-radius:7px;
+  background:linear-gradient(145deg,#f8f8f2 0%,#b4bcb9 38%,#455963 100%);
+  box-shadow:0 3px 6px #000b,inset 0 2px 3px #fff;
+  animation:carriageMove 3s ease-in-out infinite alternate;
+}
+.head:before{
+  left:-19px;right:-19px;top:5px;height:22px;
+  border:1px solid #d8e1e2;border-radius:4px;
+  background:linear-gradient(180deg,#e9eeee,#7b8b90 50%,#35454a);
+}
+.head:after{
+  left:50%;top:31px;width:3px;height:155px;
+  transform:translateX(-50%);
+  background:linear-gradient(180deg,#fff,#d7faff 25%,#00cfff 70%,transparent);
+  box-shadow:0 0 8px 3px #24dfff;opacity:.2;
+}
+@keyframes carriageMove{from{left:12%}to{left:88%}}
+.board{
+  width:78%;min-height:730px;padding:30px 16px 35px;
+  border-radius:1px 1px 0 0;
+  background:linear-gradient(90deg,#d9d6c8 0%,#fffdf0 4%,#fffdf0 96%,#d9d6c8 100%);
+  box-shadow:0 5px 12px #0008,inset 0 0 0 1px #e3dfcf;
+  transform:rotateX(1deg);transform-origin:top center;
+}
+.photoFrame{
+  border:3px solid #6d695d;border-radius:0;
+  background:#fffdf0;padding:7px;width:min(58%,320px);
+  box-shadow:0 2px 5px #0002;
+}
+#portrait{border-radius:50%;overflow:hidden}
+.woodStand{
+  width:78%;height:25px;flex-basis:25px;
+  background:linear-gradient(180deg,#f4f0df 0%,#b5b3a6 34%,#626a68 68%,#29363a 100%);
+  border-color:#4b5556;box-shadow:0 7px 10px #000a;
+}
+.paperTail{
+  width:78%;height:250px;flex-basis:250px;
+  border-radius:0 0 48px 48px;
+  background:linear-gradient(90deg,#d9d6c8 0%,#fffdf0 4%,#fffdf0 96%,#d9d6c8 100%);
+  box-shadow:0 9px 14px #0007,inset 0 0 0 1px #e3dfcf;
+}
+@media(max-width:520px){
+ .boardWrap{min-height:930px}
+ .board{width:78%;min-height:650px;padding:24px 10px}
+ .photoFrame{width:min(64%,270px)}
+ .woodStand,.paperTail{width:78%}
+}
+
 </style>
 </head>
 <body>
