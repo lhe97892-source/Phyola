@@ -68,28 +68,41 @@ function drawPlaceholder(){ctx.fillStyle='#eef2f7';ctx.fillRect(0,0,320,320);ctx
 function drawPlaceholderByLaser(done){ctx.clearRect(0,0,320,320);const temp=document.createElement('canvas');temp.width=320;temp.height=320;const t=temp.getContext('2d');t.fillStyle='#eef2f7';t.fillRect(0,0,320,320);t.fillStyle='#9aa8ba';t.beginPath();t.arc(160,112,58,0,Math.PI*2);t.fill();t.beginPath();t.arc(160,300,118,Math.PI,0);t.fill();let row=0;photoFrame.classList.add('drawing');function scan(){const next=Math.min(320,row+4);ctx.drawImage(temp,0,row,320,next-row,0,row,320,next-row);row=next;if(row<320)setTimeout(scan,35);else if(done)done()}scan()}
 drawPlaceholder();
 function stopIdleDrawing(){idleActive=false;idleToken++;if(idleTimer){clearTimeout(idleTimer);idleTimer=null}document.querySelector('.machine').classList.remove('active');photoFrame.classList.remove('drawing')}
+let idlePictureIndex=0;
 function startIdleDrawing(){
  if(idleActive||busy||queue.length)return;
- idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine');machineEl.classList.add('active');
+ idleActive=true;const token=++idleToken;const machineEl=document.querySelector('.machine'),wrapEl=document.querySelector('.boardWrap');
  const art=document.createElement('canvas');art.width=320;art.height=320;const a=art.getContext('2d');
- a.fillStyle='#f4f6f9';a.fillRect(0,0,320,320);a.strokeStyle='#8797ad';a.lineWidth=5;a.lineCap='round';a.lineJoin='round';
- // အလှဆင်နေ၊ တောင်တန်းနှင့် နေရောင်ပုံ
- a.beginPath();a.arc(160,105,43,0,Math.PI*2);a.stroke();
- a.beginPath();a.moveTo(160,48);a.lineTo(160,32);a.moveTo(103,105);a.lineTo(87,105);a.moveTo(217,105);a.lineTo(233,105);a.moveTo(120,65);a.lineTo(108,53);a.moveTo(200,65);a.lineTo(212,53);a.stroke();
- a.beginPath();a.moveTo(35,255);a.lineTo(112,165);a.lineTo(158,218);a.lineTo(205,155);a.lineTo(285,255);a.stroke();
- a.beginPath();a.moveTo(42,274);a.quadraticCurveTo(160,245,278,274);a.stroke();
- a.beginPath();a.arc(160,210,12,0,Math.PI*2);a.stroke();
- function scan(){
+ function makeArt(kind){
+  a.fillStyle='#f4f6f9';a.fillRect(0,0,320,320);a.strokeStyle='#8797ad';a.fillStyle='#8797ad';a.lineWidth=5;a.lineCap='round';a.lineJoin='round';
+  if(kind===0){
+   a.beginPath();a.arc(160,92,42,0,Math.PI*2);a.stroke();a.beginPath();a.moveTo(160,34);a.lineTo(160,18);a.moveTo(102,92);a.lineTo(86,92);a.moveTo(218,92);a.lineTo(234,92);a.moveTo(119,51);a.lineTo(107,39);a.moveTo(201,51);a.lineTo(213,39);a.stroke();
+   a.beginPath();a.moveTo(30,258);a.lineTo(110,165);a.lineTo(160,220);a.lineTo(210,155);a.lineTo(290,258);a.stroke();a.beginPath();a.moveTo(42,278);a.quadraticCurveTo(160,248,278,278);a.stroke();
+  }else if(kind===1){
+   a.strokeRect(70,140,180,130);a.beginPath();a.moveTo(50,145);a.lineTo(160,55);a.lineTo(270,145);a.stroke();a.strokeRect(140,195,42,75);a.strokeRect(92,165,35,35);a.strokeRect(195,165,35,35);a.beginPath();a.moveTo(160,55);a.lineTo(160,30);a.stroke();
+  }else if(kind===2){
+   a.beginPath();for(let i=0;i<8;i++){const ang=i*Math.PI/4;a.moveTo(160+Math.cos(ang)*28,160+Math.sin(ang)*28);a.lineTo(160+Math.cos(ang)*105,160+Math.sin(ang)*105)}a.stroke();a.beginPath();a.arc(160,160,35,0,Math.PI*2);a.stroke();a.beginPath();a.moveTo(160,195);a.lineTo(160,280);a.moveTo(160,235);a.lineTo(115,205);a.moveTo(160,245);a.lineTo(205,215);a.stroke();
+  }else{
+   a.beginPath();a.moveTo(160,275);a.lineTo(160,135);a.stroke();a.beginPath();a.arc(160,105,62,0,Math.PI*2);a.stroke();a.beginPath();a.moveTo(115,150);a.lineTo(85,185);a.moveTo(205,150);a.lineTo(235,185);a.moveTo(160,275);a.lineTo(115,292);a.moveTo(160,275);a.lineTo(205,292);a.stroke();
+  }
+ }
+ function scanOne(){
   if(!idleActive||token!==idleToken||busy||queue.length){stopIdleDrawing();return}
-  let row=0;ctx.clearRect(0,0,320,320);photoFrame.classList.add('drawing');
+  makeArt(idlePictureIndex%4);idlePictureIndex++;let row=0;
+  ctx.clearRect(0,0,320,320);photoFrame.classList.add('drawing');machineEl.classList.add('active');
+  nameEl.classList.remove('draw');nameEl.textContent='လေဆာက ပုံတစ်ပုံချင်း ဆွဲနေသည်';
   function line(){
    if(!idleActive||token!==idleToken||busy||queue.length){stopIdleDrawing();return}
    const next=Math.min(320,row+4);ctx.drawImage(art,0,row,320,next-row,0,row,320,next-row);row=next;
    if(row<320)idleTimer=setTimeout(line,24);
-   else{idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken)scan()},1200)}
+   else{
+    machineEl.classList.remove('active');photoFrame.classList.remove('drawing');nameEl.textContent='ပုံပြီးပါပြီ · စက္ကူအောက်သို့ ရွှေ့နေသည်';
+    wrapEl.classList.remove('feeding');void wrapEl.offsetWidth;wrapEl.classList.add('feeding');
+    idleTimer=setTimeout(()=>{wrapEl.classList.remove('feeding');if(idleActive&&token===idleToken)scanOne()},5300);
+   }
   }line();
  }
- nameEl.classList.remove('draw');nameEl.textContent='လေဆာဖြင့် အလှပုံဆွဲနေသည်';scan();
+ scanOne();
 }
 function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewersEl.textContent='Viewer မဝင်သေးပါ';return}for(const [name,avatar] of viewerMap){const el=document.createElement('span');el.className='viewer';if(avatar){const im=document.createElement('img');im.src=avatar;im.onerror=()=>im.remove();el.append(im)}el.append(document.createTextNode('@'+name));viewersEl.append(el)}}
 function speak(text){if(!text)return;if(voiceQueue.length>15)voiceQueue.shift();voiceQueue.push(text);if(aiVoiceEnabled)playVoice()}
