@@ -502,7 +502,82 @@ function renderViewers(){viewersEl.replaceChildren();if(!viewerMap.size){viewers
 function speak(text){if(!text)return;if(voiceQueue.length>15)voiceQueue.shift();voiceQueue.push(text);if(aiVoiceEnabled)playVoice()}
 async function playVoice(){if(voiceBusy||!aiVoiceEnabled||!voiceQueue.length)return;voiceBusy=true;const text=voiceQueue.shift();try{if(!voiceContext)throw new Error('အသံဖွင့်ရန် AI အသံခလုတ်ကို တစ်ကြိမ်နှိပ်ပါ');if(voiceContext.state==='suspended')await voiceContext.resume();const res=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:'my-MM-NilarNeural'})});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'အသံထုတ်မရပါ')}const bytes=await res.arrayBuffer();const audioBuffer=await voiceContext.decodeAudioData(bytes);const source=voiceContext.createBufferSource();source.buffer=audioBuffer;source.connect(voiceContext.destination);await new Promise(resolve=>{source.onended=resolve;source.start(0)})}catch(e){statusEl.textContent='AI အသံ: '+e.message}finally{voiceBusy=false;if(aiVoiceEnabled&&voiceQueue.length)playVoice()}}
 document.getElementById('voiceToggle').onclick=()=>{aiVoiceEnabled=!aiVoiceEnabled;document.getElementById('voiceToggle').textContent=aiVoiceEnabled?'🔇 AI မြန်မာအသံ ပိတ်ရန်':'🔊 AI မြန်မာအသံ ဖွင့်ရန်';if(aiVoiceEnabled){try{const AC=window.AudioContext||window.webkitAudioContext;if(!voiceContext&&AC)voiceContext=new AC();if(voiceContext)voiceContext.resume()}catch(e){}playVoice()}else voiceQueue=[]};
-function drawViewer(item){const {name,avatarUrl}=item;const wrapEl=document.querySelector('.boardWrap'),machineEl=document.querySelector('.machine');wrapEl.classList.remove('feeding');void wrapEl.offsetWidth;wrapEl.classList.add('feeding');machineEl.classList.add('active');nameEl.classList.remove('draw');nameEl.textContent='';photoFrame.classList.remove('drawing');drawPlaceholder();const finishName=()=>{machineEl.classList.remove('active');nameEl.textContent='@'+name;void nameEl.offsetWidth;nameEl.classList.add('draw')};const fallback=()=>drawPlaceholderByLaser(()=>setTimeout(finishName,350));if(avatarUrl){const img=new Image();img.onload=()=>{if(!img.naturalWidth||!img.naturalHeight){fallback();return}const side=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;let row=0;photoFrame.classList.add('drawing');ctx.save();ctx.filter='saturate(1.75) contrast(1.08)';function scan(){const next=Math.min(320,row+4);try{ctx.drawImage(img,sx,sy+(row/320)*side,side,((next-row)/320)*side,0,row,320,next-row)}catch(e){ctx.restore();fallback();return}row=next;if(row<320)setTimeout(scan,45);else{ctx.restore();setTimeout(finishName,350)}}scan()};img.onerror=fallback;img.src=avatarUrl}else fallback()}
+function drawViewer(item){
+ const {name,avatarUrl}=item;
+ const wrapEl=document.querySelector('.boardWrap');
+ const machineEl=document.querySelector('.machine');
+ const headEl=machineEl.querySelector('.head');
+ wrapEl.classList.remove('feeding');
+ machineEl.classList.add('active');
+ headEl.style.animation='none';
+ headEl.style.transition='left 18ms linear, transform 18ms linear';
+ nameEl.classList.remove('draw');
+ nameEl.textContent='လေဆာစက်က ပုံကို တစ်ကြောင်းချင်း ထွင်းဆွဲနေသည်…';
+ photoFrame.classList.add('drawing');
+ ctx.clearRect(0,0,320,320);
+ const finishName=()=>{
+   machineEl.classList.remove('active');
+   headEl.style.left='50%';
+   headEl.style.transform='translate(-50%,0)';
+   headEl.style.animation='';
+   headEl.style.transition='';
+   photoFrame.classList.remove('drawing');
+   nameEl.textContent='@'+name;
+   void nameEl.offsetWidth;
+   nameEl.classList.add('draw');
+ };
+ const raster=(source,sx=0,sy=0,sw=320,sh=320)=>{
+   const art=document.createElement('canvas');art.width=320;art.height=320;
+   const ac=art.getContext('2d',{willReadFrequently:true});
+   ac.fillStyle='#f7f7f2';ac.fillRect(0,0,320,320);
+   ac.drawImage(source,sx,sy,sw,sh,0,0,320,320);
+   const pixels=ac.getImageData(0,0,320,320);
+   for(let i=0;i<pixels.data.length;i+=4){
+     const gray=(pixels.data[i]*.299+pixels.data[i+1]*.587+pixels.data[i+2]*.114);
+     const engraved=gray<128?Math.max(0,gray-28):Math.min(255,gray+18);
+     pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=engraved;
+     pixels.data[i+3]=255;
+   }
+   ac.putImageData(pixels,0,0);
+   let row=0;
+   const scan=()=>{
+     if(!busy)return;
+     const y=row;
+     const forward=(y%2===0);
+     const x=forward?0:319;
+     headEl.style.left=(forward?12:88)+'%';
+     headEl.style.transform='translate(-50%,'+(y*.55)+'px)';
+     ctx.drawImage(art,0,y,320,1,0,y,320,1);
+     row++;
+     if(row<320){
+       setTimeout(()=>{
+         if(!busy)return;
+         headEl.style.left=(forward?88:12)+'%';
+         setTimeout(scan,12);
+       },12);
+     }else{
+       setTimeout(finishName,250);
+     }
+   };
+   scan();
+ };
+ const fallbackArt=document.createElement('canvas');fallbackArt.width=320;fallbackArt.height=320;
+ const fc=fallbackArt.getContext('2d');
+ fc.fillStyle='#eef2f7';fc.fillRect(0,0,320,320);
+ fc.fillStyle='#9aa8ba';fc.beginPath();fc.arc(160,112,58,0,Math.PI*2);fc.fill();
+ fc.beginPath();fc.arc(160,300,118,Math.PI,0);fc.fill();
+ if(avatarUrl){
+   const img=new Image();
+   img.crossOrigin='anonymous';
+   img.onload=()=>{
+     if(!img.naturalWidth||!img.naturalHeight){raster(fallbackArt);return}
+     const side=Math.min(img.naturalWidth,img.naturalHeight);
+     raster(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side);
+   };
+   img.onerror=()=>raster(fallbackArt);
+   img.src=avatarUrl;
+ }else raster(fallbackArt);
+}
 function enqueueViewer(name,avatarUrl){if(!name)return;stopIdleDrawing();const key=String(name).trim();if(!key)return;const old=viewerMap.get(key);if(old===undefined||(!old&&avatarUrl))viewerMap.set(key,avatarUrl||old||'');renderViewers();if(old!==undefined)return;queue.push({name:key,avatarUrl:avatarUrl||''});speak('မင်္ဂလာပါ '+key+' ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ အတူတူပျော်ရွှင်စွာ ကြည့်ရှုပါနော်။');processQueue()}
 async function processQueue(){if(busy)return;if(!queue.length){startIdleDrawing();return}stopIdleDrawing();busy=true;drawViewer(queue.shift());await new Promise(r=>setTimeout(r,10500));busy=false;processQueue()}
 function addComment(d){const name=d.username||d.nickname||'Viewer',text=d.text||'';const row=document.createElement('div');row.textContent='@'+name+' : '+text;commentsEl.prepend(row);while(commentsEl.children.length>30)commentsEl.lastElementChild.remove();const overlay=document.getElementById('liveChatOverlay');if(overlay){const line=document.createElement('div');line.textContent='@'+name+'  '+text;overlay.append(line);while(overlay.children.length>4)overlay.firstElementChild.remove()}enqueueViewer(name,d.avatarUrl||'');if(text)speak(name+' က မှတ်ချက်ပေးပါတယ်။ '+text)}
