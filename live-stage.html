@@ -365,6 +365,12 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 .cableChain i{display:block;width:5px;height:18px;background:linear-gradient(90deg,#080d14,#465568,#0a111b);border-right:1px solid #718194}
 @media(max-width:520px){.machineMotor{width:34px;height:58px}.cableChain{right:12%;width:36%;height:18px;top:-19px}.head{width:50px!important}}
 
+
+/* 3D-style motion for the engraved portrait (local visual effect) */
+@keyframes engravedPortraitLife{0%,100%{transform:perspective(700px) rotateY(-4deg) rotateX(1deg) scale(.98)}50%{transform:perspective(700px) rotateY(4deg) rotateX(-1deg) scale(1.035)}}
+.photoFrame.alive #portrait{animation:engravedPortraitLife 3.8s ease-in-out infinite;transform-origin:center center;will-change:transform}
+.photoFrame.alive{box-shadow:0 0 16px #00cfff88,0 3px 14px #26364a35}
+@media(prefers-reduced-motion:reduce){.photoFrame.alive #portrait{animation:none}}
 </style>
 </head>
 <body>
@@ -505,6 +511,7 @@ function makeDifferentSamplePortrait(){
 }
 function startIdleDrawing(){
  if(busy||queue.length||idleActive)return;
+ photoFrame.classList.remove('alive');
  idleActive=true;const token=++idleToken;
  const machineEl=document.querySelector('.machine'),headEl=machineEl.querySelector('.head');
  const art=makeDifferentSamplePortrait();
@@ -525,6 +532,7 @@ function startIdleDrawing(){
   else{
    machineEl.classList.remove('active');headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';
    headEl.style.animation='';headEl.style.transition='';photoFrame.classList.remove('drawing');
+   photoFrame.classList.add('alive');
    nameEl.textContent='နမူနာလူပုံ ပြီးပါပြီ';
    idleTimer=setTimeout(()=>{if(idleActive&&token===idleToken&&!busy&&!queue.length){idleActive=false;startIdleDrawing()}},1000);
   }
@@ -545,11 +553,12 @@ function drawViewer(item){
  headEl.style.left='10%';headEl.style.transform='translate(-50%,0)';
  nameEl.classList.remove('draw');
  nameEl.textContent='လေဆာမီး အဆက်မပြတ်ရွေ့လျားပြီး ပုံကို ဆွဲနေသည်…';
- photoFrame.classList.add('drawing');ctx.clearRect(0,0,320,320);
+ photoFrame.classList.remove('alive');photoFrame.classList.add('drawing');ctx.clearRect(0,0,320,320);
  return new Promise(resolve=>{
   const finish=()=>{
    machineEl.classList.remove('active');headEl.style.left='50%';headEl.style.transform='translate(-50%,0)';
    headEl.style.animation='';headEl.style.transition='';photoFrame.classList.remove('drawing');
+   photoFrame.classList.add('alive');
    nameEl.textContent='@'+name;void nameEl.offsetWidth;nameEl.classList.add('draw');resolve();
   };
   const raster=(source,sx=0,sy=0,sw=320,sh=320)=>{
