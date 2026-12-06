@@ -380,6 +380,19 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 </div>
 <p class="note" style="margin-bottom:0">TikTok LIVE လွှင့်နေသော အကောင့်၏ username ကို @ မပါဘဲ ထည့်ပါ။</p>
 </div>
+<div class="panel" id="youtubeMusicPanel">
+<h2>🎵 YouTube သီချင်းဖွင့်ရန်</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input id="youtubeUrl" type="url" inputmode="url" autocomplete="off" placeholder="YouTube လင့်ခ်ကို ဒီမှာထည့်ပါ" style="flex:1;min-width:210px;padding:12px;border-radius:10px;border:1px solid #52627d;background:#101a2b;color:white;font-size:15px">
+<button id="youtubePlay">▶ သီချင်းဖွင့်</button>
+<button class="secondary" id="youtubeStop">Ⅱ ရပ်ရန်</button>
+</div>
+<p class="note" id="youtubeStatus" style="margin-bottom:8px">YouTube ဗီဒီယို သို့မဟုတ် သီချင်းလင့်ခ်ကို ထည့်ပြီး ဖွင့်ရန်နှိပ်ပါ။</p>
+<div id="youtubePlayerWrap" style="display:none;position:relative;width:100%;aspect-ratio:16/9;background:#05080e;border-radius:10px;overflow:hidden">
+<iframe id="youtubePlayer" title="YouTube music player" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+<p class="note" style="margin-top:8px">မှတ်ချက် - YouTube ကြော်ငြာ၊ အသုံးပြုခွင့်နှင့် iPad အသံဖွင့်ခွင့်များအပေါ် မူတည်နိုင်သည်။ Screen ပိတ်ထားချိန်တွင် ဆက်ဖွင့်မည်ဟု အာမမခံနိုင်ပါ။</p>
+</div>
 <div class="controls">
 <button id="demo">＋ စမ်းသပ် Viewer</button>
 <button id="voiceToggle">🔊 AI မြန်မာအသံ ဖွင့်ရန်</button>
@@ -552,6 +565,45 @@ document.getElementById('tiktokUsername').addEventListener('keydown',e=>{if(e.ke
 function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like'||d.type==='gift')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
 connect();
 processQueue(); // Viewer အစစ် ဝင်လာမှသာ လေဆာဆွဲရန်
+</script>
+<script>
+(()=>{
+ const input=document.getElementById('youtubeUrl');
+ const play=document.getElementById('youtubePlay');
+ const stop=document.getElementById('youtubeStop');
+ const frame=document.getElementById('youtubePlayer');
+ const wrap=document.getElementById('youtubePlayerWrap');
+ const status=document.getElementById('youtubeStatus');
+ if(!input||!play||!stop||!frame||!wrap||!status)return;
+ function getVideoId(raw){
+  const value=String(raw||'').trim();
+  if(/^[A-Za-z0-9_-]{11}$/.test(value))return value;
+  try{
+   const url=new URL(value);
+   const host=url.hostname.replace(/^www\\./,'').toLowerCase();
+   let id='';
+   if(host==='youtu.be')id=url.pathname.split('/').filter(Boolean)[0]||'';
+   else if(host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){
+    id=url.searchParams.get('v')||'';
+    if(!id){const parts=url.pathname.split('/').filter(Boolean);if(['shorts','embed','live'].includes(parts[0]))id=parts[1]||'';}
+   }
+   return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';
+  }catch(e){return '';}
+ }
+ play.addEventListener('click',()=>{
+  const id=getVideoId(input.value);
+  if(!id){status.textContent='မှန်ကန်သော YouTube လင့်ခ် ထည့်ပေးပါ။';return;}
+  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&playsinline=1&rel=0';
+  wrap.style.display='block';
+  status.textContent='YouTube ဖွင့်နေပါသည်။ အသံမထွက်ပါက ဗီဒီယိုအတွင်း Play ကို ထပ်နှိပ်ပါ။';
+ });
+ stop.addEventListener('click',()=>{
+  frame.src='about:blank';
+  wrap.style.display='none';
+  status.textContent='သီချင်းရပ်ထားပါပြီ။';
+ });
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')play.click();});
+})();
 </script>
 <script>
 (()=>{
