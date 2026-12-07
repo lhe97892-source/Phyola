@@ -443,7 +443,7 @@ function getAvatar(d){
  function scan(value,imageField=false,depth=0){
   if(!value||depth>8)return;
   if(typeof value==="string"){
-   if(imageField&&/^https?:\/\//i.test(value))found.push(value);
+   if(imageField&&(value.startsWith("http://")||value.startsWith("https://")))found.push(value);
    return;
   }
   if(typeof value!=="object"||seenObjects.has(value))return;
