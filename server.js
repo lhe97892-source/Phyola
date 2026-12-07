@@ -318,7 +318,7 @@ document.getElementById('testComment').onclick = async () => {
   }
 };
 </script></html>`;
-app.get('/login', (_req, res) => {
+app.get(['/login', '/signin'], (_req, res) => {
   res.type('html').send(`<!doctype html>
 <html lang="my">
 <head>
