@@ -952,6 +952,9 @@ function getName(d){
 }
 function getAvatar(d){
  const u=getUser(d);
+ // The bridge sends the profile image as avatarUrl on member/comment packets.
+ const direct=d?.avatarUrl||d?.profilePictureUrl||d?.profilePicture;
+ if(typeof direct==="string"&&/^https?:\/\//i.test(direct))return direct;
  const found=[];
  const seenObjects=new Set();
  function scan(value,imageField=false,depth=0){
