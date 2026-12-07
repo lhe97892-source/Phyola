@@ -409,6 +409,40 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
   #laserStage{width:min(100%, 43.875svh)!important}
 }
 
+
+/* One-tap expand/collapse for the laser canvas on iPad */
+#laserStage.laser-expanded{
+ position:fixed!important;
+ inset:0!important;
+ z-index:9998!important;
+ width:100vw!important;
+ width:100dvw!important;
+ max-width:none!important;
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:0!important;
+ aspect-ratio:auto!important;
+ margin:0!important;
+ padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)!important;
+ border-radius:0!important;
+ overflow:hidden!important;
+}
+#laserStage.laser-expanded #woodPlaque{
+ width:min(78vw, calc((100dvh - 190px) * 9 / 16))!important;
+ height:min(62dvh, calc(100vw * 16 / 9))!important;
+ max-height:62dvh!important;
+ aspect-ratio:9 / 16!important;
+}
+#laserExpandBtn{min-width:190px}
+#laserExpandBtn.is-expanded{
+ position:fixed!important;
+ z-index:10000!important;
+ top:calc(env(safe-area-inset-top) + 10px)!important;
+ right:12px!important;
+ margin:0!important;
+ box-shadow:0 3px 14px #0009!important;
+}
+
 </style>
 </head>
 <body>
@@ -430,6 +464,9 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 
 <div class="card">
 <h2>⚡ LASER LIVE STUDIO</h2>
+<div class="actions" style="margin:8px 0">
+<button id="laserExpandBtn" type="button" onclick="toggleLaserExpand()">⛶ မျက်နှာပြင်ချဲ့ရန်</button>
+</div>
 <div id="laserStage" class="scanning">
 <div id="laserWorkBed" aria-hidden="true"></div>
 <div id="laserGantryBar" aria-hidden="true"></div>
@@ -897,6 +934,16 @@ async function disconnectLive(){
  if(socket)socket.close();
  status("TikTok LIVE ချိတ်ဆက်မှု ဖြုတ်လိုက်ပါပြီ။");
 }
+
+function toggleLaserExpand(){
+ const stage=document.getElementById("laserStage");
+ const button=document.getElementById("laserExpandBtn");
+ const expanded=stage.classList.toggle("laser-expanded");
+ button.classList.toggle("is-expanded",expanded);
+ button.textContent=expanded?"✕ ပုံမှန်ပြန်ထားရန်":"⛶ မျက်နှာပြင်ချဲ့ရန်";
+ document.body.style.overflow=expanded?"hidden":"";
+}
+
 </script>
 </body>
 </html>
