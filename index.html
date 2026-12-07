@@ -346,6 +346,14 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
  text-shadow:0 2px 3px #000,0 0 8px #8c8c8c!important;
  letter-spacing:.3px;
 }
+/* Keep LIVE viewer portraits in clear natural full colour */
+#laserPhoto{
+  filter:saturate(1.18) contrast(1.06) brightness(1.02)!important;
+  mix-blend-mode:normal!important;
+  opacity:1!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
 </style>
 </head>
 <body>
@@ -569,7 +577,7 @@ function showLaser(name,avatar){
   photo.style.setProperty("display","block","important");
   photo.style.opacity="1";
   photo.style.clipPath="inset(0 0 100% 0)";
-  photo.style.filter="grayscale(1) contrast(1.7) brightness(1.02) drop-shadow(2px 2px 1px #777)";
+  photo.style.filter="saturate(1.18) contrast(1.06) brightness(1.02)";
   photo.style.objectFit="cover";
   stage.classList.add("scanning","laser-active");
   const start=performance.now(), duration=14000;
