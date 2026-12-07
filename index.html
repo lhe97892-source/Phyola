@@ -786,6 +786,18 @@ html,body{min-height:100%;overscroll-behavior:none}
 }
 #laserStage.photo-laser-mode #laserTrail {display:none!important}
 #laserStage.photo-laser-mode #woodPlaque {background:#050914!important}
+
+/* LIVE viewer engraving sheet: persistent photo/name cards like the reference machine */
+#woodPlaque{position:relative!important;display:block!important;background:#fff!important;overflow:hidden!important}
+#viewerLaserGallery{position:absolute;inset:8px;z-index:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;align-content:stretch;pointer-events:none}
+.viewer-engrave-card{position:relative;min-width:0;min-height:0;border:2px solid #242424;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .15s linear}
+.viewer-engrave-card.engraved{clip-path:inset(0 0 0 0)}
+.viewer-engrave-card img{width:min(72%,76px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:2px solid #222;filter:grayscale(1) contrast(1.25)}
+.viewer-engrave-card img.no-avatar:before{content:"👤"}
+.viewer-engrave-name{max-width:100%;font-size:clamp(9px,2.2vw,13px);font-weight:800;color:#111;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+.viewer-engrave-card:not(.engraved){clip-path:inset(0 calc(100% - var(--engrave-progress,0%)) 0 0)}
+#laserPhoto{display:none!important}
+
 </style>
 </head>
 <body>
@@ -842,7 +854,7 @@ html,body{min-height:100%;overscroll-behavior:none}
 <div class="small" style="margin-top:86px;position:relative;z-index:3">WHITE PAPER DRAWING BED</div>\n<div class="magic-caption">YOUR PHOTO · YOUR LASER MEMORY</div>
 <div id="woodPlaque" aria-label="အဖြူရောင်စက္ကူပေါ် လေဆာပုံဆွဲနေရာ">
 
-<img id="laserPhoto" alt="Viewer portrait engraving"><div id="burnLayer" aria-hidden="true"></div></div><div id="laserSparks" aria-hidden="true"></div><div id="laserSmoke" aria-hidden="true"></div><div id="laserScanLine"></div>
+<img id="laserPhoto" alt="Viewer portrait engraving"><div id="viewerLaserGallery" aria-live="polite"></div><div id="burnLayer" aria-hidden="true"></div></div><div id="laserSparks" aria-hidden="true"></div><div id="laserSmoke" aria-hidden="true"></div><div id="laserScanLine"></div>
 <div id="laserName">Viewer စောင့်နေပါသည်</div>
 <p class="small">NEON LASER SCANNING</p>
 </div>
@@ -1041,97 +1053,79 @@ let viewerLaserFrame=null;
 function showLaser(name,avatar){
  stopIdleEngraving();
  const stage=document.getElementById("laserStage");
- const photo=document.getElementById("laserPhoto");
  const plaque=document.getElementById("woodPlaque");
  const head=document.getElementById("laserHead");
  const beam=document.getElementById("laserBeam");
  const sparks=document.getElementById("laserSparks");
  const smoke=document.getElementById("laserSmoke");
- document.getElementById("laserName").textContent=name;
- // Stop the idle/sample engraving and erase only its leftover trace before a viewer portrait starts.
+ document.getElementById("laserName").textContent="လေဆာဖြင့် ပုံတူရေးဆွဲနေသည် — "+name;
  stage.classList.remove("laser-active","scanning");
- const oldTrail=document.getElementById("laserTrailPath");
- if(oldTrail)oldTrail.setAttribute("points","");
  if(laserFinishTimer){clearTimeout(laserFinishTimer);laserFinishTimer=null;}
  if(viewerLaserFrame){cancelAnimationFrame(viewerLaserFrame);viewerLaserFrame=null;}
- if(!photo||!avatar){
-  status("@" + name + " ဝင်လာပါပြီ။ Profile ဓာတ်ပုံ မရရှိသေးပါ။");
-  stage.classList.remove("laser-active","scanning");
-  if(laserQueueRunning){laserQueueRunning=false;setTimeout(()=>{if(laserQueue.length)runNextLaser();else startIdleEngraving();},250);}
-  return;
+ let gallery=document.getElementById("viewerLaserGallery");
+ if(!gallery){
+  gallery=document.createElement("div");
+  gallery.id="viewerLaserGallery";
+  plaque.appendChild(gallery);
  }
- photo.onload=()=>{
-  const width=plaque.clientWidth, height=plaque.clientHeight;
-  photo.style.setProperty("display","block","important");
-  photo.style.opacity="1";
-  photo.style.clipPath="inset(0 0 100% 0)";
-  photo.style.filter="saturate(1.18) contrast(1.06) brightness(1.02)";
-  photo.style.objectFit="cover";
+ // The reference LIVE engraver keeps several finished viewer portraits on one paper sheet.
+ if(gallery.children.length>=4)gallery.innerHTML="";
+ const card=document.createElement("div");
+ card.className="viewer-engrave-card";
+ const portrait=document.createElement("img");
+ portrait.alt="LIVE viewer profile";
+ portrait.src=avatar||"";
+ const label=document.createElement("div");
+ label.className="viewer-engrave-name";
+ label.textContent=name;
+ card.append(portrait,label);
+ gallery.appendChild(card);
+ if(!avatar){
+  portrait.classList.add("no-avatar");
+  portrait.removeAttribute("src");
+ }
+ const finish=()=>{
+  stage.classList.remove("scanning","laser-active");
+  if(beam){beam.style.height="0px";beam.style.opacity="0";}
+  if(sparks)sparks.style.opacity="0";
+  if(smoke)smoke.style.opacity="0";
+  head.style.left="32px";head.style.top="30px";
+  card.classList.add("engraved");
+  if(laserQueueRunning)laserQueueRunning=false;
+  if(laserQueue.length>0)runNextLaser();
+  else startIdleEngraving();
+ };
+ const begin=()=>{
+  const rect=card.getBoundingClientRect();
+  const sr=stage.getBoundingClientRect();
+  const left=rect.left-sr.left, top=rect.top-sr.top;
+  const width=rect.width, height=rect.height;
+  const start=performance.now(), duration=6500;
   stage.classList.add("scanning","laser-active");
-  const start=performance.now(), duration=14000;
   const tick=(now)=>{
    const p=Math.min(1,(now-start)/duration);
-   const y=p*height;
-   const x=((Math.floor(p*height/5)%2)===0)?width*(p*height/5%1):width*(1-(p*height/5%1));
-   photo.style.clipPath="inset(0 0 "+(100-p*100)+"% 0)";
-   const sr=stage.getBoundingClientRect(), pr=plaque.getBoundingClientRect();
-   const px=pr.left-sr.left+x, py=pr.top-sr.top+y;
-   head.style.left=Math.max(0,px-head.offsetWidth/2)+"px";
-   head.style.top=Math.max(0,py-head.offsetHeight-78)+"px";
+   const row=p*height;
+   const x=(Math.floor(row/5)%2===0)?width*((row/5)%1):width*(1-(row/5)%1);
+   card.style.setProperty("--engrave-progress",(p*100)+"%");
+   head.style.left=Math.max(0,left+x-head.offsetWidth/2)+"px";
+   head.style.top=Math.max(0,top+row-head.offsetHeight-78)+"px";
    if(beam){
-    beam.style.left=px+"px";
-    beam.style.top=(py-5)+"px";
+    beam.style.left=(left+x)+"px";
+    beam.style.top=(top+row-5)+"px";
     beam.style.height="5px";
     beam.style.opacity="1";
    }
-   if(sparks){sparks.style.left=(px-12)+"px";sparks.style.top=(py-12)+"px";}
-   if(smoke){smoke.style.left=px+"px";smoke.style.top=(py-24)+"px";}
-   if(p<1){viewerLaserFrame=requestAnimationFrame(tick);}
-   else{
-    viewerLaserFrame=null;
-    photo.style.clipPath="inset(0 0 0 0)";
-    stage.classList.remove("scanning","laser-active");
-    if(beam){beam.style.height="0px";beam.style.opacity="0";}
-    if(sparks)sparks.style.opacity="0";
-    if(smoke)smoke.style.opacity="0";
-    head.style.left="32px";head.style.top="30px";
-    // Let the finished viewer portrait slide down off the engraving bed.
-    photo.style.transition="transform 2.4s ease-in, opacity 2.4s ease-in";
-    if(namePlate){
-     namePlate.style.transition="transform 2.4s ease-in, opacity 2.4s ease-in";
-     namePlate.style.transform="translateY(135%)";
-     namePlate.style.opacity="0";
-    }
-    photo.style.transform="translateY(115%)";
-    photo.style.opacity="0";
-    laserFinishTimer=setTimeout(()=>{
-     laserFinishTimer=null;
-     photo.style.transition="";
-     photo.style.transform="";
-     photo.style.opacity="1";
-     photo.style.clipPath="inset(0 0 0 0)";
-     photo.style.setProperty("display","none","important");
-     photo.removeAttribute("src");
-     if(namePlate)namePlate.remove();
-     if(laserQueueRunning){laserQueueRunning=false;}
-     if(laserQueue.length>0)runNextLaser();
-     else startIdleEngraving();
-    },2500);
-   }
+   if(sparks){sparks.style.left=(left+x-12)+"px";sparks.style.top=(top+row-12)+"px";sparks.style.opacity="1";}
+   if(smoke){smoke.style.left=(left+x)+"px";smoke.style.top=(top+row-24)+"px";}
+   if(p<1)viewerLaserFrame=requestAnimationFrame(tick);
+   else{viewerLaserFrame=null;finish();}
   };
   viewerLaserFrame=requestAnimationFrame(tick);
  };
- photo.onerror=()=>{
-  photo.style.setProperty("display","none","important");
-  status("Viewer ဓာတ်ပုံကို မဖွင့်နိုင်ပါ။");
-  if(laserQueueRunning){laserQueueRunning=false;setTimeout(()=>{if(laserQueue.length)runNextLaser();else startIdleEngraving();},250);}
- };
- photo.style.setProperty("display","block","important");
- let namePlate=document.getElementById("laserEngravedName");
- if(!namePlate){namePlate=document.createElement("div");namePlate.id="laserEngravedName";plaque.appendChild(namePlate);}
- namePlate.textContent=name;
- namePlate.style.opacity="1";
- photo.src=avatar;
+ if(avatar){
+  portrait.onload=()=>begin();
+  portrait.onerror=()=>{portrait.classList.add("no-avatar");begin();};
+ }else begin();
 }
 
 const recentAIReplies=new Set();
