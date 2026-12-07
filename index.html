@@ -11,76 +11,65 @@
  content:"";
  position:absolute;
  z-index:3;
- top:13px;
+ top:12px;
  left:8px;
  right:8px;
- height:9px;
- border:1px solid #73869b;
+ height:14px;
+ border:2px solid #aebdca;
  border-radius:5px;
- background:linear-gradient(180deg,#d8e1e9 0%,#64788d 42%,#202d3d 100%);
- box-shadow:0 3px 6px #000, inset 0 1px 2px #fff8;
+ background:repeating-linear-gradient(90deg,#dce6ed 0 8px,#526579 9px 13px,#9cabb8 14px 20px);
+ box-shadow:0 4px 8px #000, inset 0 2px 3px #fff;
 }
 #laserHead{
  position:absolute;
- z-index:5;
- width:82px;
- height:54px;
- left:50%;
- top:12px;
- transform:translateX(-50%);
- border:2px solid #9aa9b8;
- border-radius:9px 9px 6px 6px;
+ z-index:6;
+ width:104px;
+ height:66px;
+ left:10px;
+ top:18px;
+ border:3px solid #c3ced7;
+ border-radius:12px 12px 8px 8px;
  background:
-  radial-gradient(circle at 10px 10px,#e9f2fa 0 2px,#35475a 2.5px 4px,transparent 4.5px),
-  radial-gradient(circle at 70px 10px,#e9f2fa 0 2px,#35475a 2.5px 4px,transparent 4.5px),
-  repeating-linear-gradient(90deg,transparent 0 8px,#172535 9px 11px,transparent 12px 15px),
-  linear-gradient(155deg,#f2f6fa 0%,#9eacba 18%,#526579 48%,#26394d 76%,#111d2c 100%);
- background-size:100% 100%,100% 100%,34px 17px,100% 100%;
- background-position:center,center,center 4px,center;
- box-shadow:0 7px 12px #000b,0 0 12px #5bdfff66,inset 0 2px 3px #fff9,inset 0 -5px 8px #07111d;
- display:block;
+  radial-gradient(circle at 12px 12px,#f8fbff 0 3px,#4d5d6c 4px 6px,transparent 7px),
+  radial-gradient(circle at 88px 12px,#f8fbff 0 3px,#4d5d6c 4px 6px,transparent 7px),
+  repeating-linear-gradient(0deg,transparent 0 7px,#273747 8px 10px),
+  linear-gradient(145deg,#f5f8fa 0%,#aab8c5 22%,#5a6d80 55%,#1a2a3b 100%);
+ box-shadow:0 8px 12px #000c,0 0 18px #39dfff99,inset 0 3px 4px #fff;
+ display:block !important;
 }
 #laserHead:before{
  content:"";
  position:absolute;
- width:29px;
- height:25px;
- left:24px;
- top:49px;
- border:2px solid #7e91a4;
- border-radius:4px 4px 9px 9px;
- background:
-  linear-gradient(90deg,transparent 0 20%,#d4e0e9 21% 27%,transparent 28% 72%,#101c2a 73% 80%,transparent 81%),
-  linear-gradient(180deg,#b9c8d5 0%,#52677c 38%,#1c2a3b 100%);
- box-shadow:0 4px 7px #000b,inset 0 1px 2px #fff8;
+ left:31px;
+ top:60px;
+ width:36px;
+ height:31px;
+ border:3px solid #aebdca;
+ border-radius:5px 5px 12px 12px;
+ background:linear-gradient(90deg,#263849 0 18%,#d9e2e9 19% 28%,#64788b 29% 72%,#e5edf3 73% 82%,#263849 83%);
+ box-shadow:0 5px 9px #000c,inset 0 2px 3px #fff;
 }
 #laserHead:after{
  content:"";
  position:absolute;
- width:12px;
- height:12px;
- left:33px;
- top:70px;
- border:2px solid #c8d7e4;
+ left:43px;
+ top:84px;
+ width:13px;
+ height:13px;
+ border:3px solid #e4edf4;
  border-radius:50%;
- background:radial-gradient(circle,#fff 0 12%,#00efff 25%,#087d9a 55%,#101c2b 72%);
- box-shadow:0 0 5px 2px #00eaff,0 0 18px 6px #00bfff99;
+ background:radial-gradient(circle,#fff 0 15%,#00f2ff 35%,#087c9d 65%,#071421 80%);
+ box-shadow:0 0 8px 3px #00eaff,0 0 22px 9px #00bfff;
 }
 #laserStage #laserHead{
  display:block !important;
- top:12px;
+ top:18px;
  left:10px;
  transform:none;
  animation:none !important;
 }
-#laserStage #laserHead:before{
- left:24px;
-}
-#laserStage #laserHead:after{
- left:31px;
-}
-
-
+#laserStage #laserHead:before{left:31px}
+#laserStage #laserHead:after{left:43px}
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080d1b;color:white;font-family:system-ui,sans-serif}
 header{text-align:center;padding:12px}
