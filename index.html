@@ -29,6 +29,255 @@ button.secondary{background:#35415b}
 <p> TikTok LIVE Studio </p>
 </header>
 
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1b">
+<title>StreamHub Mya Laser LIVE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#080d1b;color:#fff;font-family:system-ui,sans-serif}
+header{text-align:center;padding:12px}
+h1{color:#80aaff;margin:8px}
+.card{background:#151e32;border:1px solid #344a70;border-radius:17px;padding:16px;margin:14px 0}
+input:not([type=checkbox]){width:100%;padding:14px;border-radius:10px;border:1px solid #526b94;background:#080d1b;color:white;font-size:16px;margin:8px 0}
+button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526dff;color:white;font-weight:bold;font-size:15px}
+.secondary{background:#34415c}
+.status{padding:12px;background:#080d1b;border-radius:10px;color:#9de8b0;overflow-wrap:anywhere}
+#laserStage{position:relative;background:#020611;border:2px solid #168bff;border-radius:16px;padding:20px 10px;text-align:center;overflow:hidden;box-shadow:0 0 20px #126bff}
+#laserPhoto{width:min(75vw,270px);height:min(75vw,270px);object-fit:cover;border-radius:12px;filter:grayscale(1) contrast(1.5);display:none}
+#laserLine{position:absolute;left:0;right:0;top:0;height:3px;background:#00eaff;box-shadow:0 0 12px 5px #00aaff;display:none;pointer-events:none}
+#laserStage.scanning #laserLine{display:block;animation:scan 3s linear infinite}
+@keyframes scan{from{top:0}to{top:310px}}
+#laserName{font-size:22px;color:#00eaff;font-weight:bold;margin:12px}
+.viewer{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #34415c}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#34415c}
+#comments{max-height:250px;overflow:auto}
+.small{font-size:13px;color:#aeb8ce}
+.actions{display:flex;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎬 StreamHub Mya</h1>
+<p>⚡ TikTok LIVE Laser Studio</p>
+</header>
+
+<div class="card">
+<h2>🔗 TikTok LIVE ချိတ်ဆက်ရန်</h2>
+<input id="username" placeholder="TikTok Username (@ မပါဘဲ)">
+<div class="actions">
+<button onclick="connectLive()">Connect</button>
+<button class="secondary" onclick="disconnectLive()">Disconnect</button>
+</div>
+<div class="status" id="status">မချိတ်ဆက်ရသေးပါ။</div>
+</div>
+
+<div class="card">
+<h2>⚡ LASER LIVE STUDIO</h2>
+<div id="laserStage">
+<div id="laserLine"></div>
+<img id="laserPhoto" alt="Viewer portrait">
+<div id="laserName">Viewer စောင့်နေပါသည်</div>
+<p class="small">NEON LASER SCANNING</p>
+</div>
+<div class="actions">
+<button onclick="startLaser()">▶ လေဆာစတင်ရန်</button>
+<button class="secondary" onclick="stopLaser()">ရပ်ရန်</button>
+<button class="secondary" onclick="saveImage()">ပုံသိမ်းရန်</button>
+</div>
+<p class="small">LIVE Viewer ပုံရရှိလာပါက လေဆာစင်ပေါ်တွင် ပြသမည်။</p>
+</div>
+
+<div class="card">
+<h2>👥 LIVE ကြည့်သူများ</h2>
+<div id="viewers">ကြည့်သူ မရှိသေးပါ။</div>
+</div>
+
+<div class="card">
+<h2>💬 LIVE Comments</h2>
+<div id="comments"></div>
+<label class="small">
+<input type="checkbox" id="speak" checked>
+မြန်မာအသံဖြင့် ဖတ်ရန်
+</label>
+<br>
+<button onclick="testVoice()">🔊 အသံစမ်းရန်</button>
+</div>
+
+<script>
+const BRIDGE="https://streamhub-tiktok-bridge-sfe3.onrender.com";
+let socket=null;
+let currentPhoto="";
+let currentName="";
+let seen=new Set();
+let laserTimer=null;
+
+function status(t){
+ document.getElementById("status").textContent=t;
+}
+
+async function connectLive(){
+ const username=document.getElementById("username").value.trim().replace(/^@/,"");
+ if(!username){status("TikTok Username ထည့်ပါ။");return}
+ status("Bridge ချိတ်ဆက်နေပါသည်...");
+ try{
+  const response=await fetch(BRIDGE+"/connect",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({username})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Connection failed");
+  status("LIVE ချိတ်ဆက်မှု တောင်းဆိုပြီးပါပြီ။");
+  openSocket();
+ }catch(e){
+  status("ချိတ်ဆက်မှု အမှား: "+e.message);
+ }
+}
+
+function openSocket(){
+ if(socket)socket.close();
+ socket=new WebSocket(BRIDGE.replace("https://","wss://")+"/ws");
+ socket.onopen=()=>status("Bridge ချိတ်ဆက်ပြီးပါပြီ။");
+ socket.onmessage=(event)=>{
+  try{
+   const d=JSON.parse(event.data);
+   if(d.type==="status")status(d.message||d.status||"LIVE စောင့်နေပါသည်။");
+   if(d.type==="error")status("Error: "+(d.message||""));
+   if(d.type==="comment")showComment(d);
+   if(d.type==="viewer"||d.type==="member"||d.type==="join")showViewer(d);
+  }catch(e){console.log(e)}
+ };
+ socket.onerror=()=>status("WebSocket ချိတ်ဆက်မှု အမှားရှိပါသည်။");
+ socket.onclose=()=>status("WebSocket ပိတ်သွားပါပြီ။");
+}
+
+function getUser(d){
+ return d.user||d.viewer||d.member||d;
+}
+function getName(d){
+ const u=getUser(d);
+ return u.nickname||u.uniqueId||u.unique_id||u.username||d.username||"Viewer";
+}
+function getAvatar(d){
+ const u=getUser(d);
+ return u.profilePictureUrl||u.profile_picture_url||u.avatar||"";
+}
+
+function showViewer(d){
+ const name=getName(d);
+ const avatar=getAvatar(d);
+ addViewer(name,avatar);
+ showLaser(name,avatar);
+}
+
+function addViewer(name,avatar){
+ const box=document.createElement("div");
+ box.className="viewer";
+ if(avatar){
+  const img=document.createElement("img");
+  img.className="avatar";
+  img.src=avatar;
+  img.onerror=()=>img.style.display="none";
+  box.append(img);
+ }
+ const b=document.createElement("b");
+ b.textContent=name;
+ box.append(b);
+ document.getElementById("viewers").prepend(box);
+}
+
+function showLaser(name,avatar){
+ if(!avatar)return;
+ currentName=name;
+ currentPhoto=avatar;
+ const photo=document.getElementById("laserPhoto");
+ photo.src=avatar;
+ photo.style.display="inline-block";
+ document.getElementById("laserName").textContent=name;
+ startLaser();
+}
+
+function showComment(d){
+ const name=getName(d);
+ const avatar=getAvatar(d);
+ const comment=d.comment||d.text||"";
+
+ const box=document.createElement("div");
+ box.className="viewer";
+ if(avatar){
+  const img=document.createElement("img");
+  img.className="avatar";
+  img.src=avatar;
+  img.onerror=()=>img.style.display="none";
+  box.append(img);
+ }
+ const text=document.createElement("div");
+ const title=document.createElement("b");
+ title.textContent=name;
+ const msg=document.createElement("div");
+ msg.textContent=comment;
+ text.append(title,msg);
+ box.append(text);
+ document.getElementById("comments").prepend(box);
+
+ if(!seen.has(name)){
+  seen.add(name);
+  addViewer(name,avatar);
+  showLaser(name,avatar);
+  welcome(name);
+ }
+ if(comment&&document.getElementById("speak").checked){
+  speakText(name+" ပြောသည်။ "+comment);
+ }
+}
+
+function startLaser(){
+ document.getElementById("laserStage").classList.add("scanning");
+}
+function stopLaser(){
+ document.getElementById("laserStage").classList.remove("scanning");
+}
+function saveImage(){
+ const img=document.getElementById("laserPhoto");
+ if(!img.src||img.style.display==="none"){
+  status("သိမ်းရန် ဓာတ်ပုံမရှိသေးပါ။");return;
+ }
+ const a=document.createElement("a");
+ a.href=img.src;
+ a.download="StreamHub-Laser-Viewer.jpg";
+ a.target="_blank";
+ a.click();
+ status("ပုံသိမ်းရန် တောင်းဆိုပြီးပါပြီ။");
+}
+
+function speakText(text){
+ if(!("speechSynthesis" in window))return;
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="my-MM";
+ msg.rate=0.9;
+ speechSynthesis.speak(msg);
+}
+function welcome(name){
+ if(document.getElementById("speak").checked)
+ speakText("StreamHub Mya မှ ကြိုဆိုပါတယ်။ "+name);
+}
+function testVoice(){
+ speakText("မင်္ဂလာပါ။ StreamHub Mya မှ ကြိုဆိုပါတယ်။");
+}
+async function disconnectLive(){
+ try{await fetch(BRIDGE+"/disconnect",{method:"POST"})}catch(e){}
+ if(socket)socket.close();
+ status("TikTok LIVE ချိတ်ဆက်မှု ဖြုတ်လိုက်ပါပြီ။");
+}
+</script>
+</body>
+</html>
+
 <div class="card">
 <h2>🔗 TikTok LIVE ချိတ်ဆက်ရန်</h2>
 <input id="username" placeholder="TikTok Username (@ မပါဘဲ)">
