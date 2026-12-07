@@ -956,17 +956,17 @@ function stopIdleEngraving(){
  if(idle)if(idle)idle.style.display="none";
 }
 function startIdleEngraving(){
- // No viewer yet: keep the laser drawing an attractive sample portrait on the paper.
+ // Keep drawing a sample whenever no viewer portrait is waiting or being engraved.
  const draw=()=>{
-  if(seen.size>0 || laserQueueRunning)return;
-  document.getElementById("laserName").textContent="အရောင်စုံ ပုံတူပန်းချီကား ဆွဲပေးနေပါတယ်";
+  if(laserQueueRunning || laserQueue.length>0)return;
+  document.getElementById("laserName").textContent="ကြည့်ရှုသူ မရှိသေးပါ — နမူနာပုံ အလိုအလျောက် ဆွဲနေသည်";
   startLaser();
  };
  draw();
  if(idleTimer)clearInterval(idleTimer);
  idleTimer=setInterval(()=>{
-  if(seen.size===0 && !laserQueueRunning)draw();
-  else if(seen.size>0)stopIdleEngraving();
+  if(!laserQueueRunning && laserQueue.length===0)draw();
+  else stopIdleEngraving();
  },20500);
 }
 let viewerLaserFrame=null;
@@ -989,7 +989,7 @@ function showLaser(name,avatar){
  if(!photo||!avatar){
   status("@" + name + " ဝင်လာပါပြီ။ Profile ဓာတ်ပုံ မရရှိသေးပါ။");
   stage.classList.remove("laser-active","scanning");
-  if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
+  if(laserQueueRunning){laserQueueRunning=false;setTimeout(()=>{if(laserQueue.length)runNextLaser();else startIdleEngraving();},250);}
   return;
  }
  photo.onload=()=>{
@@ -1027,10 +1027,28 @@ function showLaser(name,avatar){
     if(sparks)sparks.style.opacity="0";
     if(smoke)smoke.style.opacity="0";
     head.style.left="32px";head.style.top="30px";
+    // Let the finished viewer portrait slide down off the engraving bed.
+    photo.style.transition="transform 2.4s ease-in, opacity 2.4s ease-in";
+    if(namePlate){
+     namePlate.style.transition="transform 2.4s ease-in, opacity 2.4s ease-in";
+     namePlate.style.transform="translateY(135%)";
+     namePlate.style.opacity="0";
+    }
+    photo.style.transform="translateY(115%)";
+    photo.style.opacity="0";
     laserFinishTimer=setTimeout(()=>{
      laserFinishTimer=null;
-     if(laserQueueRunning){laserQueueRunning=false;runNextLaser();}
-    },700);
+     photo.style.transition="";
+     photo.style.transform="";
+     photo.style.opacity="1";
+     photo.style.clipPath="inset(0 0 0 0)";
+     photo.style.setProperty("display","none","important");
+     photo.removeAttribute("src");
+     if(namePlate)namePlate.remove();
+     if(laserQueueRunning){laserQueueRunning=false;}
+     if(laserQueue.length>0)runNextLaser();
+     else startIdleEngraving();
+    },2500);
    }
   };
   viewerLaserFrame=requestAnimationFrame(tick);
@@ -1038,7 +1056,7 @@ function showLaser(name,avatar){
  photo.onerror=()=>{
   photo.style.setProperty("display","none","important");
   status("Viewer ဓာတ်ပုံကို မဖွင့်နိုင်ပါ။");
-  if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
+  if(laserQueueRunning){laserQueueRunning=false;setTimeout(()=>{if(laserQueue.length)runNextLaser();else startIdleEngraving();},250);}
  };
  photo.style.setProperty("display","block","important");
  let namePlate=document.getElementById("laserEngravedName");
