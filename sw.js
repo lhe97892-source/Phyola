@@ -1,4 +1,4 @@
-const CACHE='streamhub-mya-v21';
+const CACHE='streamhub-mya-v22';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(
