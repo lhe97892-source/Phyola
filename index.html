@@ -7,85 +7,57 @@
 <meta name="theme-color" content="#080d1b">
 <title>StreamHub Mya Laser LIVE</title>
 <style>
-#laserStage:after{
- content:"";
- position:absolute;
- z-index:2;
- pointer-events:none;
- top:12px;
- bottom:12px;
- left:8px;
- right:8px;
- border-left:12px solid #8e9eaa;
- border-right:12px solid #8e9eaa;
- background:
-  linear-gradient(90deg,#e7eef4 0 2px,#536575 2px 5px,transparent 5px calc(100% - 5px),#536575 calc(100% - 5px) calc(100% - 2px),#e7eef4 calc(100% - 2px)),
-  repeating-linear-gradient(180deg,transparent 0 34px,#d8e1e8 35px 38px,transparent 39px 70px);
- box-shadow:inset 5px 0 7px #fff8,inset -5px 0 7px #fff8,0 0 8px #000;
-}
+/* Industrial desktop laser engraver frame */
 #laserStage:before{
- content:"";
- position:absolute;
- z-index:3;
- top:12px;
- left:8px;
- right:8px;
- height:14px;
- border:2px solid #aebdca;
- border-radius:5px;
- background:repeating-linear-gradient(90deg,#dce6ed 0 8px,#526579 9px 13px,#9cabb8 14px 20px);
- box-shadow:0 4px 8px #000, inset 0 2px 3px #fff;
+ content:"";position:absolute;z-index:2;left:24px;right:24px;top:18px;height:17px;
+ border:2px solid #d9e2e9;border-radius:4px;
+ background:linear-gradient(180deg,#f7fbff 0%,#aebdca 22%,#526577 50%,#dce5ec 76%,#34495c 100%);
+ box-shadow:0 4px 8px #000,inset 0 2px 3px #fff;
 }
+#laserStage:after{
+ content:"";position:absolute;z-index:1;left:19px;right:19px;top:34px;bottom:20px;
+ border-left:5px solid #8d9eac;border-right:5px solid #8d9eac;
+ box-shadow:inset 5px 0 5px #fff5,inset -5px 0 5px #fff5;
+ pointer-events:none;
+}
+#laserRailLeft,#laserRailRight{
+ position:absolute!important;z-index:3!important;top:27px!important;bottom:20px!important;
+ width:13px!important;display:block!important;border:2px solid #dce6ed!important;
+ border-radius:3px!important;
+ background:repeating-linear-gradient(180deg,#f4f8fb 0 4px,#687d8e 5px 9px,#293e50 10px 13px)!important;
+ box-shadow:0 0 7px #b8d5e8,inset 0 0 4px #fff!important;pointer-events:none;
+}
+#laserRailLeft{left:20px!important}
+#laserRailRight{right:20px!important}
 #laserHead{
- position:absolute;
- z-index:6;
- width:104px;
- height:66px;
- left:10px;
- top:18px;
- border:3px solid #c3ced7;
- border-radius:12px 12px 8px 8px;
- background:
-  radial-gradient(circle at 12px 12px,#f8fbff 0 3px,#4d5d6c 4px 6px,transparent 7px),
-  radial-gradient(circle at 88px 12px,#f8fbff 0 3px,#4d5d6c 4px 6px,transparent 7px),
-  repeating-linear-gradient(0deg,transparent 0 7px,#273747 8px 10px),
-  linear-gradient(145deg,#f5f8fa 0%,#aab8c5 22%,#5a6d80 55%,#1a2a3b 100%);
- box-shadow:0 8px 12px #000c,0 0 18px #39dfff99,inset 0 3px 4px #fff;
- display:block !important;
+ position:absolute;z-index:6;width:92px;height:54px;left:10px;top:20px;
+ border:2px solid #d9e3eb;border-radius:7px;
+ background:linear-gradient(145deg,#f5f8fa 0%,#aab8c5 20%,#596e80 52%,#1b2b3b 100%);
+ box-shadow:0 6px 12px #000c,0 0 10px #8ddfff88,inset 0 3px 4px #fff;
+ display:block!important;
 }
 #laserHead:before{
- content:"";
- position:absolute;
- left:31px;
- top:60px;
- width:36px;
- height:31px;
- border:3px solid #aebdca;
- border-radius:5px 5px 12px 12px;
+ content:"";position:absolute;left:31px;top:49px;width:28px;height:32px;
+ border:3px solid #aebdca;border-radius:4px 4px 10px 10px;
  background:linear-gradient(90deg,#263849 0 18%,#d9e2e9 19% 28%,#64788b 29% 72%,#e5edf3 73% 82%,#263849 83%);
  box-shadow:0 5px 9px #000c,inset 0 2px 3px #fff;
 }
 #laserHead:after{
- content:"";
- position:absolute;
- left:43px;
- top:84px;
- width:13px;
- height:13px;
- border:3px solid #e4edf4;
- border-radius:50%;
+ content:"";position:absolute;left:39px;top:76px;width:13px;height:13px;
+ border:3px solid #e4edf4;border-radius:50%;
  background:radial-gradient(circle,#fff 0 15%,#00f2ff 35%,#087c9d 65%,#071421 80%);
  box-shadow:0 0 8px 3px #00eaff,0 0 22px 9px #00bfff;
 }
-#laserStage #laserHead{
- display:block !important;
- top:18px;
- left:10px;
- transform:none;
- animation:none !important;
-}
+#laserStage #laserHead{display:block!important;top:20px;left:10px;transform:none;animation:none!important}
 #laserStage #laserHead:before{left:31px}
-#laserStage #laserHead:after{left:43px}
+#laserStage #laserHead:after{left:39px}
+#laserWorkBed{
+ position:absolute;z-index:2;left:38px;right:38px;bottom:18px;height:10px;
+ border:1px solid #cbd6df;border-radius:3px;
+ background:repeating-linear-gradient(90deg,#dbe4eb 0 5px,#536879 6px 9px);
+ box-shadow:0 3px 8px #000,inset 0 2px 2px #fff;
+ pointer-events:none;
+}
 #laserBeam{
  position:absolute;
  z-index:4;
@@ -174,6 +146,7 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 <div class="card">
 <h2>⚡ LASER LIVE STUDIO</h2>
 <div id="laserStage" class="scanning">
+<div id="laserWorkBed" aria-hidden="true"></div>
 <div id="laserRailLeft" aria-hidden="true"></div><div id="laserRailRight" aria-hidden="true"></div>
 <div id="laserHead"><div id="laserBeam"></div></div>
  <div id="laserLine"></div>
@@ -341,7 +314,7 @@ function startLaser(){
  if(laserFinishTimer)clearTimeout(laserFinishTimer);
  head.style.display="block";
  head.style.left="10px";
- const maxLeft=Math.max(10,stage.clientWidth-head.offsetWidth-12);
+ const maxLeft=Math.max(10,stage.clientWidth-head.offsetWidth-112);
  if(typeof head.animate==="function"){
   headMotion=head.animate(
    [{left:"10px"},{left:maxLeft+"px"}],
