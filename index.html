@@ -472,6 +472,14 @@ function addViewer(name,avatar){
  document.getElementById("viewers").prepend(box);
 }
 
+let laserQueue=[];
+let laserQueueRunning=false;
+function runNextLaser(){
+ if(laserQueueRunning||laserQueue.length===0)return;
+ laserQueueRunning=true;
+ const next=laserQueue.shift();
+ showLaser(next.name,next.avatar);
+}
 function showViewer(d){
  const name=getName(d);
  const avatar=getAvatar(d);
@@ -479,8 +487,9 @@ function showViewer(d){
   seen.add(name);
   addViewer(name,avatar);
  }
- showLaser(name,avatar);
+ laserQueue.push({name,avatar});
  welcome(name);
+ runNextLaser();
 }
 
 let idleTimer=null;
@@ -516,7 +525,9 @@ function showLaser(name,avatar){
  photo.onload=null;
  photo.onerror=null;
  photo.classList.remove("laser-drawing");
- photo.style.clipPath="inset(0 0 0 0)";
+ photo.style.clipPath="inset(0 0 100% 0)";
+ photo.style.display="none";
+ photo.removeAttribute("src");
  if(avatar){
   const requestedAvatar=avatar;
   photo.onerror=()=>{
@@ -532,6 +543,7 @@ function showLaser(name,avatar){
   photo.onload=()=>{
    if(photo.src===requestedAvatar){
     photo.style.display="block";
+    photo.style.clipPath="inset(0 0 100% 0)";
     idle.style.display="none";
     startLaser();
    }
@@ -682,6 +694,7 @@ laserFinishTimer=setTimeout(()=>{
   photo.classList.remove("laser-drawing");
   photo.style.clipPath="inset(0 0 0 0)";
   laserFinishTimer=null;
+  if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
  },20050);
 }
 function stopLaser(){
