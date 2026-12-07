@@ -45,9 +45,9 @@
 #laserStage #laserHead{
  display:block !important;
  top:12px;
- left:0;
+ left:10px;
  transform:none;
- animation:headMove 3s ease-in-out infinite alternate;
+ animation:none !important;
 }
 #laserStage #laserHead:before{
  left:24px;
@@ -55,10 +55,7 @@
 #laserStage #laserHead:after{
  left:31px;
 }
-@keyframes headMove{
- from{left:0}
- to{left:calc(100% - 76px)}
-}
+
 
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080d1b;color:white;font-family:system-ui,sans-serif}
@@ -259,12 +256,28 @@ function showComment(d){
  }
 }
 
+let headMotion=null;
 function startLaser(){
- document.getElementById("laserStage").classList.add("scanning");
+ const stage=document.getElementById("laserStage");
+ const head=document.getElementById("laserHead");
+ stage.classList.add("scanning");
+ if(headMotion){headMotion.cancel();headMotion=null;}
+ head.style.display="block";
+ head.style.left="10px";
+ const maxLeft=Math.max(10,stage.clientWidth-head.offsetWidth-12);
+ if(typeof head.animate==="function"){
+  headMotion=head.animate(
+   [{left:"10px"},{left:maxLeft+"px"}],
+   {duration:2500,iterations:Infinity,direction:"alternate",easing:"ease-in-out"}
+  );
+ }
 }
 function stopLaser(){
  document.getElementById("laserStage").classList.remove("scanning");
+ if(headMotion){headMotion.cancel();headMotion=null;}
 }
+window.addEventListener("load",()=>startLaser());
+window.addEventListener("resize",()=>{if(document.getElementById("laserStage").classList.contains("scanning"))startLaser();});
 
 function speakText(t){
  if(!("speechSynthesis" in window))return;
