@@ -804,7 +804,11 @@ function stopLaser(){
  photo.style.clipPath="inset(0 0 0 0)";
 }
 // Start the welcome engraving automatically before any TikTok viewer joins.
-window.addEventListener("load",()=>{startIdleEngraving();});
+window.addEventListener("load",()=>{
+ const tiktokUsername=new URLSearchParams(location.search).get("tiktok");
+ if(tiktokUsername)document.getElementById("username").value=tiktokUsername;
+ startIdleEngraving();
+});
 window.addEventListener("resize",()=>{
  const stage=document.getElementById("laserStage");
  if(stage.classList.contains("laser-active"))startLaser();
