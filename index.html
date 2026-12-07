@@ -19,7 +19,7 @@
  border-radius:10px;
  background:linear-gradient(145deg,#dce8f5,#526780,#17283d);
  box-shadow:0 0 18px #00cfff;
- display:none;
+ display:block;
 }
 #laserHead:before{
  content:"";
@@ -42,8 +42,8 @@
  background:#00faff;
  box-shadow:0 0 15px 6px #00eaff;
 }
-#laserStage.scanning #laserHead{
- display:block;
+#laserStage #laserHead{
+ display:block !important;
  animation:headMove 3s linear infinite;
 }
 @keyframes headMove{
