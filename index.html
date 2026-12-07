@@ -799,6 +799,10 @@ function showLaser(name,avatar){
  const sparks=document.getElementById("laserSparks");
  const smoke=document.getElementById("laserSmoke");
  document.getElementById("laserName").textContent=name;
+ // Stop the idle/sample engraving and erase only its leftover trace before a viewer portrait starts.
+ stage.classList.remove("laser-active","scanning");
+ const oldTrail=document.getElementById("laserTrailPath");
+ if(oldTrail)oldTrail.setAttribute("points","");
  if(laserFinishTimer){clearTimeout(laserFinishTimer);laserFinishTimer=null;}
  if(viewerLaserFrame){cancelAnimationFrame(viewerLaserFrame);viewerLaserFrame=null;}
  if(!photo||!avatar){
@@ -900,6 +904,9 @@ function startLaser(){
  const head=document.getElementById("laserHead");
  const bar=document.getElementById("laserGantryBar");
  const photo=document.getElementById("laserPhoto");
+ // Start every idle/manual sample on a clean sheet.
+ const oldTrail=document.getElementById("laserTrailPath");
+ if(oldTrail)oldTrail.setAttribute("points","");
  stage.classList.add("scanning","laser-active");
  if(headMotion){headMotion.cancel();headMotion=null;}
  if(barMotion){barMotion.cancel();barMotion=null;}
