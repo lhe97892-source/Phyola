@@ -328,6 +328,7 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 #woodPlaque:after{display:none!important}
 #laserPhoto{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:2!important;display:none;filter:none!important}
 #laserPhoto.laser-drawing{animation:none!important}
+#laserEngravedName{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:7px 5px;background:linear-gradient(transparent,#07111ddd);color:#fff;font-weight:800;font-size:14px;line-height:1.2;text-align:center;text-shadow:0 0 4px #00dfff,0 1px 3px #000;overflow-wrap:anywhere;pointer-events:none}
 </style>
 </head>
 <body>
@@ -545,7 +546,7 @@ function showLaser(name,avatar){
  }
  photo.onload=()=>{
   const width=plaque.clientWidth, height=plaque.clientHeight;
-  photo.style.display="block";
+  photo.style.setProperty("display","block","important");
   photo.style.opacity="1";
   photo.style.clipPath="inset(0 0 100% 0)";
   photo.style.filter="none";
@@ -587,11 +588,15 @@ function showLaser(name,avatar){
   viewerLaserFrame=requestAnimationFrame(tick);
  };
  photo.onerror=()=>{
-  photo.style.display="none";
+  photo.style.setProperty("display","none","important");
   status("Viewer ဓာတ်ပုံကို မဖွင့်နိုင်ပါ။");
   if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
  };
- photo.style.display="block";
+ photo.style.setProperty("display","block","important");
+ let namePlate=document.getElementById("laserEngravedName");
+ if(!namePlate){namePlate=document.createElement("div");namePlate.id="laserEngravedName";plaque.appendChild(namePlate);}
+ namePlate.textContent=name;
+ namePlate.style.opacity="1";
  photo.src=avatar;
 }
 
