@@ -443,6 +443,18 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
  box-shadow:0 3px 14px #0009!important;
 }
 
+
+/* LIVE hearts and gift gallery */
+.support-panel{margin:14px 0;padding:14px;border:1px solid #6547a8;border-radius:16px;background:linear-gradient(145deg,#21133e,#101a32);text-align:center}
+.heart-prompt{display:flex;align-items:center;justify-content:center;gap:9px;color:#ffd8ee;font-size:17px;font-weight:800;flex-wrap:wrap}
+.heart-prompt .heart{font-size:30px;filter:drop-shadow(0 0 8px #ff4b9b)}
+.gift-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+.gift-item{padding:10px 3px;border:1px solid #526184;border-radius:12px;background:#0b1428;min-width:0}
+.gift-item .gift-icon{display:block;font-size:29px;line-height:1.4}
+.gift-item b{display:block;font-size:12px;color:#fff;overflow-wrap:anywhere}
+.gift-note{margin:14px 0 2px;color:#ffe3a8;font-size:16px;font-weight:800}
+@media(max-width:380px){.gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -486,6 +498,27 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 <button class="secondary" onclick="stopLaser()">ရပ်ရန်</button>
 </div>
 <p class="small">Viewer ပုံရရှိလာပါက ဒီစင်ပေါ်တွင် ပြသမည်။</p>
+</div>
+
+
+<div class="support-panel">
+  <div class="heart-prompt"><span class="heart">💗</span><span>အသဲလေးတွေနိုပ်ပေးသွားပါ</span></div>
+  <h3 style="margin:18px 0 6px;color:#ffd88b">🎁 LIVE လက်ဆောင်များ</h3>
+  <div class="gift-grid" aria-label="LIVE လက်ဆောင်ပုံစံများ">
+    <div class="gift-item"><span class="gift-icon">🌹</span><b>နှင်းဆီ</b></div>
+    <div class="gift-item"><span class="gift-icon">🫰</span><b>Finger Heart</b></div>
+    <div class="gift-item"><span class="gift-icon">💐</span><b>ပန်းစည်း</b></div>
+    <div class="gift-item"><span class="gift-icon">🎂</span><b>ကိတ်မုန့်</b></div>
+    <div class="gift-item"><span class="gift-icon">🍩</span><b>ဒိုးနတ်</b></div>
+    <div class="gift-item"><span class="gift-icon">🎮</span><b>Game</b></div>
+    <div class="gift-item"><span class="gift-icon">🕶️</span><b>မျက်မှန်</b></div>
+    <div class="gift-item"><span class="gift-icon">👑</span><b>သရဖူ</b></div>
+    <div class="gift-item"><span class="gift-icon">💎</span><b>စိန်</b></div>
+    <div class="gift-item"><span class="gift-icon">🚗</span><b>ကား</b></div>
+    <div class="gift-item"><span class="gift-icon">🦁</span><b>ခြင်္သေ့</b></div>
+    <div class="gift-item"><span class="gift-icon">🌌</span><b>Universe</b></div>
+  </div>
+  <p class="gift-note">🎁 လက်ဆောင်လေးတွေပေးလိုရတယ်နော်</p>
 </div>
 
 <div class="card">
