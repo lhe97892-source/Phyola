@@ -444,6 +444,45 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 }
 
 
+/* Side-by-side laser canvas and gift shelf: never cover the drawing surface */
+.laser-layout{
+ display:grid;
+ grid-template-columns: minmax(145px, 190px) minmax(0,1fr);
+ gap:12px;
+ align-items:start;
+}
+.laser-work-area{min-width:0}
+.laser-work-area #laserStage{margin-left:auto!important;margin-right:auto!important}
+.laser-layout .support-panel{
+ position:relative;
+ z-index:1;
+ min-width:0;
+ margin:0;
+ padding:10px 8px;
+ text-align:center;
+}
+.laser-layout .heart-prompt{font-size:14px;gap:5px}
+.laser-layout .heart-prompt .heart{font-size:25px}
+.laser-layout .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.laser-layout .gift-item{padding:7px 2px}
+.laser-layout .gift-item .gift-icon{font-size:23px}
+.laser-layout .gift-item b{font-size:10px}
+.laser-layout .gift-note{font-size:12px;line-height:1.45}
+@media(max-width:600px){
+ .laser-layout{grid-template-columns:minmax(88px,28%) minmax(0,1fr);gap:6px}
+ .laser-layout .support-panel{padding:7px 4px}
+ .laser-layout .heart-prompt{font-size:11px}
+ .laser-layout .heart-prompt .heart{font-size:21px}
+ .laser-layout .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .laser-layout .gift-item .gift-icon{font-size:19px}
+ .laser-layout .gift-item b{font-size:9px}
+ .laser-layout .gift-note{font-size:10px}
+ .laser-work-area #laserStage{width:100%!important}
+}
+@media(min-width:601px) and (max-width:900px){
+ .laser-layout{grid-template-columns:150px minmax(0,1fr);gap:9px}
+}
+
 /* LIVE hearts and gift gallery */
 .support-panel{margin:14px 0;padding:14px;border:1px solid #6547a8;border-radius:16px;background:linear-gradient(145deg,#21133e,#101a32);text-align:center}
 .heart-prompt{display:flex;align-items:center;justify-content:center;gap:9px;color:#ffd8ee;font-size:17px;font-weight:800;flex-wrap:wrap}
@@ -479,6 +518,28 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 <div class="actions" style="margin:8px 0">
 <button id="laserExpandBtn" type="button" onclick="toggleLaserExpand()">⛶ မျက်နှာပြင်ချဲ့ရန်</button>
 </div>
+
+<div class="laser-layout">
+<div class="support-panel">
+  <div class="heart-prompt"><span class="heart">💗</span><span>အသဲလေးတွေနိုပ်ပေးသွားပါ</span></div>
+  <h3 style="margin:18px 0 6px;color:#ffd88b">🎁 LIVE လက်ဆောင်များ</h3>
+  <div class="gift-grid" aria-label="LIVE လက်ဆောင်ပုံစံများ">
+    <div class="gift-item"><span class="gift-icon">🌹</span><b>နှင်းဆီ</b></div>
+    <div class="gift-item"><span class="gift-icon">🫰</span><b>Finger Heart</b></div>
+    <div class="gift-item"><span class="gift-icon">💐</span><b>ပန်းစည်း</b></div>
+    <div class="gift-item"><span class="gift-icon">🎂</span><b>ကိတ်မုန့်</b></div>
+    <div class="gift-item"><span class="gift-icon">🍩</span><b>ဒိုးနတ်</b></div>
+    <div class="gift-item"><span class="gift-icon">🎮</span><b>Game</b></div>
+    <div class="gift-item"><span class="gift-icon">🕶️</span><b>မျက်မှန်</b></div>
+    <div class="gift-item"><span class="gift-icon">👑</span><b>သရဖူ</b></div>
+    <div class="gift-item"><span class="gift-icon">💎</span><b>စိန်</b></div>
+    <div class="gift-item"><span class="gift-icon">🚗</span><b>ကား</b></div>
+    <div class="gift-item"><span class="gift-icon">🦁</span><b>ခြင်္သေ့</b></div>
+    <div class="gift-item"><span class="gift-icon">🌌</span><b>Universe</b></div>
+  </div>
+  <p class="gift-note">🎁 လက်ဆောင်လေးတွေပေးလိုရတယ်နော်</p>
+</div>
+<div class="laser-work-area">
 <div id="laserStage" class="scanning">
 <div id="laserWorkBed" aria-hidden="true"></div>
 <div id="laserGantryBar" aria-hidden="true"></div>
@@ -499,27 +560,11 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 </div>
 <p class="small">Viewer ပုံရရှိလာပါက ဒီစင်ပေါ်တွင် ပြသမည်။</p>
 </div>
-
-
-<div class="support-panel">
-  <div class="heart-prompt"><span class="heart">💗</span><span>အသဲလေးတွေနိုပ်ပေးသွားပါ</span></div>
-  <h3 style="margin:18px 0 6px;color:#ffd88b">🎁 LIVE လက်ဆောင်များ</h3>
-  <div class="gift-grid" aria-label="LIVE လက်ဆောင်ပုံစံများ">
-    <div class="gift-item"><span class="gift-icon">🌹</span><b>နှင်းဆီ</b></div>
-    <div class="gift-item"><span class="gift-icon">🫰</span><b>Finger Heart</b></div>
-    <div class="gift-item"><span class="gift-icon">💐</span><b>ပန်းစည်း</b></div>
-    <div class="gift-item"><span class="gift-icon">🎂</span><b>ကိတ်မုန့်</b></div>
-    <div class="gift-item"><span class="gift-icon">🍩</span><b>ဒိုးနတ်</b></div>
-    <div class="gift-item"><span class="gift-icon">🎮</span><b>Game</b></div>
-    <div class="gift-item"><span class="gift-icon">🕶️</span><b>မျက်မှန်</b></div>
-    <div class="gift-item"><span class="gift-icon">👑</span><b>သရဖူ</b></div>
-    <div class="gift-item"><span class="gift-icon">💎</span><b>စိန်</b></div>
-    <div class="gift-item"><span class="gift-icon">🚗</span><b>ကား</b></div>
-    <div class="gift-item"><span class="gift-icon">🦁</span><b>ခြင်္သေ့</b></div>
-    <div class="gift-item"><span class="gift-icon">🌌</span><b>Universe</b></div>
-  </div>
-  <p class="gift-note">🎁 လက်ဆောင်လေးတွေပေးလိုရတယ်နော်</p>
 </div>
+</div>
+
+
+
 
 <div class="card">
 <h2>👥 LIVE ကြည့်သူများ</h2>
