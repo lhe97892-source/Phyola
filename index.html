@@ -1020,6 +1020,25 @@ html,body{min-height:100%;overscroll-behavior:none}
  <audio id="danceMusic" controls style="width:100%;margin-top:8px"></audio>
  <p class="small">သီချင်းဖိုင်ကို ကိုယ်တိုင်ရွေးပြီး Play နှိပ်ပါ။</p>
 </div>
+<div style="margin-top:14px;padding:12px;border:1px solid #36dfff;border-radius:12px;background:#07172b">
+ <label class="small" for="youtubeMusicUrl">▶️ YouTube သီချင်းလင့်ခ် ထည့်ရန်</label>
+ <input id="youtubeMusicUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." style="width:100%;margin:8px 0;padding:12px;border-radius:9px">
+ <div class="actions">
+  <button type="button" onclick="playYouTubeMusic()">▶️ YouTube သီချင်းဖွင့်မည်</button>
+  <button type="button" class="secondary" onclick="pauseYouTubeMusic()">Ⅱ ခဏရပ်မည်</button>
+ </div>
+ <div id="youtubePlayer" style="width:100%;max-width:560px;margin:10px auto 0;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+ <div class="small" style="margin-top:10px">သီချင်းအမြန်နှုန်း</div>
+ <div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(0.5)">0.5× နှေး</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(0.75)">0.75×</button>
+  <button type="button" onclick="setYouTubeSpeed(1)">1× ပုံမှန်</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(1.25)">1.25×</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(1.5)">1.5× မြန်</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(2)">2× အမြန်</button>
+ </div>
+ <div id="youtubeMusicStatus" class="small" style="margin-top:8px">YouTube လင့်ခ်ထည့်ပြီး ဖွင့်နိုင်ပါပြီ။</div>
+</div>
 </div>
 
 <div class="card">
@@ -1556,6 +1575,61 @@ function loadDanceMusic(event){
  player.src=danceMusicUrl;
  player.load();
  document.getElementById("danceStatus").textContent="🎶 သီချင်းအဆင်သင့်ဖြစ်ပါပြီ — Play နှိပ်ပါ";
+}
+
+
+// YouTube embedded music player (plays only after the user taps Play).
+let streamHubYTPlayer=null;
+let streamHubYTReady=false;
+let streamHubYTVideoId="";
+(function loadStreamHubYouTubeAPI(){
+ if(document.querySelector('script[data-streamhub-youtube-api]'))return;
+ const tag=document.createElement("script");
+ tag.src="https://www.youtube.com/iframe_api";
+ tag.async=true;
+ tag.dataset.streamhubYoutubeApi="1";
+ document.head.appendChild(tag);
+})();
+window.onYouTubeIframeAPIReady=function(){streamHubYTReady=true;};
+function extractYouTubeId(raw){
+ try{
+  const u=new URL(String(raw||"").trim());
+  let id="";
+  if(u.hostname==="youtu.be"||u.hostname.endsWith(".youtu.be"))id=u.pathname.split("/").filter(Boolean)[0]||"";
+  else if(u.hostname.includes("youtube.com")){
+   id=u.searchParams.get("v")||"";
+   if(!id){const p=u.pathname.split("/").filter(Boolean);const k=p.findIndex(x=>["embed","shorts","live"].includes(x));if(k>=0)id=p[k+1]||"";}
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";
+ }catch(e){return "";}
+}
+function playYouTubeMusic(){
+ const input=document.getElementById("youtubeMusicUrl");
+ const status=document.getElementById("youtubeMusicStatus");
+ const id=extractYouTubeId(input&&input.value);
+ if(!id){status.textContent="မှန်ကန်တဲ့ YouTube သီချင်းလင့်ခ် ထည့်ပေးပါ။";return;}
+ if(!window.YT||!window.YT.Player){status.textContent="YouTube ဖွင့်စနစ် ပြင်ဆင်နေပါတယ်။ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။";return;}
+ streamHubYTVideoId=id;
+ if(!streamHubYTPlayer){
+  streamHubYTPlayer=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:id,
+   playerVars:{playsinline:1,rel:0},
+   events:{onReady:function(e){e.target.playVideo();status.textContent="🎵 YouTube သီချင်း ဖွင့်နေပါပြီ။";},
+    onStateChange:function(e){if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 သီချင်းဖွင့်နေပါသည်";else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ သီချင်းခဏရပ်ထားသည်";},
+    onError:function(){status.textContent="ဒီဗီဒီယိုကို Embed ဖြင့် ဖွင့်ခွင့်မရှိပါ။ အခြား YouTube လင့်ခ် စမ်းပါ။";}}
+  });
+ }else{
+  streamHubYTPlayer.loadVideoById(id);
+  status.textContent="🎵 YouTube သီချင်း ဖွင့်နေပါပြီ။";
+ }
+}
+function pauseYouTubeMusic(){
+ if(streamHubYTPlayer&&typeof streamHubYTPlayer.pauseVideo==="function")streamHubYTPlayer.pauseVideo();
+}
+function setYouTubeSpeed(rate){
+ const status=document.getElementById("youtubeMusicStatus");
+ if(!streamHubYTPlayer||typeof streamHubYTPlayer.setPlaybackRate!=="function"){status.textContent="အရင်ဆုံး YouTube သီချင်းကို ဖွင့်ပါ။";return;}
+ streamHubYTPlayer.setPlaybackRate(rate);
+ status.textContent="သီချင်းအမြန်နှုန်း "+rate+"× သို့ ပြောင်းထားပါသည်။";
 }
 
 </script>
