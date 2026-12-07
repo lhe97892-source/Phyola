@@ -324,10 +324,12 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 #laserStage .small:first-of-type{color:#59636d!important}
 
 /* Viewer photo laser: preserve the original full-colour profile picture */
-#woodPlaque{background:#fff!important;border:7px solid #e9edf2!important;box-shadow:0 8px 14px #000c,inset 0 0 0 1px #d8dfe8!important}
+/* Natural black-ink portrait engraving on clean white paper */
+#woodPlaque{background:#fff!important;border:7px solid #edf0f3!important;box-shadow:0 8px 14px #0008,inset 0 0 0 1px #d8dfe8!important}
 #woodPlaque:after{display:none!important}
-#laserPhoto{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:2!important;display:none;filter:none!important}
+#laserPhoto{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;z-index:2!important;display:none;filter:grayscale(1) contrast(1.55) brightness(1.08)!important}
 #laserPhoto.laser-drawing{animation:none!important}
+#laserEngravedName{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:7px 5px;background:linear-gradient(transparent,#ffffffef 42%);color:#111!important;font-weight:800;font-size:14px;line-height:1.2;text-align:center;text-shadow:none!important;overflow-wrap:anywhere;pointer-events:none}
 #laserEngravedName{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:7px 5px;background:linear-gradient(transparent,#07111ddd);color:#fff;font-weight:800;font-size:14px;line-height:1.2;text-align:center;text-shadow:0 0 4px #00dfff,0 1px 3px #000;overflow-wrap:anywhere;pointer-events:none}
 </style>
 </head>
@@ -549,7 +551,7 @@ function showLaser(name,avatar){
   photo.style.setProperty("display","block","important");
   photo.style.opacity="1";
   photo.style.clipPath="inset(0 0 100% 0)";
-  photo.style.filter="none";
+  photo.style.filter="grayscale(1) contrast(1.55) brightness(1.08)";
   photo.style.objectFit="cover";
   stage.classList.add("scanning","laser-active");
   const start=performance.now(), duration=14000;
