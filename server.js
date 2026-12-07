@@ -43,26 +43,42 @@ const greetedMembers = new Set();
 function getAvatarUrl(user = {}, event = {}) {
   const found = [];
   const seen = new Set();
+  const directKeys = [
+    'avatarUrl', 'profilePictureUrl', 'profile_picture_url',
+    'profilePicture', 'avatarLarger', 'avatarLarge',
+    'avatarMedium', 'avatarThumb', 'avatarThumbUrl'
+  ];
 
   function scan(value, imageContext = false, depth = 0) {
-    if (!value || depth > 7) return;
+    if (value == null || depth > 9) return;
     if (typeof value === 'string') {
-      if (imageContext && /^https:\/\//i.test(value)) found.push(value);
+      const url = value.replace(/\\u002F/g, '/').replace(/\\\\\//g, '/');
+      if (imageContext && /^https?:\\/\\//i.test(url)) found.push(url);
       return;
     }
     if (typeof value !== 'object' || seen.has(value)) return;
     seen.add(value);
 
+    if (Array.isArray(value)) {
+      for (const item of value) scan(item, imageContext, depth + 1);
+      return;
+    }
+
     for (const [key, child] of Object.entries(value)) {
-      const imageKey = /avatar|profile.?picture|picture|url.?list|uri/i.test(key);
+      const imageKey = /avatar|profile.?picture|picture|image|url.?list|uri/i.test(key);
       scan(child, imageContext || imageKey, depth + 1);
     }
   }
 
-  // TikTok may place the photo on the user, userDetails, or event object.
-  scan(user);
-  scan(event);
-  return found.find(url => /^https:\/\//i.test(url)) || '';
+  for (const source of [user, event]) {
+    if (!source || typeof source !== 'object') continue;
+    for (const key of directKeys) {
+      if (source[key] != null) scan(source[key], true, 0);
+    }
+    scan(source);
+  }
+
+  return found.find(url => /^https?:\\/\\//i.test(url)) || '';
 }
 
 const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamHub TikTok Bridge</title>
@@ -603,7 +619,7 @@ connection.on('error', (e) => {
 
 // Listen by the documented event name so the join event is not missed
 // if the package's enum export changes between compatible versions.
-connection.on('member', (event) => {
+connection.on(WebcastEvent.MEMBER, (event) => {
   console.log('TIKTOK MEMBER EVENT:', JSON.stringify(event));
 
   // Connector versions can expose the viewer either at event.user
@@ -625,7 +641,7 @@ connection.on('member', (event) => {
     event?.displayId || memberId
   ).trim();
 
-  console.log('TIKTOK VIEWER JOIN DETECTED:', memberId);
+  console.log('TIKTOK VIEWER JOIN DETECTED:', memberId, 'avatar:', avatarUrl ? 'found' : 'missing');
 
   broadcast({
     type: 'member',
