@@ -80,7 +80,7 @@
 #laserTrail{position:absolute;inset:0;width:100%;height:100%;z-index:6;overflow:visible;pointer-events:none}
 #laserTrailPath{fill:none;stroke:#00e5ff;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;opacity:1;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #00e5ff) drop-shadow(0 0 17px #7b4dff)}
 @keyframes laserPaintFill{0%{fill-opacity:0}100%{fill-opacity:.58}}
-@keyframes laserPaintStroke{0%{stroke-dashoffset:var(--paint-length);opacity:.15}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes laserPaintStroke{0%{stroke-dashoffset:var(--paint-length);opacity:0}100%{stroke-dashoffset:0;opacity:1}}
 
 #laserScanLine{
  position:absolute;z-index:7;display:none;left:50%;top:150px;
@@ -1301,12 +1301,27 @@ function startLaser(){
     fill.setAttribute("fill","url(#laserArtGradient)");
     fill.setAttribute("fill-opacity","0");
     fill.style.animation="laserPaintFill 3.2s ease-out 16s forwards";
-    fill.setAttribute("stroke",artColors[2]);
-    fill.setAttribute("stroke-width","2.8");
-    fill.setAttribute("stroke-linejoin","round");
+    fill.setAttribute("stroke","none");
     fill.setAttribute("filter","url(#laserArtGlow)");
     trailSvg.insertBefore(fill,trailLine);
-    // Add individually colored inner details so each finished artwork reads clearly.
+    // The outer contour is also revealed by the moving laser; no finished outline is shown upfront.
+    const contour=document.createElementNS(svgNS,"path");
+    contour.setAttribute("class","laser-art-fill");
+    contour.setAttribute("d",portraitStrokes[0]);
+    contour.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
+    contour.setAttribute("fill","none");
+    contour.setAttribute("stroke","url(#laserArtGradient)");
+    contour.setAttribute("stroke-width","3.2");
+    contour.setAttribute("stroke-linecap","round");
+    contour.setAttribute("stroke-linejoin","round");
+    contour.setAttribute("filter","url(#laserArtGlow)");
+    const contourLength=contour.getTotalLength();
+    contour.style.setProperty("--paint-length",contourLength);
+    contour.setAttribute("stroke-dasharray",contourLength);
+    contour.setAttribute("stroke-dashoffset",contourLength);
+    contour.style.animation="laserPaintStroke 4.8s ease-in-out 0s forwards";
+    trailSvg.insertBefore(contour,trailLine);
+    // Inner details appear one after another, following the laser's drawing sequence.
     portraitStrokes.slice(1).forEach((d,index)=>{
      const detail=document.createElementNS(svgNS,"path");
      detail.setAttribute("class","laser-art-fill");
@@ -1318,7 +1333,7 @@ function startLaser(){
      detail.setAttribute("stroke-linecap","round");
      detail.setAttribute("stroke-linejoin","round");
      detail.setAttribute("filter","url(#laserArtGlow)");
-     detail.setAttribute("opacity","0.15");
+     detail.setAttribute("opacity","0");
      const detailLength=detail.getTotalLength();
      detail.style.setProperty("--paint-length",detailLength);
      detail.setAttribute("stroke-dasharray",detailLength);
@@ -1328,7 +1343,7 @@ function startLaser(){
      depth.setAttribute("class","laser-art-fill");
      depth.setAttribute("stroke",artColors[0]);
      depth.setAttribute("stroke-width",index%3===0?"5.2":"4.2");
-     depth.setAttribute("opacity","0.12");
+     depth.setAttribute("opacity","0");
      depth.setAttribute("transform","translate("+(bedLeft+1.5)+" "+(bedTop+1.8)+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
      depth.style.animation="laserPaintStroke 3.1s ease-in-out "+(index*1.8)+"s forwards";
      depth.setAttribute("stroke-dasharray",detailLength);
