@@ -1055,7 +1055,7 @@ function startIdleEngraving(){
   photo.style.transition="none";photo.style.transform="none";
   photo.style.filter="grayscale(1) contrast(1.55) brightness(.78)";
   photo.style.clipPath="inset(0 0 100% 0)";
-  const start=performance.now(),duration=18000;
+  let start=performance.now();const duration=18000;
   stage.classList.add("scanning","laser-active");
   const tick=(now)=>{
    if(laserQueueRunning || laserQueue.length>0){
@@ -1080,9 +1080,12 @@ function startIdleEngraving(){
    const bar=document.getElementById("laserGantryBar");if(bar)bar.style.left="38px";
    if(p<1)viewerLaserFrame=requestAnimationFrame(tick);
    else{
-    viewerLaserFrame=null;stage.classList.remove("scanning","laser-active");
+    // No viewers: reset the reveal and continuously engrave the same sample portrait again.
     if(beam)beam.style.opacity="0";if(sparks)sparks.style.opacity="0";if(smoke)smoke.style.opacity="0";
     head.style.left="32px";head.style.top="20px";
+    photo.style.clipPath="inset(0 0 100% 0)";
+    start=performance.now();
+    viewerLaserFrame=requestAnimationFrame(tick);
    }
   };
   viewerLaserFrame=requestAnimationFrame(tick);
