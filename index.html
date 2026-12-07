@@ -154,6 +154,31 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
  background:repeating-linear-gradient(0deg,#3c1c0d18 0 1px,transparent 1px 4px);
  mix-blend-mode:multiply;
 }
+/* Align the engraving image, scan path and laser head on the same wooden work area */
+#woodPlaque{width:min(70vw,230px);height:174px}
+#laserPhoto{z-index:1}
+#laserScanLine{
+ z-index:4;left:50%;top:0;width:min(70vw,230px);height:2px;
+ transform:translateX(-50%);opacity:0;
+}
+#laserStage.laser-active #laserScanLine{
+ display:block;opacity:1;animation:plaqueScan 5.1s linear forwards;
+}
+@keyframes plaqueScan{
+ 0%{top:0}
+ 100%{top:174px}
+}
+#laserBeam{
+ z-index:9;left:0;top:0;width:3px;height:0;
+ transform:none;opacity:0;
+}
+#laserStage.laser-active #laserBeam{
+ display:block!important;opacity:1;animation:none;
+}
+#laserBeam:after{display:none}
+#laserHead{z-index:10}
+#laserGantryBar{z-index:5}
+
 #laserPhoto{
  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;
  display:none;margin:0;opacity:.9;mix-blend-mode:multiply;
@@ -366,23 +391,44 @@ function startLaser(){
  if(barMotion){barMotion.cancel();barMotion=null;}
  if(laserFinishTimer)clearTimeout(laserFinishTimer);
  head.style.display="block";
- const maxLeft=Math.max(32,stage.clientWidth-head.offsetWidth-32);
- const maxTop=Math.max(34,Math.min(105,stage.clientHeight-245));
- const rows=[30,Math.round(maxTop*.55),maxTop];
+ const plaque=document.getElementById("woodPlaque");
+ const beam=document.getElementById("laserBeam");
+ const plaqueRect=plaque.getBoundingClientRect();
+ const stageRect=stage.getBoundingClientRect();
+ const headWidth=head.offsetWidth;
+ const headHeight=head.offsetHeight;
+ // Move the head across the actual plaque bounds, not across the whole stage.
+ const leftStart=Math.round(plaqueRect.left-stageRect.left+(plaqueRect.width-headWidth)/2);
+ const leftEnd=leftStart;
+ const topStart=Math.round(plaqueRect.top-stageRect.top+8);
+ const topEnd=Math.round(plaqueRect.top-stageRect.top+plaqueRect.height-headHeight-8);
+ const rows=Array.from({length:7},(_,i)=>topStart+(topEnd-topStart)*i/6);
  const path=[];
  rows.forEach((y,index)=>{
-  if(index===0)path.push({left:"32px",top:y+"px"});
-  path.push({left:maxLeft+"px",top:y+"px"});
-  if(index<rows.length-1)path.push({left:maxLeft+"px",top:rows[index+1]+"px"});
-  if(index<rows.length-1)path.push({left:"32px",top:rows[index+1]+"px"});
+  const x=(index%2===0)?leftStart:leftEnd;
+  path.push({left:x+"px",top:y+"px"});
  });
  if(typeof head.animate==="function"){
   headMotion=head.animate(path,{duration:5100,iterations:1,easing:"linear",fill:"forwards"});
   if(bar)barMotion=bar.animate(
-   rows.map(y=>({top:(y+4)+"px"})),
+   [{top:(topStart+4)+"px"},{top:(topEnd+4)+"px"}],
    {duration:5100,iterations:1,easing:"linear",fill:"forwards"}
   );
  }
+ // Beam remains attached to the laser head's focal point on the plaque.
+ const syncBeam=()=>{
+  if(!beam)return;
+  const hr=head.getBoundingClientRect();
+  const sr=stage.getBoundingClientRect();
+  const px=hr.left-sr.left+hr.width/2;
+  const py=hr.top-sr.top+hr.height+8;
+  const plaqueBottom=plaqueRect.bottom-sr.top;
+  beam.style.left=Math.round(px-1.5)+"px";
+  beam.style.top=Math.round(py)+"px";
+  beam.style.height=Math.max(0,Math.round(plaqueBottom-py))+"px";
+ };
+ syncBeam();
+ const beamTimer=setInterval(()=>{if(!stage.classList.contains("laser-active")){clearInterval(beamTimer);return;}syncBeam();},30);
  if(photo.src && photo.style.display!=="none"){
   photo.classList.remove("laser-drawing");
   void photo.offsetWidth;
@@ -390,6 +436,7 @@ function startLaser(){
  }
  laserFinishTimer=setTimeout(()=>{
   stage.classList.remove("scanning","laser-active");
+  if(beam){beam.style.height="0px";beam.style.opacity="0";}
   if(headMotion){headMotion.cancel();headMotion=null;}
   if(barMotion){barMotion.cancel();barMotion=null;}
   head.style.left="32px";head.style.top="30px";
