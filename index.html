@@ -416,9 +416,16 @@ function status(t){
 async function connectLive(){
  const username=document.getElementById("username").value.trim().replace(/^@/,"");
  if(!username){status("TikTok Username ထည့်ပါ။");return}
+ // GitHub Pages cannot send the Render login cookie or call its protected API.
+ // Move to the authenticated, same-origin Render copy of the studio first.
+ if(location.origin!==BRIDGE){
+  status("လုံခြုံသော Bridge သို့ သွားနေပါသည်...");
+  window.location.href=BRIDGE+"/login?tiktok="+encodeURIComponent(username);
+  return;
+ }
  status("ချိတ်ဆက်နေပါသည်...");
  try{
-  const r=await fetch(BRIDGE+"/connect",{
+  const r=await fetch("/connect",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({username})
