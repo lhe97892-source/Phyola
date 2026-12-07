@@ -63,10 +63,10 @@
  z-index:4;
  display:none;
  left:50%;
- top:96px;
+ top:78px;
  transform:translateX(-50%);
  width:4px;
- height:190px;
+ height:210px;
  border-radius:50%;
  background:linear-gradient(180deg,#ffffff 0%,#b8ffff 12%,#00eaff 45%,#00aaff44 100%);
  box-shadow:0 0 5px 2px #00faff,0 0 16px 6px #00bfff,0 0 28px 10px #008cff88;
@@ -93,6 +93,32 @@
  from{opacity:.55}
  to{opacity:1}
 }
+/* Moving X/Y gantry and continuous visible laser beam */
+#laserGantryBar{
+ position:absolute;z-index:5;left:31px;right:31px;top:24px;height:11px;
+ border:2px solid #e2eaf0;border-radius:4px;
+ background:linear-gradient(180deg,#f7fbff 0%,#aebdca 25%,#53697b 55%,#e0e8ee 78%,#263a4d 100%);
+ box-shadow:0 3px 8px #000c,0 0 8px #9edfff88,inset 0 2px 3px #fff;
+ pointer-events:none;
+}
+#laserHead{will-change:left,top}
+#laserStage.laser-active #laserBeam{
+ display:block!important;opacity:1;
+ animation:beamPulse .22s ease-in-out infinite alternate;
+}
+#laserBeam:after{
+ content:"";position:absolute;left:50%;bottom:-4px;width:12px;height:12px;
+ transform:translateX(-50%);border-radius:50%;
+ background:#fff;box-shadow:0 0 7px 4px #00faff,0 0 20px 9px #00aaff;
+}
+#laserStage.laser-active #laserScanLine{
+ display:block;animation:none;
+}
+#laserPhoto.laser-drawing{
+ clip-path:inset(0 0 100% 0);
+ animation:photoEngrave 5.1s linear forwards;
+}
+
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080d1b;color:white;font-family:system-ui,sans-serif}
 header{text-align:center;padding:12px}
@@ -147,6 +173,7 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 <h2>⚡ LASER LIVE STUDIO</h2>
 <div id="laserStage" class="scanning">
 <div id="laserWorkBed" aria-hidden="true"></div>
+<div id="laserGantryBar" aria-hidden="true"></div>
 <div id="laserRailLeft" aria-hidden="true"></div><div id="laserRailRight" aria-hidden="true"></div>
 <div id="laserHead"><div id="laserBeam"></div></div>
  <div id="laserLine"></div>
@@ -304,21 +331,32 @@ function showComment(d){
  }
 }
 
-let headMotion=null,laserFinishTimer=null;
+let headMotion=null,barMotion=null,laserFinishTimer=null;
 function startLaser(){
  const stage=document.getElementById("laserStage");
  const head=document.getElementById("laserHead");
+ const bar=document.getElementById("laserGantryBar");
  const photo=document.getElementById("laserPhoto");
  stage.classList.add("scanning","laser-active");
  if(headMotion){headMotion.cancel();headMotion=null;}
+ if(barMotion){barMotion.cancel();barMotion=null;}
  if(laserFinishTimer)clearTimeout(laserFinishTimer);
  head.style.display="block";
- head.style.left="32px";
  const maxLeft=Math.max(32,stage.clientWidth-head.offsetWidth-32);
+ const maxTop=Math.max(34,Math.min(105,stage.clientHeight-245));
+ const rows=[30,Math.round(maxTop*.55),maxTop];
+ const path=[];
+ rows.forEach((y,index)=>{
+  if(index===0)path.push({left:"32px",top:y+"px"});
+  path.push({left:maxLeft+"px",top:y+"px"});
+  if(index<rows.length-1)path.push({left:maxLeft+"px",top:rows[index+1]+"px"});
+  if(index<rows.length-1)path.push({left:"32px",top:rows[index+1]+"px"});
+ });
  if(typeof head.animate==="function"){
-  headMotion=head.animate(
-   [{left:"32px"},{left:maxLeft+"px"}],
-   {duration:1650,iterations:3,direction:"alternate",easing:"linear"}
+  headMotion=head.animate(path,{duration:5100,iterations:1,easing:"linear",fill:"forwards"});
+  if(bar)barMotion=bar.animate(
+   rows.map(y=>({top:(y+4)+"px"})),
+   {duration:5100,iterations:1,easing:"linear",fill:"forwards"}
   );
  }
  if(photo.src && photo.style.display!=="none"){
@@ -329,15 +367,21 @@ function startLaser(){
  laserFinishTimer=setTimeout(()=>{
   stage.classList.remove("scanning","laser-active");
   if(headMotion){headMotion.cancel();headMotion=null;}
+  if(barMotion){barMotion.cancel();barMotion=null;}
+  head.style.left="32px";head.style.top="30px";
+  if(bar)bar.style.top="34px";
   photo.classList.remove("laser-drawing");
   photo.style.clipPath="inset(0 0 0 0)";
   laserFinishTimer=null;
- },5100);
+ },5150);
 }
 function stopLaser(){
  document.getElementById("laserStage").classList.remove("scanning","laser-active");
  if(headMotion){headMotion.cancel();headMotion=null;}
+ if(barMotion){barMotion.cancel();barMotion=null;}
  if(laserFinishTimer){clearTimeout(laserFinishTimer);laserFinishTimer=null;}
+ document.getElementById("laserHead").style.top="30px";
+ const bar=document.getElementById("laserGantryBar");if(bar)bar.style.top="34px";
  const photo=document.getElementById("laserPhoto");
  photo.classList.remove("laser-drawing");
  photo.style.clipPath="inset(0 0 0 0)";
