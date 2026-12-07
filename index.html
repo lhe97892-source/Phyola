@@ -1036,18 +1036,10 @@ function stopIdleEngraving(){
  if(idle)if(idle)idle.style.display="none";
 }
 function startIdleEngraving(){
- // Keep drawing a sample whenever no viewer portrait is waiting or being engraved.
- const draw=()=>{
-  if(laserQueueRunning || laserQueue.length>0)return;
-  document.getElementById("laserName").textContent="ကြည့်ရှုသူ မရှိသေးပါ — နမူနာပုံ အလိုအလျောက် ဆွဲနေသည်";
-  startLaser();
- };
- draw();
- if(idleTimer)clearInterval(idleTimer);
- idleTimer=setInterval(()=>{
-  if(!laserQueueRunning && laserQueue.length===0)draw();
-  else stopIdleEngraving();
- },20500);
+ if(idleTimer){clearInterval(idleTimer);idleTimer=null;}
+ if(!laserQueueRunning && laserQueue.length===0){
+  document.getElementById("laserName").textContent="ကြည့်ရှုသူ ဝင်လာပါက ဓာတ်ပုံနှင့် နာမည်ကို လေဆာဆွဲပေးမည်";
+ }
 }
 let viewerLaserFrame=null;
 function showLaser(name,avatar){
@@ -1206,257 +1198,22 @@ function loadReferenceLaserImage(event){
  photo.src=referenceLaserObjectUrl;
 }
 function startLaser(){
+ // No preset dragon, lion, rose, butterfly, or human sample artwork.
+ // Keep the engraving bed clear until an actual LIVE viewer arrives.
  const stage=document.getElementById("laserStage");
- const head=document.getElementById("laserHead");
- const bar=document.getElementById("laserGantryBar");
+ stage.classList.remove("scanning","laser-active");
  const photo=document.getElementById("laserPhoto");
- // Start every idle/manual sample on a clean sheet.
- const oldTrail=document.getElementById("laserTrailPath");
- if(oldTrail)oldTrail.setAttribute("points","");
- stage.classList.add("scanning","laser-active");
- if(headMotion){headMotion.cancel();headMotion=null;}
- if(barMotion){barMotion.cancel();barMotion=null;}
- if(laserFinishTimer)clearTimeout(laserFinishTimer);
- head.style.display="block";
- const plaque=document.getElementById("woodPlaque");
- const beam=document.getElementById("laserBeam");
- const plaqueRect=plaque.getBoundingClientRect();
- const stageRect=stage.getBoundingClientRect();
- const headWidth=head.offsetWidth;
- const headHeight=head.offsetHeight;
- // Trace a visible portrait outline on the paper instead of sweeping horizontally.
-  const bedLeft=plaqueRect.left-stageRect.left;
-  const bedTop=plaqueRect.top-stageRect.top;
-  const bedWidth=plaqueRect.width;
-  const bedHeight=plaqueRect.height;
-  const svgNS="http://www.w3.org/2000/svg";
-  const idleArtSets=[
-    {name:"🐉 နဂါးမင်း",speech:"အခု StreamHub Mya မှာ အံ့ဖွယ်နဂါးမင်းပုံကို လေဆာအလင်းတန်းတွေနဲ့ ရေးဆွဲပြသနေပါတယ်။ ဘယ်သူက နဂါးမင်းပုံကို ကြိုက်လဲ မိတ်ဆွေတို့ရေ။",strokes:[
-     "M35 120 C18 102 23 77 47 68 C59 63 69 66 80 72 C88 49 108 34 131 38 C150 40 165 53 173 72 C189 67 205 75 207 91 C209 108 192 118 176 113 C163 132 143 141 122 137 C104 134 91 123 82 108 C66 124 49 132 35 120 Z",
-     "M80 72 C68 55 66 39 74 25 C88 35 94 49 91 62 M108 42 C106 25 114 14 128 9 C133 24 130 36 122 42",
-     "M153 52 L169 35 L172 58 M179 83 Q192 77 199 86 Q190 95 179 91",
-     "M142 82 Q151 75 160 83 Q151 89 142 82 Z M149 82 L153 83",
-     "M121 101 Q140 111 157 101 M112 115 Q136 128 158 116",
-     "M83 108 Q63 145 38 151 M101 126 Q88 151 69 160 M162 119 Q178 140 201 143",
-     "M48 68 L35 49 L58 55 M61 75 L48 61 M176 113 L198 129 L174 132",
-     "M26 91 Q13 80 18 65 M31 104 Q13 111 10 126"
-    ]},
-    {name:"🔥 ရွှေရောင်ဖီးနစ်",speech:"ဒီတစ်ခါမှာတော့ ပြာပုံထဲကနေ ပြန်လည်မွေးဖွားလာတဲ့ ရွှေရောင်ဖီးနစ်ငှက်ကို လေဆာနဲ့ ဖန်တီးပြသနေပါတယ်။ တောင်ပံလှလှလေးတွေကို ကြည့်ရှုပေးပါဦးနော်။",strokes:[
-     "M115 143 C91 125 82 105 91 83 C99 65 112 52 115 25 C130 48 135 66 145 78 C160 96 151 124 115 143 Z",
-     "M107 87 C78 79 57 57 48 26 C77 36 96 51 108 71 C91 41 90 22 99 9 C119 31 123 52 119 72",
-     "M126 83 C151 56 177 43 205 43 C189 70 166 88 139 96 C171 80 193 82 216 96 C190 113 161 112 140 105",
-     "M104 101 C79 99 58 108 36 130 C66 132 88 122 107 111 M126 111 C146 128 168 137 195 134 C176 112 155 103 133 101",
-     "M115 25 Q105 13 109 5 M119 26 Q132 11 145 8 M113 143 Q95 158 78 165 M119 143 Q137 159 154 165",
-     "M108 80 Q115 91 123 80 M110 94 L120 100 L129 93"
-    ]},
-    {name:"🌹 နှင်းဆီပန်း",speech:"အခုတော့ ပန်းပွင့်တစ်ရွက်ချင်းစီကို အလင်းတန်းနဲ့ ဖော်ထုတ်နေတဲ့ နှင်းဆီပန်းလေးပါ။ ဒီပန်းလေးကို ဘယ်သူ့ကို လက်ဆောင်ပေးချင်လဲ မိတ်ဆွေတို့ရေ။",strokes:[
-     "M115 91 C89 78 88 52 109 42 C121 35 139 42 142 57 C158 40 181 51 176 70 C172 89 145 99 115 91 Z",
-     "M115 82 C101 68 108 54 121 55 C134 55 139 69 129 78 C144 74 151 62 145 51",
-     "M116 91 C110 117 109 139 115 164 M121 111 C136 116 150 108 160 96",
-     "M112 126 C88 104 69 111 67 130 C84 143 101 139 112 126 Z",
-     "M117 143 C136 124 157 128 164 146 C146 158 130 155 117 143 Z",
-     "M107 52 C94 42 91 30 99 20 C112 28 117 38 115 48 M145 52 C158 38 173 37 182 47 C170 59 157 62 145 58",
-     "M99 91 Q83 81 77 66 M134 92 Q151 91 163 80"
-    ]},
-    {name:"🦋 အလင်းလိပ်ပြာ",speech:"အခု StreamHub Mya ရဲ့ လေဆာစင်ပေါ်မှာ အရောင်စုံအလင်းတန်းတွေနဲ့ လိပ်ပြာလေးတစ်ကောင် ပျံသန်းလာပါပြီ။ လှပတဲ့တောင်ပံပုံစံလေးကို ကြည့်လိုက်ပါဦး။",strokes:[
-     "M113 83 C88 35 39 24 27 54 C15 84 54 111 105 101 C70 119 58 147 79 154 C100 160 113 126 116 101",
-     "M121 83 C146 35 195 24 207 54 C219 84 180 111 129 101 C164 119 176 147 155 154 C134 160 121 126 118 101",
-     "M115 55 C110 35 104 22 91 15 M121 55 C126 35 132 22 145 15",
-     "M115 56 Q119 77 115 102 Q111 128 115 150 M121 56 Q117 77 121 102 Q125 128 121 150",
-     "M35 62 Q58 44 83 70 M147 70 Q172 44 199 62",
-     "M54 91 Q76 91 93 104 M137 104 Q154 91 176 91",
-     "M78 143 Q94 134 105 117 M158 143 Q142 134 131 117"
-    ]},
-    {name:"🦁 ရွှေခြင်္သေ့မင်း",speech:"နောက်ဆုံးပုံကတော့ တန်ခိုးကြီးတဲ့ ရွှေခြင်္သေ့မင်းပါ။ လည်ဆံတော်ကို တစ်စင်းချင်း လေဆာနဲ့ ရေးဆွဲနေပါတယ်။ ခြင်္သေ့မင်းပုံကို ကြိုက်ရင် အသဲလေးပေးခဲ့ပါဦးနော်။",strokes:[
-     "M115 18 C84 8 49 25 39 55 C17 62 20 103 43 119 C48 148 81 161 115 160 C149 161 182 148 187 119 C210 103 213 62 191 55 C181 25 146 8 115 18 Z",
-     "M73 53 Q88 33 115 38 Q142 33 157 53 M63 69 Q80 53 99 65 M131 65 Q150 53 167 69",
-     "M71 78 Q91 65 107 79 Q91 91 71 78 Z M123 79 Q139 65 159 78 Q139 91 123 79 Z",
-     "M88 80 L96 81 M134 81 L142 80 M115 78 L108 100 L115 105 L122 100 Z",
-     "M96 111 Q115 101 134 111 Q126 127 115 127 Q104 127 96 111 Z",
-     "M100 126 Q115 137 130 126 M115 127 L115 143",
-     "M53 55 L34 39 L38 72 M177 55 L196 39 L192 72",
-     "M48 98 Q35 111 50 126 M182 98 Q195 111 180 126",
-     "M68 135 Q86 151 100 151 M162 135 Q144 151 130 151"
-    ]}
-   ];
-   const selectedIdleArt=idleArtSets[portraitTurn%idleArtSets.length];
-   const portraitStrokes=selectedIdleArt.strokes;
-   portraitTurn++;
-   document.getElementById("laserName").textContent=selectedIdleArt.name+" — Color Laser Art";
-   const narration=document.getElementById("speak");
-   if(narration && narration.checked)speakText(selectedIdleArt.speech);
-   const artPalettes=[
-    ["#00e5ff","#3478ff","#b56bff","#ffffff"],
-    ["#ff3b20","#ff9d00","#ffe45c","#fff3d0"],
-    ["#ff2d95","#ff4f65","#ffb6d9","#fff0fa"],
-    ["#00e5ff","#7b4dff","#28e0a5","#f7ffff"],
-    ["#ffd34e","#ff9b28","#fff0a6","#ffffff"]
-   ];
-   const artColors=artPalettes[(portraitTurn-1)%artPalettes.length];
-   const trailSvg=document.getElementById("laserTrail");
-   const trailLine=document.getElementById("laserTrailPath");
-   if(trailSvg && trailLine){
-    trailSvg.querySelectorAll(".laser-art-fill,.laser-art-defs").forEach(el=>el.remove());
-    const defs=document.createElementNS(svgNS,"defs");
-    defs.setAttribute("class","laser-art-defs");
-    const gradient=document.createElementNS(svgNS,"linearGradient");
-    gradient.setAttribute("id","laserArtGradient");
-    gradient.setAttribute("x1","0%");gradient.setAttribute("y1","0%");
-    gradient.setAttribute("x2","100%");gradient.setAttribute("y2","100%");
-    artColors.forEach((color,index)=>{
-     const stop=document.createElementNS(svgNS,"stop");
-     stop.setAttribute("offset",(index/(artColors.length-1)*100)+"%");
-     stop.setAttribute("stop-color",color);
-     gradient.appendChild(stop);
-    });
-    defs.appendChild(gradient);
-    const glow=document.createElementNS(svgNS,"filter");
-    glow.setAttribute("id","laserArtGlow");
-    glow.setAttribute("x","-60%");glow.setAttribute("y","-60%");
-    glow.setAttribute("width","260%");glow.setAttribute("height","260%");
-    const blur=document.createElementNS(svgNS,"feGaussianBlur");
-    blur.setAttribute("stdDeviation","4.4");blur.setAttribute("result","blur");
-    glow.appendChild(blur);
-    const merge=document.createElementNS(svgNS,"feMerge");
-    ["blur","SourceGraphic"].forEach(input=>{
-     const node=document.createElementNS(svgNS,"feMergeNode");
-     node.setAttribute("in",input);merge.appendChild(node);
-    });
-    glow.appendChild(merge);defs.appendChild(glow);
-    trailSvg.insertBefore(defs,trailSvg.firstChild);
-    const fill=document.createElementNS(svgNS,"path");
-    fill.setAttribute("class","laser-art-fill");
-    fill.setAttribute("d",portraitStrokes[0]);
-    fill.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
-    fill.setAttribute("fill","url(#laserArtGradient)");
-    fill.setAttribute("fill-opacity","0");
-    fill.style.animation="laserPaintFill 3.2s ease-out 16s forwards";
-    fill.setAttribute("stroke","none");
-    fill.setAttribute("filter","url(#laserArtGlow)");
-    trailSvg.insertBefore(fill,trailLine);
-    // The outer contour is also revealed by the moving laser; no finished outline is shown upfront.
-    const contour=document.createElementNS(svgNS,"path");
-    contour.setAttribute("class","laser-art-fill");
-    contour.setAttribute("d",portraitStrokes[0]);
-    contour.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
-    contour.setAttribute("fill","none");
-    contour.setAttribute("stroke","url(#laserArtGradient)");
-    contour.setAttribute("stroke-width","3.2");
-    contour.setAttribute("stroke-linecap","round");
-    contour.setAttribute("stroke-linejoin","round");
-    contour.setAttribute("filter","url(#laserArtGlow)");
-    const contourLength=contour.getTotalLength();
-    contour.style.setProperty("--paint-length",contourLength);
-    contour.setAttribute("stroke-dasharray",contourLength);
-    contour.setAttribute("stroke-dashoffset",contourLength);
-    contour.style.animation="laserPaintStroke 4.8s ease-in-out 0s forwards";
-    trailSvg.insertBefore(contour,trailLine);
-    // Inner details appear one after another, following the laser's drawing sequence.
-    portraitStrokes.slice(1).forEach((d,index)=>{
-     const detail=document.createElementNS(svgNS,"path");
-     detail.setAttribute("class","laser-art-fill");
-     detail.setAttribute("d",d);
-     detail.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
-     detail.setAttribute("fill","none");
-     detail.setAttribute("stroke",artColors[index%artColors.length]);
-     detail.setAttribute("stroke-width",index%3===0?"2.8":"2.1");
-     detail.setAttribute("stroke-linecap","round");
-     detail.setAttribute("stroke-linejoin","round");
-     detail.setAttribute("filter","url(#laserArtGlow)");
-     detail.setAttribute("opacity","0");
-     const detailLength=detail.getTotalLength();
-     detail.style.setProperty("--paint-length",detailLength);
-     detail.setAttribute("stroke-dasharray",detailLength);
-     detail.setAttribute("stroke-dashoffset",detailLength);
-     detail.style.animation="laserPaintStroke 3.1s ease-in-out "+(index*1.8)+"s forwards";
-     const depth=detail.cloneNode(false);
-     depth.setAttribute("class","laser-art-fill");
-     depth.setAttribute("stroke",artColors[0]);
-     depth.setAttribute("stroke-width",index%3===0?"5.2":"4.2");
-     depth.setAttribute("opacity","0");
-     depth.setAttribute("transform","translate("+(bedLeft+1.5)+" "+(bedTop+1.8)+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
-     depth.style.animation="laserPaintStroke 3.1s ease-in-out "+(index*1.8)+"s forwards";
-     depth.setAttribute("stroke-dasharray",detailLength);
-     depth.setAttribute("stroke-dashoffset",detailLength);
-     trailSvg.insertBefore(depth,trailLine);
-     trailSvg.insertBefore(detail,trailLine);
-    });
-    trailLine.setAttribute("stroke","url(#laserArtGradient)");
-    trailLine.setAttribute("filter","url(#laserArtGlow)");
-    trailLine.setAttribute("stroke-width","4.8");
-   }
-   const route=[];
-  const trail=document.getElementById("laserTrail");
-  const trailPath=document.getElementById("laserTrailPath");
-  if(trail&&trailPath){
-   trail.setAttribute("viewBox","0 0 "+stage.clientWidth+" "+stage.clientHeight);
-   trailPath.setAttribute("points","");
-  }
-  portraitStrokes.forEach((d)=>{
-   const p=document.createElementNS(svgNS,"path");
-   p.setAttribute("d",d);
-   const length=p.getTotalLength();
-   const count=Math.max(18,Math.ceil(length/2));
-   for(let i=0;i<=count;i++){
-    const pt=p.getPointAtLength(length*i/count);
-    route.push({x:pt.x/230*bedWidth,y:pt.y/174*bedHeight});
-   }
-  });
-  const travelPoints=route.length?route:[{x:bedWidth/2,y:bedHeight/2}];
-  head.style.left="0px";
-  head.style.top="0px";
-  head.style.transform="none";
-  const laserStartedAt=Date.now();
-  if(photo.src && photo.style.display!=="none"){
-   photo.style.clipPath="inset(0 0 0 0)";
-   photo.classList.add("laser-drawing");
-  }
-  const syncBeam=()=>{
-   if(!beam)return;
-   const progress=Math.min(1,Math.max(0,(Date.now()-laserStartedAt)/20000));
-   const index=Math.min(travelPoints.length-1,Math.floor(progress*(travelPoints.length-1)));
-   const point=travelPoints[index];
-   const px=bedLeft+point.x;
-   const targetY=bedTop+point.y;
-   const headLeft=Math.max(0,Math.min(stage.clientWidth-headWidth,px-headWidth/2));
-   const headTop=targetY-headHeight-78;
-   head.style.left=Math.round(headLeft)+"px";
-   head.style.top=Math.round(headTop)+"px";
-   const sr=stage.getBoundingClientRect();
-   const hr=head.getBoundingClientRect();
-   const nozzleX=hr.left-sr.left+hr.width/2;
-   const nozzleY=hr.top-sr.top+hr.height+78;
-   beam.style.left=Math.round(nozzleX-1.5)+"px";
-   beam.style.top=Math.round(nozzleY)+"px";
-   beam.style.height=Math.max(2,Math.round(targetY-nozzleY))+"px";
-   if(trailPath){
-    const coords=travelPoints.slice(0,index+1).map(pt=>(bedLeft+pt.x).toFixed(1)+","+(bedTop+pt.y).toFixed(1));
-    trailPath.setAttribute("points",coords.join(" "));
-   }
-   const sparks=document.getElementById("laserSparks");
-  const smoke=document.getElementById("laserSmoke");
-  const tipX=Math.round(px-12),tipY=Math.round(targetY-12);
-  if(sparks){sparks.style.left=tipX+"px";sparks.style.top=tipY+"px";}
-  if(smoke){smoke.style.left=px+"px";smoke.style.top=Math.round(targetY-24)+"px";}
-
- };
- syncBeam();
- const beamTimer=setInterval(()=>{if(!stage.classList.contains("laser-active")){clearInterval(beamTimer);return;}syncBeam();},30);
-laserFinishTimer=setTimeout(()=>{
-  stage.classList.remove("scanning","laser-active");
-  const sparks=document.getElementById("laserSparks");if(sparks)sparks.style.opacity="0";
-  const smoke=document.getElementById("laserSmoke");if(smoke)smoke.style.opacity="0";
-  if(beam){beam.style.height="0px";beam.style.opacity="0";}
-  if(headMotion){headMotion.cancel();headMotion=null;}
-  if(headFallbackTimer){clearInterval(headFallbackTimer);headFallbackTimer=null;}
-  if(barMotion){barMotion.cancel();barMotion=null;}
-  head.style.left="32px";head.style.top="30px";head.style.transform="none";
-  if(bar)bar.style.top="34px";
-  photo.style.display="none";
+ if(photo){
+  photo.style.setProperty("display","none","important");
   photo.removeAttribute("src");
-  laserFinishTimer=null;
-  if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
- },20050);
+ }
+ const gallery=document.getElementById("viewerLaserGallery");
+ if(gallery)gallery.innerHTML="";
+ const namePlate=document.getElementById("laserEngravedName");
+ if(namePlate)namePlate.remove();
+ const trail=document.getElementById("laserTrailPath");
+ if(trail)trail.setAttribute("points","");
+ document.getElementById("laserName").textContent="ကြည့်ရှုသူ ဝင်လာပါက သူ့ဓာတ်ပုံနှင့် နာမည်ကိုသာ လေဆာဆွဲပေးမည်";
 }
 function stopLaser(){
  document.getElementById("laserStage").classList.remove("scanning","laser-active");
