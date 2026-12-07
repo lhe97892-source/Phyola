@@ -772,7 +772,21 @@ html,body{min-height:100%;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){
  #laserMagicWelcome.show,#laserHeartBurst.show{animation:none;opacity:1}
 }
-\n</style>
+\n
+/* Reference-photo laser reveal mode: progressively exposes the uploaded original image */
+@keyframes referencePhotoReveal {
+  0% { clip-path: inset(0 0 100% 0); filter: grayscale(1) contrast(2.1) brightness(.5) drop-shadow(0 0 8px #00eaff); }
+  100% { clip-path: inset(0 0 0 0); filter: grayscale(1) contrast(1.7) brightness(.82) drop-shadow(0 0 5px #00eaff); }
+}
+#laserStage.photo-laser-mode #laserPhoto {
+ display:block!important; position:absolute!important; inset:0!important;
+ width:100%!important; height:100%!important; object-fit:contain!important;
+ opacity:1!important; mix-blend-mode:normal!important; z-index:4!important;
+ animation:referencePhotoReveal 20s linear forwards!important;
+}
+#laserStage.photo-laser-mode #laserTrail {display:none!important}
+#laserStage.photo-laser-mode #woodPlaque {background:#050914!important}
+</style>
 </head>
 <body>
 
@@ -833,6 +847,7 @@ html,body{min-height:100%;overscroll-behavior:none}
 <p class="small">NEON LASER SCANNING</p>
 </div>
 <div class="actions">
+<label class="secondary" style="display:inline-block;border-radius:10px;padding:12px 16px;margin:4px;font-weight:bold;cursor:pointer">🖼️ နဂါးဓာတ်ပုံရွေးရန်<input id="laserReferenceUpload" type="file" accept="image/*" style="display:none" onchange="loadReferenceLaserImage(event)"></label>
 <button onclick="startLaser()">▶ လေဆာစတင်ရန်</button>
 <button class="secondary" onclick="stopLaser()">ရပ်ရန်</button>
 </div>
@@ -1175,6 +1190,27 @@ function showComment(d){
 }
 
 let headMotion=null,headFallbackTimer=null,barMotion=null,laserFinishTimer=null;
+
+let referenceLaserObjectUrl=null;
+function loadReferenceLaserImage(event){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){alert("ဓာတ်ပုံဖိုင်ကိုသာ ရွေးပါ။");return;}
+ const photo=document.getElementById("laserPhoto");
+ if(referenceLaserObjectUrl)URL.revokeObjectURL(referenceLaserObjectUrl);
+ referenceLaserObjectUrl=URL.createObjectURL(file);
+ photo.onload=()=>{
+  const stage=document.getElementById("laserStage");
+  stage.classList.add("photo-laser-mode");
+  document.getElementById("laserName").textContent="🐉 မူရင်းဓာတ်ပုံကို လေဆာဖြင့် ဆွဲနေသည်";
+  startLaser();
+  stage.classList.add("photo-laser-mode");
+  photo.style.animation="none";
+  void photo.offsetWidth;
+  photo.style.animation="referencePhotoReveal 20s linear forwards";
+ };
+ photo.src=referenceLaserObjectUrl;
+}
 function startLaser(){
  const stage=document.getElementById("laserStage");
  const head=document.getElementById("laserHead");
