@@ -275,7 +275,9 @@ function getName(d){
 }
 function getAvatar(d){
  const u=getUser(d);
- return u.profilePictureUrl||u.profile_picture_url||u.avatar||"";
+ // StreamHub bridge sends TikTok portraits as avatarUrl.
+ return u.avatarUrl||d.avatarUrl||u.profilePictureUrl||
+  u.profile_picture_url||u.avatar||"";
 }
 
 function addViewer(name,avatar){
@@ -309,8 +311,13 @@ function showLaser(name,avatar){
  document.getElementById("laserName").textContent=name;
  const photo=document.getElementById("laserPhoto");
  if(avatar){
+  photo.onerror=()=>{photo.style.display="none";};
+  photo.onload=()=>{photo.style.display="block";};
   photo.src=avatar;
-  photo.style.display="inline-block";
+  photo.style.display="block";
+ }else{
+  photo.removeAttribute("src");
+  photo.style.display="none";
  }
  startLaser();
 }
