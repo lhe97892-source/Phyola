@@ -214,6 +214,85 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 #comments{max-height:250px;overflow:auto}
 .small{font-size:13px;color:#aeb8ce}
 .actions{display:flex;flex-wrap:wrap;justify-content:center}
+
+/* FUTURE NEON LASER STYLE */
+#laserStage{
+ background:
+  radial-gradient(ellipse at 50% 22%,#123d67 0%,#07172d 38%,#020711 78%),
+  linear-gradient(135deg,#061329,#02040b)!important;
+ border:1px solid #00d9ff!important;
+ box-shadow:0 0 8px #00d9ff,0 0 24px #007bff88,inset 0 0 35px #007bff33!important;
+}
+#laserStage:before{
+ content:"";position:absolute;z-index:2;left:24px;right:24px;top:18px;height:13px;
+ border:1px solid #61efff;border-radius:8px;
+ background:linear-gradient(180deg,#d8ffff,#00a9db 35%,#063c68 70%,#061323);
+ box-shadow:0 0 7px #00eaff,0 0 18px #007bff,inset 0 1px 4px #fff;
+}
+#laserStage:after{
+ content:"";position:absolute;z-index:1;left:17px;right:17px;top:31px;bottom:14px;
+ border-left:2px solid #00d9ff;border-right:2px solid #00d9ff;
+ box-shadow:inset 5px 0 14px #00aaff22,inset -5px 0 14px #00aaff22;
+ pointer-events:none;
+}
+#laserRailLeft,#laserRailRight{
+ z-index:8!important;top:29px!important;bottom:14px!important;width:13px!important;
+ border:1px solid #7df7ff!important;border-radius:7px!important;
+ background:linear-gradient(90deg,#061426,#00bde9 45%,#eaffff 53%,#0078bd 72%,#061426)!important;
+ box-shadow:0 0 8px #00dfff,0 0 18px #007bff!important;
+}
+#laserRailLeft{left:13px!important}#laserRailRight{right:13px!important}
+#laserGantryBar{
+ z-index:5!important;left:24px!important;right:24px!important;height:8px!important;
+ border:1px solid #a5fbff!important;border-radius:8px!important;
+ background:linear-gradient(180deg,#eaffff,#00bde9 42%,#075080 75%,#031326)!important;
+ box-shadow:0 0 8px #00eaff,0 0 18px #008cff!important;
+}
+#laserHead{
+ z-index:10!important;width:70px!important;height:43px!important;
+ border:1px solid #9cfaff!important;border-radius:12px 12px 8px 8px!important;
+ background:linear-gradient(145deg,#e7ffff 0%,#39c9e9 13%,#07527e 42%,#06182d 78%,#00a9d5 100%)!important;
+ box-shadow:0 0 7px #00eaff,0 0 19px #007bff, inset 0 2px 4px #fff!important;
+}
+#laserHead:before{
+ left:23px!important;top:37px!important;width:22px!important;height:35px!important;
+ border:2px solid #9cfaff!important;border-radius:4px 4px 9px 9px!important;
+ background:linear-gradient(90deg,#05213a,#14d9ff 30%,#eaffff 48%,#0088c9 68%,#04172b)!important;
+ box-shadow:0 0 10px #00dfff!important;
+}
+#laserHead:after{
+ left:29px!important;top:66px!important;width:12px!important;height:12px!important;
+ border:2px solid #eaffff!important;background:radial-gradient(circle,#fff 0 15%,#00faff 38%,#006bff 72%)!important;
+ box-shadow:0 0 8px 4px #00faff,0 0 22px 10px #008cff!important;
+}
+#laserWorkBed{
+ z-index:2!important;border:1px solid #00cfff!important;
+ background:repeating-linear-gradient(90deg,#15334b 0 5px,#00a9d5 6px 8px)!important;
+ box-shadow:0 0 10px #008cff,inset 0 1px 3px #dfffff!important;
+}
+#woodPlaque{
+ border:7px solid #176b91!important;border-radius:8px!important;
+ background:
+ repeating-linear-gradient(8deg,transparent 0 13px,#4b250d33 14px 16px,transparent 17px 27px),
+ linear-gradient(100deg,#89502b 0%,#d39a58 18%,#a96632 48%,#e0ae6c 72%,#70401f 100%)!important;
+ box-shadow:0 0 0 2px #00dfff,0 0 13px #00cfff,0 0 26px #007bff,inset 0 0 15px #48250f!important;
+}
+#laserStage.laser-active #laserBeam{
+ width:3px!important;background:linear-gradient(180deg,#fff 0%,#cfffff 20%,#00faff 65%,#008cff 100%)!important;
+ box-shadow:0 0 6px 3px #00faff,0 0 17px 7px #00bfff,0 0 30px 12px #006dff!important;
+}
+#laserStage.laser-active #laserBeam:after{
+ display:block!important;content:"";position:absolute;left:50%;bottom:-5px;width:13px;height:13px;
+ transform:translateX(-50%);border-radius:50%;background:#fff;
+ box-shadow:0 0 8px 5px #00faff,0 0 22px 10px #008cff;
+}
+#laserStage.laser-active #laserScanLine{
+ height:2px!important;background:#eaffff!important;
+ box-shadow:0 0 6px 3px #00eaff,0 0 18px 7px #008cff!important;
+}
+#laserName{color:#67f6ff!important;text-shadow:0 0 8px #00bfff,0 0 16px #007bff!important}
+#laserStage .small{color:#9feeff!important}
+
 </style>
 </head>
 <body>
