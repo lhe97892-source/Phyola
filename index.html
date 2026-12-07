@@ -938,7 +938,7 @@ function openSocket(){
    if(d.type==="comment")showComment(d);
    // Treat join, like, and gift activity as viewer activity too; some LIVE sessions
    // do not emit a member-join packet for every viewer.
-   if(["viewer","member","join","like","gift"].includes(d.type))showViewer(d);
+   if(["viewer","member","join","like","gift","social","follow","share"].includes(d.type))showViewer(d);
   }catch(e){}
  };
  socket.onerror=()=>status("WebSocket ချိတ်ဆက်မှု အမှားရှိပါသည်။");
@@ -946,11 +946,13 @@ function openSocket(){
 }
 
 function getUser(d){
- return d.user||d.viewer||d.member||d;
+ return d?.user||d?.viewer||d?.member||d?.data?.user||d;
 }
 function getName(d){
  const u=getUser(d);
- return u.nickname||u.uniqueId||u.unique_id||u.username||d.username||"Viewer";
+ return u?.nickname||u?.uniqueId||u?.unique_id||u?.displayId||
+  u?.username||u?.userId||d?.nickname||d?.uniqueId||d?.displayId||
+  d?.username||d?.userId||"Viewer";
 }
 function getAvatar(d){
  const u=getUser(d);
