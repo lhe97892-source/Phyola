@@ -78,7 +78,7 @@
 }
 /* Glowing trace left behind along the laser's real engraving path */
 #laserTrail{position:absolute;inset:0;width:100%;height:100%;z-index:6;overflow:visible;pointer-events:none}
-#laserTrailPath{fill:none;stroke:#00e5ff;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;opacity:1;filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor)}
+#laserTrailPath{fill:none;stroke:#00e5ff;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;opacity:1;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #00e5ff) drop-shadow(0 0 17px #7b4dff)}
 
 #laserScanLine{
  position:absolute;z-index:7;display:none;left:50%;top:150px;
@@ -1296,15 +1296,31 @@ function startLaser(){
     fill.setAttribute("class","laser-art-fill");
     fill.setAttribute("d",portraitStrokes[0]);
     fill.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
-    fill.setAttribute("fill",artColors[1]);
-    fill.setAttribute("fill-opacity","0.24");
-    fill.setAttribute("stroke",artColors[0]);
-    fill.setAttribute("stroke-width","1.8");
+    fill.setAttribute("fill","url(#laserArtGradient)");
+    fill.setAttribute("fill-opacity","0.58");
+    fill.setAttribute("stroke",artColors[2]);
+    fill.setAttribute("stroke-width","2.8");
+    fill.setAttribute("stroke-linejoin","round");
     fill.setAttribute("filter","url(#laserArtGlow)");
     trailSvg.insertBefore(fill,trailLine);
+    // Add individually colored inner details so each finished artwork reads clearly.
+    portraitStrokes.slice(1).forEach((d,index)=>{
+     const detail=document.createElementNS(svgNS,"path");
+     detail.setAttribute("class","laser-art-fill");
+     detail.setAttribute("d",d);
+     detail.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
+     detail.setAttribute("fill","none");
+     detail.setAttribute("stroke",artColors[index%artColors.length]);
+     detail.setAttribute("stroke-width",index%3===0?"2.4":"1.7");
+     detail.setAttribute("stroke-linecap","round");
+     detail.setAttribute("stroke-linejoin","round");
+     detail.setAttribute("filter","url(#laserArtGlow)");
+     detail.setAttribute("opacity","0.98");
+     trailSvg.insertBefore(detail,trailLine);
+    });
     trailLine.setAttribute("stroke","url(#laserArtGradient)");
     trailLine.setAttribute("filter","url(#laserArtGlow)");
-    trailLine.setAttribute("stroke-width","3.8");
+    trailLine.setAttribute("stroke-width","4.2");
    }
    const route=[];
   const trail=document.getElementById("laserTrail");
