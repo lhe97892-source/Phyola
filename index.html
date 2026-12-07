@@ -7,40 +7,64 @@
 <meta name="theme-color" content="#080d1b">
 <title>StreamHub Mya Laser LIVE</title>
 <style>
+#laserStage:before{
+ content:"";
+ position:absolute;
+ z-index:3;
+ top:13px;
+ left:8px;
+ right:8px;
+ height:9px;
+ border:1px solid #73869b;
+ border-radius:5px;
+ background:linear-gradient(180deg,#d8e1e9 0%,#64788d 42%,#202d3d 100%);
+ box-shadow:0 3px 6px #000, inset 0 1px 2px #fff8;
+}
 #laserHead{
  position:absolute;
  z-index:5;
+ width:82px;
+ height:54px;
  left:50%;
- top:0;
+ top:12px;
  transform:translateX(-50%);
- width:76px;
- height:48px;
- border:2px solid #9db8d8;
- border-radius:10px;
- background:linear-gradient(145deg,#dce8f5,#526780,#17283d);
- box-shadow:0 0 18px #00cfff;
+ border:2px solid #9aa9b8;
+ border-radius:9px 9px 6px 6px;
+ background:
+  radial-gradient(circle at 10px 10px,#e9f2fa 0 2px,#35475a 2.5px 4px,transparent 4.5px),
+  radial-gradient(circle at 70px 10px,#e9f2fa 0 2px,#35475a 2.5px 4px,transparent 4.5px),
+  repeating-linear-gradient(90deg,transparent 0 8px,#172535 9px 11px,transparent 12px 15px),
+  linear-gradient(155deg,#f2f6fa 0%,#9eacba 18%,#526579 48%,#26394d 76%,#111d2c 100%);
+ background-size:100% 100%,100% 100%,34px 17px,100% 100%;
+ background-position:center,center,center 4px,center;
+ box-shadow:0 7px 12px #000b,0 0 12px #5bdfff66,inset 0 2px 3px #fff9,inset 0 -5px 8px #07111d;
  display:block;
 }
 #laserHead:before{
  content:"";
  position:absolute;
- width:24px;
- height:20px;
+ width:29px;
+ height:25px;
  left:24px;
- top:42px;
- background:linear-gradient(#aabbd0,#25364c);
- border-radius:4px;
+ top:49px;
+ border:2px solid #7e91a4;
+ border-radius:4px 4px 9px 9px;
+ background:
+  linear-gradient(90deg,transparent 0 20%,#d4e0e9 21% 27%,transparent 28% 72%,#101c2a 73% 80%,transparent 81%),
+  linear-gradient(180deg,#b9c8d5 0%,#52677c 38%,#1c2a3b 100%);
+ box-shadow:0 4px 7px #000b,inset 0 1px 2px #fff8;
 }
 #laserHead:after{
  content:"";
  position:absolute;
- width:10px;
- height:10px;
- left:31px;
- top:59px;
+ width:12px;
+ height:12px;
+ left:33px;
+ top:70px;
+ border:2px solid #c8d7e4;
  border-radius:50%;
- background:#00faff;
- box-shadow:0 0 15px 6px #00eaff;
+ background:radial-gradient(circle,#fff 0 12%,#00efff 25%,#087d9a 55%,#101c2b 72%);
+ box-shadow:0 0 5px 2px #00eaff,0 0 18px 6px #00bfff99;
 }
 #laserStage #laserHead{
  display:block !important;
