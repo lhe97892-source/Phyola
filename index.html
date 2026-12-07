@@ -798,6 +798,39 @@ html,body{min-height:100%;overscroll-behavior:none}
 .viewer-engrave-card:not(.engraved){clip-path:inset(0 calc(100% - var(--engrave-progress,0%)) 0 0)}
 #laserPhoto{display:none!important}
 
+
+/* StreamHub Mya 3D Dance Stage */
+#danceStage{position:relative;min-height:310px;overflow:hidden;border:1px solid #37dfff;border-radius:18px;background:radial-gradient(ellipse at 50% 95%,#183b70 0%,#10112d 42%,#050817 78%);box-shadow:inset 0 0 35px #00bfff44,0 0 18px #007bff55;padding:22px 10px 18px}
+#danceStage:before{content:"";position:absolute;left:8%;right:8%;bottom:24px;height:45px;border-radius:50%;background:radial-gradient(ellipse,#00dfff55,transparent 70%);filter:blur(8px)}
+#danceStage:after{content:"";position:absolute;left:0;right:0;bottom:22px;height:2px;background:linear-gradient(90deg,transparent,#00eaff,#c56bff,#00eaff,transparent);box-shadow:0 0 16px #00dfff}
+.dance-lights{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 0%,#ff3bba33,transparent 36%),radial-gradient(ellipse at 85% 0%,#00cfff33,transparent 38%)}
+.dance-floor{position:absolute;left:8%;right:8%;bottom:10px;height:55px;transform:perspective(130px) rotateX(58deg);border:1px solid #4eeaff66;background:repeating-linear-gradient(90deg,#00cfff16 0 2px,transparent 2px 35px),repeating-linear-gradient(0deg,#00cfff18 0 2px,transparent 2px 22px);box-shadow:0 0 20px #00cfff44}
+.dancer-row{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-evenly;gap:4px;max-width:520px;margin:0 auto;height:245px}
+.dancer{position:relative;width:30%;max-width:130px;height:225px;transform-origin:50% 90%;filter:drop-shadow(0 8px 8px #0009);animation:danceBounce .72s ease-in-out infinite alternate}
+.dancer:nth-child(2){animation-delay:-.24s;transform:scale(1.08)}
+.dancer:nth-child(3){animation-delay:-.48s}
+.dancer-head{position:absolute;z-index:4;left:50%;top:12px;transform:translateX(-50%);width:72px;height:72px;border-radius:45% 45% 48% 48%;display:grid;place-items:center;font-size:43px;background:radial-gradient(circle at 32% 25%,#fff 0 4%,#ffe3c7 5% 30%,#c87b58 72%,#603d50 100%);border:2px solid #fff8;box-shadow:inset -7px -7px 12px #321c3855,0 0 15px #fff6}
+.dancer-body{position:absolute;left:50%;top:82px;transform:translateX(-50%);width:76px;height:82px;border-radius:24px 24px 16px 16px;background:linear-gradient(110deg,#fff8,#ffffff22 25%,transparent 48%),var(--suit);box-shadow:inset -9px -4px 12px #0005,0 0 13px var(--glow);border:1px solid #ffffff66}
+.dancer-arm{position:absolute;top:88px;width:19px;height:73px;border-radius:14px;background:linear-gradient(90deg,#f5c5a3,#a95e55);transform-origin:50% 12%;box-shadow:inset -4px 0 5px #0003}
+.dancer-arm.left{left:calc(50% - 48px);transform:rotate(28deg);animation:armLeft .72s ease-in-out infinite alternate}
+.dancer-arm.right{right:calc(50% - 48px);transform:rotate(-28deg);animation:armRight .72s ease-in-out infinite alternate}
+.dancer-leg{position:absolute;top:154px;left:calc(50% - 21px);width:19px;height:62px;border-radius:12px;background:linear-gradient(90deg,#f1c4a3,#99584d);transform-origin:50% 0;box-shadow:inset -4px 0 5px #0003}
+.dancer-leg.right{left:calc(50% + 3px);animation:legRight .55s ease-in-out infinite alternate}
+.dancer-leg.left{animation:legLeft .55s ease-in-out infinite alternate}
+.dancer-shoe{position:absolute;bottom:-2px;left:-7px;width:32px;height:13px;border-radius:12px 16px 8px 8px;background:linear-gradient(#fff,#9fb8d8);box-shadow:0 0 8px var(--glow)}
+.dancer-name{position:absolute;top:214px;left:0;right:0;text-align:center;font-weight:800;font-size:12px;color:#fff;text-shadow:0 0 8px var(--glow)}
+.dancer:nth-child(1){--suit:linear-gradient(135deg,#ff72b7,#9a2cff);--glow:#ff53c8}
+.dancer:nth-child(2){--suit:linear-gradient(135deg,#48efff,#1265d9);--glow:#00dfff}
+.dancer:nth-child(3){--suit:linear-gradient(135deg,#ffe17b,#ff7b28);--glow:#ffb52e}
+#danceStatus{color:#a9eaff;text-align:center;font-size:13px;margin-top:8px}
+@keyframes danceBounce{from{translate:0 0;rotate:-4deg}to{translate:0 -13px;rotate:4deg}}
+@keyframes armLeft{from{rotate:-42deg}to{rotate:55deg}}
+@keyframes armRight{from{rotate:42deg}to{rotate:-55deg}}
+@keyframes legLeft{from{rotate:-22deg}to{rotate:28deg}}
+@keyframes legRight{from{rotate:22deg}to{rotate:-28deg}}
+#danceStage.paused .dancer,#danceStage.paused .dancer-arm,#danceStage.paused .dancer-leg{animation-play-state:paused!important}
+@media(max-width:380px){.dancer-head{width:58px;height:58px;font-size:35px}.dancer-body{width:64px;height:76px}.dancer{height:210px}.dancer-name{top:204px}}
+
 </style>
 </head>
 <body>
@@ -870,6 +903,31 @@ html,body{min-height:100%;overscroll-behavior:none}
 
 
 
+
+
+<div class="card" id="danceCard">
+<h2>💃 3D ဇာတ်ကောင် Dance LIVE</h2>
+<p class="small">ဇာတ်ကောင် ၃ ယောက် အလိုအလျောက် ကခုန်နေမည်။ LIVE အတွင်း ကြည့်ရှုသူများကို ဖျော်ဖြေပေးရန်။</p>
+<div id="danceStage">
+ <div class="dance-lights"></div><div class="dance-floor"></div>
+ <div class="dancer-row">
+  <div class="dancer"><div class="dancer-head">😊</div><div class="dancer-body"></div><div class="dancer-arm left"></div><div class="dancer-arm right"></div><div class="dancer-leg left"><i class="dancer-shoe"></i></div><div class="dancer-leg right"><i class="dancer-shoe"></i></div><div class="dancer-name">Mya</div></div>
+  <div class="dancer"><div class="dancer-head">😎</div><div class="dancer-body"></div><div class="dancer-arm left"></div><div class="dancer-arm right"></div><div class="dancer-leg left"><i class="dancer-shoe"></i></div><div class="dancer-leg right"><i class="dancer-shoe"></i></div><div class="dancer-name">Star</div></div>
+  <div class="dancer"><div class="dancer-head">🥳</div><div class="dancer-body"></div><div class="dancer-arm left"></div><div class="dancer-arm right"></div><div class="dancer-leg left"><i class="dancer-shoe"></i></div><div class="dancer-leg right"><i class="dancer-shoe"></i></div><div class="dancer-name">Shwe</div></div>
+ </div>
+</div>
+<div id="danceStatus">🎵 ဇာတ်ကောင်များ ကခုန်နေပါသည်</div>
+<div class="actions" style="margin-top:10px">
+ <button type="button" onclick="startCharacterDance()">▶ ကခုန်စမည်</button>
+ <button type="button" class="secondary" onclick="stopCharacterDance()">Ⅱ ခဏရပ်မည်</button>
+</div>
+<div style="margin-top:12px">
+ <label class="small" for="danceMusicFile">🎶 ကိုယ့်ဖုန်းထဲက သီချင်းရွေးရန်</label>
+ <input id="danceMusicFile" type="file" accept="audio/*" onchange="loadDanceMusic(event)">
+ <audio id="danceMusic" controls style="width:100%;margin-top:8px"></audio>
+ <p class="small">သီချင်းဖိုင်ကို ကိုယ်တိုင်ရွေးပြီး Play နှိပ်ပါ။</p>
+</div>
+</div>
 
 <div class="card">
 <h2>👥 LIVE ကြည့်သူများ</h2>
@@ -1345,6 +1403,29 @@ function toggleLaserExpand(){
  button.classList.toggle("is-expanded",expanded);
  button.textContent=expanded?"✕ ပုံမှန်ပြန်ထားရန်":"⛶ မျက်နှာပြင်ချဲ့ရန်";
  document.body.style.overflow=expanded?"hidden":"";
+}
+
+
+let danceMusicUrl=null;
+function startCharacterDance(){
+ const stage=document.getElementById("danceStage");
+ stage.classList.remove("paused");
+ document.getElementById("danceStatus").textContent="✨ 3D ဇာတ်ကောင်များ ကခုန်နေပါသည်";
+}
+function stopCharacterDance(){
+ document.getElementById("danceStage").classList.add("paused");
+ document.getElementById("danceStatus").textContent="⏸️ ကခုန်မှု ခဏရပ်ထားသည်";
+}
+function loadDanceMusic(event){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("audio/")){alert("သီချင်းဖိုင်ကိုသာ ရွေးပါ။");return;}
+ if(danceMusicUrl)URL.revokeObjectURL(danceMusicUrl);
+ danceMusicUrl=URL.createObjectURL(file);
+ const player=document.getElementById("danceMusic");
+ player.src=danceMusicUrl;
+ player.load();
+ document.getElementById("danceStatus").textContent="🎶 သီချင်းအဆင်သင့်ဖြစ်ပါပြီ — Play နှိပ်ပါ";
 }
 
 </script>
