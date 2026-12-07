@@ -789,12 +789,12 @@ html,body{min-height:100%;overscroll-behavior:none}
 
 /* LIVE viewer engraving sheet: persistent photo/name cards like the reference machine */
 #woodPlaque{position:relative!important;display:block!important;background:#fff!important;overflow:hidden!important}
-#viewerLaserGallery{position:absolute;inset:8px;z-index:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;align-content:stretch;pointer-events:none}
-.viewer-engrave-card{position:relative;min-width:0;min-height:0;border:2px solid #242424;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .15s linear}
+#viewerLaserGallery{position:absolute;inset:8px;z-index:4;display:flex;flex-direction:column;gap:7px;overflow-y:auto;align-items:stretch;pointer-events:none;scroll-behavior:smooth}
+.viewer-engrave-card{position:relative;flex:0 0 64px;min-width:0;min-height:0;border:1.5px solid #222;background:#fff;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 10px;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .15s linear}
 .viewer-engrave-card.engraved{clip-path:inset(0 0 0 0)}
-.viewer-engrave-card img{width:min(72%,76px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:2px solid #222;filter:grayscale(1) contrast(1.25)}
+.viewer-engrave-card img{width:48px;height:48px;flex:0 0 48px;aspect-ratio:1;border-radius:50%;object-fit:cover;border:2px solid #222;filter:grayscale(1) contrast(1.25)}
 .viewer-engrave-card img.no-avatar:before{content:"👤"}
-.viewer-engrave-name{max-width:100%;font-size:clamp(9px,2.2vw,13px);font-weight:800;color:#111;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+.viewer-engrave-name{flex:1;min-width:0;max-width:100%;font-size:clamp(11px,2.6vw,15px);font-weight:800;color:#111;text-align:left;overflow-wrap:anywhere;line-height:1.2}
 .viewer-engrave-card:not(.engraved){clip-path:inset(0 calc(100% - var(--engrave-progress,0%)) 0 0)}
 #laserPhoto{display:none!important}
 
@@ -1112,8 +1112,7 @@ function showLaser(name,avatar){
   gallery.id="viewerLaserGallery";
   plaque.appendChild(gallery);
  }
- // The reference LIVE engraver keeps several finished viewer portraits on one paper sheet.
- if(gallery.children.length>=4)gallery.innerHTML="";
+ // Keep every finished viewer portrait on the same white paper sheet.
  const card=document.createElement("div");
  card.className="viewer-engrave-card";
  const portrait=document.createElement("img");
@@ -1124,6 +1123,10 @@ function showLaser(name,avatar){
  label.textContent=name;
  card.append(portrait,label);
  gallery.appendChild(card);
+ // Nudge the white sheet down slightly for each new viewer; older portraits stay visible.
+ const sheetShift=Math.min(gallery.children.length*4,20);
+ plaque.style.transform="translateY("+sheetShift+"px)";
+ requestAnimationFrame(()=>{gallery.scrollTop=gallery.scrollHeight;});
  if(!avatar){
   portrait.classList.add("no-avatar");
   portrait.removeAttribute("src");
