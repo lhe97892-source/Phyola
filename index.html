@@ -1118,6 +1118,13 @@ function openSocket(){
 function getUser(d){
  return d?.user||d?.viewer||d?.member||d?.data?.user||d;
 }
+function getViewerKey(d){
+ const u=getUser(d);
+ const id=u?.userId||u?.user_id||u?.uniqueId||u?.unique_id||
+  u?.displayId||u?.username||d?.userId||d?.user_id||
+  d?.uniqueId||d?.unique_id||d?.displayId||d?.username;
+ return String(id||getName(d)).replace(/^@/,"").trim().toLowerCase();
+}
 function getName(d){
  const u=getUser(d);
  return u?.nickname||u?.uniqueId||u?.unique_id||u?.displayId||
@@ -1219,9 +1226,10 @@ function showViewer(d){
  stopDemoPortraits();
  const name=getName(d);
  const avatar=getAvatar(d);
- // A viewer is queued only once, even if both JOIN and COMMENT events arrive.
- if(seen.has(name))return;
- seen.add(name);
+ const viewerKey=getViewerKey(d);
+ // Queue each distinct TikTok account once; use its stable account ID, not display nickname.
+ if(seen.has(viewerKey))return;
+ seen.add(viewerKey);
  addViewer(name,avatar);
  showMagicWelcome(name);
  laserQueue.push({name,avatar});
@@ -1405,7 +1413,7 @@ function showComment(d){
  box.append(text);
  document.getElementById("comments").prepend(box);
 
- if(!seen.has(name)){
+ if(!seen.has(getViewerKey(d))){
   showViewer(d);
  }
  if(comment&&document.getElementById("speak").checked){
