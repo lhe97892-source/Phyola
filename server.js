@@ -385,14 +385,16 @@ function broadcast(data) {
   }
 }
 app.get('/', (_req, res) => {
-  res.redirect('/login');
+  res.status(200).type('html').send(
+    '<!doctype html><html lang="my"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamHub Mya</title><body style="font-family:system-ui;background:#10131b;color:white;padding:30px;text-align:center"><h2>🌙 StreamHub Mya</h2><p>အကောင့်ဝင်ရန် အောက်ကခလုတ်ကို နှိပ်ပါ</p><a href="/login" style="display:inline-block;padding:14px 24px;background:#647cff;color:white;border-radius:10px;text-decoration:none;font-weight:bold">Login ဝင်ရန်</a></body></html>'
+  );
 });
 app.get('/bridge', requireLogin, (_req, res) => {
   res.type('html').send(dashboard);
 });
 // StreamHub Mya PWA
-app.get('/studio', (_req, res) => {
-  res.redirect('/studio/');
+app.get('/studio', requireLogin, (_req, res) => {
+  res.sendFile(join(__dirname, 'index.html'));
 });
 
 app.get('/studio/', requireLogin, (_req, res) => {
