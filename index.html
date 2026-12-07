@@ -69,8 +69,7 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 #laserStage{position:relative;min-height:350px;background:#020611;border:2px solid #168bff;border-radius:16px;padding:20px 10px;text-align:center;overflow:hidden;box-shadow:0 0 20px #126bff}
 #laserPhoto{width:min(75vw,270px);height:min(75vw,270px);object-fit:cover;border-radius:12px;filter:grayscale(1) contrast(1.5);display:none;margin-top:10px}
 #laserLine{position:absolute;left:0;right:0;top:0;height:3px;background:#00eaff;box-shadow:0 0 12px 5px #00aaff;display:none;pointer-events:none}
-#laserStage.scanning #laserLine{display:block;animation:scan 3s linear infinite}
-@keyframes scan{from{top:0}to{top:100%}}
+#laserStage #laserLine{display:none !important;animation:none !important}
 #laserName{font-size:22px;color:#00eaff;font-weight:bold;margin:12px}
 .viewer{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #34415c}
 .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#34415c}
