@@ -323,6 +323,11 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 }
 #laserStage .small:first-of-type{color:#59636d!important}
 
+/* Viewer photo laser: preserve the original full-colour profile picture */
+#woodPlaque{background:#fff!important;border:7px solid #e9edf2!important;box-shadow:0 8px 14px #000c,inset 0 0 0 1px #d8dfe8!important}
+#woodPlaque:after{display:none!important}
+#laserPhoto{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:2!important;display:none;filter:none!important}
+#laserPhoto.laser-drawing{animation:none!important}
 </style>
 </head>
 <body>
@@ -519,18 +524,75 @@ function startIdleEngraving(){
   else stopIdleEngraving();
  },20500);
 }
+let viewerLaserFrame=null;
 function showLaser(name,avatar){
  stopIdleEngraving();
- document.getElementById("laserName").textContent=name;
+ const stage=document.getElementById("laserStage");
  const photo=document.getElementById("laserPhoto");
- if(photo){
-  photo.onload=null;
-  photo.onerror=null;
-  photo.removeAttribute("src");
-  photo.style.display="none";
+ const plaque=document.getElementById("woodPlaque");
+ const head=document.getElementById("laserHead");
+ const beam=document.getElementById("laserBeam");
+ const sparks=document.getElementById("laserSparks");
+ const smoke=document.getElementById("laserSmoke");
+ document.getElementById("laserName").textContent=name;
+ if(laserFinishTimer){clearTimeout(laserFinishTimer);laserFinishTimer=null;}
+ if(viewerLaserFrame){cancelAnimationFrame(viewerLaserFrame);viewerLaserFrame=null;}
+ if(!photo||!avatar){
+  status("@" + name + " ဝင်လာပါပြီ။ Profile ဓာတ်ပုံ မရရှိသေးပါ။");
+  stage.classList.remove("laser-active","scanning");
+  if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
+  return;
  }
- // Draw the alternating built-in girl/boy portrait paths, not the viewer's old avatar.
- startLaser();
+ photo.onload=()=>{
+  const width=plaque.clientWidth, height=plaque.clientHeight;
+  photo.style.display="block";
+  photo.style.opacity="1";
+  photo.style.clipPath="inset(0 0 100% 0)";
+  photo.style.filter="none";
+  photo.style.objectFit="cover";
+  stage.classList.add("scanning","laser-active");
+  const start=performance.now(), duration=14000;
+  const tick=(now)=>{
+   const p=Math.min(1,(now-start)/duration);
+   const y=p*height;
+   const x=((Math.floor(p*height/5)%2)===0)?width*(p*height/5%1):width*(1-(p*height/5%1));
+   photo.style.clipPath="inset(0 0 "+(100-p*100)+"% 0)";
+   const sr=stage.getBoundingClientRect(), pr=plaque.getBoundingClientRect();
+   const px=pr.left-sr.left+x, py=pr.top-sr.top+y;
+   head.style.left=Math.max(0,px-head.offsetWidth/2)+"px";
+   head.style.top=Math.max(0,py-head.offsetHeight-78)+"px";
+   if(beam){
+    beam.style.left=px+"px";
+    beam.style.top=(py-5)+"px";
+    beam.style.height="5px";
+    beam.style.opacity="1";
+   }
+   if(sparks){sparks.style.left=(px-12)+"px";sparks.style.top=(py-12)+"px";}
+   if(smoke){smoke.style.left=px+"px";smoke.style.top=(py-24)+"px";}
+   if(p<1){viewerLaserFrame=requestAnimationFrame(tick);}
+   else{
+    viewerLaserFrame=null;
+    photo.style.clipPath="inset(0 0 0 0)";
+    stage.classList.remove("scanning","laser-active");
+    if(beam){beam.style.height="0px";beam.style.opacity="0";}
+    if(sparks)sparks.style.opacity="0";
+    if(smoke)smoke.style.opacity="0";
+    head.style.left="32px";head.style.top="30px";
+    laserFinishTimer=setTimeout(()=>{
+     laserFinishTimer=null;
+     if(laserQueueRunning){laserQueueRunning=false;runNextLaser();}
+    },700);
+   }
+  };
+  viewerLaserFrame=requestAnimationFrame(tick);
+ };
+ photo.onerror=()=>{
+  photo.style.display="none";
+  status("Viewer ဓာတ်ပုံကို မဖွင့်နိုင်ပါ။");
+  if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
+ };
+ photo.style.display="block";
+ photo.src=avatar;
 }
 
 function showComment(d){
