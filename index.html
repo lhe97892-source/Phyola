@@ -735,7 +735,42 @@ html,body{min-height:100%;overscroll-behavior:none}
  font-size:9px!important;
 }
 
-</style>
+
+/* STREAMHUB MAGIC LIVE: welcome beam, neon frame and animated hearts */
+#laserMagicWelcome{
+ position:absolute;z-index:20;left:50%;top:52px;transform:translateX(-50%);
+ width:calc(100% - 46px);padding:10px 8px;border:1px solid #7cf7ff;
+ border-radius:14px;background:linear-gradient(110deg,#08172deF,#182b52eF,#28134beF);
+ color:#eaffff;font-size:clamp(12px,2.8vw,19px);font-weight:900;
+ letter-spacing:.4px;text-align:center;text-shadow:0 0 8px #00dfff,0 0 18px #8c4dff;
+ box-shadow:0 0 10px #00eaff,0 0 24px #7c3cff88,inset 0 0 14px #00cfff33;
+ opacity:0;pointer-events:none;
+}
+#laserMagicWelcome.show{animation:magicWelcome 3.8s ease both}
+@keyframes magicWelcome{
+ 0%{opacity:0;transform:translate(-50%,-16px) scale(.86)}
+ 12%,75%{opacity:1;transform:translate(-50%,0) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-8px) scale(.96)}
+}
+#laserHeartBurst{
+ position:absolute;z-index:18;left:50%;top:48%;font-size:clamp(24px,7vw,48px);
+ opacity:0;pointer-events:none;filter:drop-shadow(0 0 10px #ff4caa);
+}
+#laserHeartBurst.show{animation:heartBurst 1.8s ease-out both}
+@keyframes heartBurst{
+ 0%{opacity:0;transform:translate(-50%,12px) scale(.25)}
+ 25%{opacity:1;transform:translate(-50%,-10px) scale(1.25)}
+ 70%{opacity:.9;transform:translate(-50%,-42px) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-82px) scale(.7)}
+}
+#laserStage.laser-active{box-shadow:0 0 12px #00eaff,0 0 30px #007bff,0 0 55px #9c38ff55,inset 0 0 42px #00bfff44!important}
+#laserName{font-weight:900!important;text-align:center!important}
+#laserEngravedName{letter-spacing:.5px;text-shadow:0 0 7px #00dfff,0 1px 3px #000!important}
+.magic-caption{margin:6px auto 0;color:#a9faff;font-size:12px;font-weight:800;letter-spacing:1px;text-shadow:0 0 8px #00dfff}
+@media(prefers-reduced-motion:reduce){
+ #laserMagicWelcome.show,#laserHeartBurst.show{animation:none;opacity:1}
+}
+\n</style>
 </head>
 <body>
 
@@ -762,7 +797,7 @@ html,body{min-height:100%;overscroll-behavior:none}
 
 <div class="laser-layout">
 <div class="support-panel">
-  <div class="heart-prompt"><span class="heart">💗</span><span>အသဲလေးတွေနိုပ်ပေးသွားပါ</span></div>
+  <div class="heart-prompt"><span class="heart">💗</span><span>ဝင်လာသူတိုင်းရဲ့ပုံကို Laser နဲ့ အမှတ်တရဆွဲပေးမယ်</span></div>
   <h3 style="margin:18px 0 6px;color:#ffd88b">🎁 LIVE လက်ဆောင်များ</h3>
   <div class="gift-grid" aria-label="LIVE လက်ဆောင်ပုံစံများ">
     <div class="gift-item"><span class="gift-icon">🌹</span><b>နှင်းဆီ</b></div>
@@ -781,14 +816,14 @@ html,body{min-height:100%;overscroll-behavior:none}
   <p class="gift-note">🎁 လက်ဆောင်လေးတွေပေးလိုရတယ်နော်</p>
 </div>
 <div class="laser-work-area">
-<div id="laserStage" class="scanning">
+<div id="laserStage" class="scanning">\n<div id="laserMagicWelcome" aria-live="polite">✨ STREAMHUB MYA — LASER MAGIC LIVE ✨</div>\n<div id="laserHeartBurst" aria-hidden="true">💖 ✨ 💖</div>
 <div id="laserWorkBed" aria-hidden="true"></div>
 <div id="laserGantryBar" aria-hidden="true"></div>
 <div id="laserRailLeft" aria-hidden="true"></div><div id="laserRailRight" aria-hidden="true"></div>
 <div id="laserHead"></div><div id="laserBeam"></div>
 <svg id="laserTrail" aria-hidden="true"><polyline id="laserTrailPath" points=""/></svg>
  <div id="laserLine"></div>
-<div class="small" style="margin-top:86px;position:relative;z-index:3">WHITE PAPER DRAWING BED</div>
+<div class="small" style="margin-top:86px;position:relative;z-index:3">WHITE PAPER DRAWING BED</div>\n<div class="magic-caption">YOUR PHOTO · YOUR LASER MEMORY</div>
 <div id="woodPlaque" aria-label="အဖြူရောင်စက္ကူပေါ် လေဆာပုံဆွဲနေရာ">
 
 <img id="laserPhoto" alt="Viewer portrait engraving"><div id="burnLayer" aria-hidden="true"></div></div><div id="laserSparks" aria-hidden="true"></div><div id="laserSmoke" aria-hidden="true"></div><div id="laserScanLine"></div>
@@ -937,13 +972,29 @@ function runNextLaser(){
  const next=laserQueue.shift();
  showLaser(next.name,next.avatar);
 }
+function showMagicWelcome(name){
+ const banner=document.getElementById("laserMagicWelcome");
+ const hearts=document.getElementById("laserHeartBurst");
+ if(banner){
+  banner.textContent="✨ ကြိုဆိုပါတယ် "+name+" ✨";
+  banner.classList.remove("show");
+  void banner.offsetWidth;
+  banner.classList.add("show");
+ }
+ if(hearts){
+  hearts.classList.remove("show");
+  void hearts.offsetWidth;
+  hearts.classList.add("show");
+ }
+}
 function showViewer(d){
  const name=getName(d);
  const avatar=getAvatar(d);
- if(!seen.has(name)){
-  seen.add(name);
-  addViewer(name,avatar);
- }
+ // A viewer is queued only once, even if both JOIN and COMMENT events arrive.
+ if(seen.has(name))return;
+ seen.add(name);
+ addViewer(name,avatar);
+ showMagicWelcome(name);
  laserQueue.push({name,avatar});
  welcome(name);
  runNextLaser();
