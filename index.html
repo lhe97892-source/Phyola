@@ -444,6 +444,61 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 }
 
 
+/* iPad Safari full-viewport expanded studio: fill the available screen in both orientations */
+html,body{min-height:100%;overscroll-behavior:none}
+.laser-layout.is-expanded{
+ display:grid!important;
+ position:fixed!important;
+ top:0!important;right:0!important;bottom:0!important;left:0!important;
+ width:100%!important;
+ height:100%!important;
+ min-height:100%!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+ padding-top:calc(env(safe-area-inset-top) + 54px)!important;
+ padding-right:env(safe-area-inset-right)!important;
+ padding-bottom:env(safe-area-inset-bottom)!important;
+ padding-left:env(safe-area-inset-left)!important;
+ grid-template-columns:clamp(100px,18vw,170px) minmax(0,1fr)!important;
+ gap:6px!important;
+ align-items:stretch!important;
+ overflow:hidden!important;
+}
+@supports (height:100dvh){
+ .laser-layout.is-expanded{height:100dvh!important;min-height:100dvh!important}
+}
+.laser-layout.is-expanded .support-panel{
+ width:100%!important;min-width:0!important;height:100%!important;
+ max-height:100%!important;overflow-y:auto!important;
+}
+.laser-layout.is-expanded .laser-work-area{
+ width:100%!important;min-width:0!important;height:100%!important;
+ min-height:0!important;display:flex!important;align-items:stretch!important;
+ justify-content:stretch!important;overflow:hidden!important;
+}
+.laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded{
+ position:relative!important;inset:auto!important;
+ width:100%!important;max-width:none!important;
+ height:100%!important;min-height:0!important;
+ margin:0!important;padding:72px 6px 10px!important;
+ aspect-ratio:auto!important;border-radius:10px!important;
+}
+.laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded #woodPlaque{
+ width:min(82%, calc((100dvh - 190px) * 9 / 16))!important;
+ height:min(60%, calc((100dvw - 190px) * 16 / 9))!important;
+ max-height:60%!important;aspect-ratio:9 / 16!important;
+}
+@media(max-width:700px){
+ .laser-layout.is-expanded{grid-template-columns:96px minmax(0,1fr)!important;gap:4px!important}
+ .laser-layout.is-expanded .support-panel{padding:5px 3px!important}
+}
+@media(orientation:landscape){
+ .laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded #woodPlaque{
+  height:min(68%, calc((100dvw - 180px) * 16 / 9))!important;
+  width:min(42%, calc((100dvh - 180px) * 9 / 16))!important;
+ }
+}
+
 /* Expanded mode keeps the gift shelf visible beside the laser canvas */
 .laser-layout.is-expanded{
  position:fixed!important;
