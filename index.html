@@ -1240,20 +1240,42 @@ window.addEventListener("resize",()=>{
  if(stage.classList.contains("laser-active"))startLaser();
 });
 
+let speechQueue=[];
+let speechBusy=false;
 function speakText(t){
- if(!("speechSynthesis" in window))return;
- const msg=new SpeechSynthesisUtterance(t);
- msg.lang="my-MM";
- msg.rate=0.9;
- speechSynthesis.speak(msg);
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+  status("ဒီ Browser မှာ အသံဖတ်စနစ် မရနိုင်ပါ။");
+  return;
+ }
+ speechQueue.push(String(t));
+ if(speechBusy)return;
+ speakNext();
+}
+function speakNext(){
+ if(!speechQueue.length){speechBusy=false;return;}
+ speechBusy=true;
+ const msg=new SpeechSynthesisUtterance(speechQueue.shift());
+ const voices=window.speechSynthesis.getVoices();
+ const myVoice=voices.find(v=>/^my([-_]|$)/i.test(v.lang));
+ if(myVoice)msg.voice=myVoice;
+ msg.lang=myVoice?myVoice.lang:"my-MM";
+ msg.rate=0.88;
+ msg.pitch=1;
+ msg.onend=()=>{speechBusy=false;speakNext();};
+ msg.onerror=()=>{speechBusy=false;speechQueue=[];status("မြန်မာအသံ မရနိုင်ပါ။ iPad Settings > Accessibility > Spoken Content တွင် အသံကို စစ်ဆေးပါ။");};
+ window.speechSynthesis.speak(msg);
 }
 function welcome(name){
  if(document.getElementById("speak").checked){
-  speakText("StreamHub Mya မှ ကြိုဆိုပါတယ်။ "+name);
+  speakText("မင်္ဂလာပါ "+name+" ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ လာရောက်ကြည့်ရှုပေးလို့ ကျေးဇူးတင်ပါတယ်။");
  }
 }
 function testVoice(){
- speakText("မင်္ဂလာပါ။ StreamHub Mya မှ ကြိုဆိုပါတယ်။");
+ if(!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ speechQueue=[];
+ speechBusy=false;
+ speakText("မင်္ဂလာပါ။ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။ လာရောက်အားပေးကြည့်ရှုပေးကြတဲ့ မိတ်ဆွေများအားလုံးကို ကျေးဇူးတင်ပါတယ်။");
 }
 async function disconnectLive(){
  try{await fetch(BRIDGE+"/disconnect",{method:"POST"})}catch(e){}
