@@ -1614,7 +1614,15 @@ function playYouTubeMusic(){
   streamHubYTPlayer=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:id,
    playerVars:{playsinline:1,rel:0},
    events:{onReady:function(e){e.target.playVideo();status.textContent="🎵 YouTube သီချင်း ဖွင့်နေပါပြီ။";},
-    onStateChange:function(e){if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 သီချင်းဖွင့်နေပါသည်";else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ သီချင်းခဏရပ်ထားသည်";},
+    onStateChange:function(e){
+     if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 သီချင်းဖွင့်နေပါသည်";
+     else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ သီချင်းခဏရပ်ထားသည်";
+     else if(e.data===YT.PlayerState.ENDED){
+      status.textContent="🔁 သီချင်းပြီးဆုံးပါပြီ — အစမှ ပြန်ဖွင့်နေပါသည်";
+      e.target.seekTo(0,true);
+      e.target.playVideo();
+     }
+    },
     onError:function(){status.textContent="ဒီဗီဒီယိုကို Embed ဖြင့် ဖွင့်ခွင့်မရှိပါ။ အခြား YouTube လင့်ခ် စမ်းပါ။";}}
   });
  }else{
