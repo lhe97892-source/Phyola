@@ -78,7 +78,7 @@
 }
 /* Glowing trace left behind along the laser's real engraving path */
 #laserTrail{position:absolute;inset:0;width:100%;height:100%;z-index:6;overflow:visible;pointer-events:none}
-#laserTrailPath{fill:none;stroke:#70faff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.92;filter:drop-shadow(0 0 3px #00eaff) drop-shadow(0 0 8px #008cff)}
+#laserTrailPath{fill:none;stroke:#171717;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;opacity:.96;filter:drop-shadow(0 0 1px #777)}
 
 #laserScanLine{
  position:absolute;z-index:7;display:none;left:50%;top:150px;
@@ -510,21 +510,17 @@ function stopIdleEngraving(){
  if(idle)if(idle)idle.style.display="none";
 }
 function startIdleEngraving(){
- const idle=document.getElementById("idleArtwork");
- if(!idle)return;
- document.getElementById("laserName").textContent="StreamHub Mya · ကြိုဆိုပါတယ်";
- idle.style.display="block";
+ // No viewer yet: keep the laser drawing an attractive sample portrait on the paper.
  const draw=()=>{
-  idle.classList.remove("idle-drawing");
-  void idle.offsetWidth;
-  idle.classList.add("idle-drawing");
+  if(seen.size>0 || laserQueueRunning)return;
+  document.getElementById("laserName").textContent="Viewer မဝင်သေးပါ · ကြိုဆိုပုံ ဆွဲနေပါတယ်";
   startLaser();
  };
  draw();
  if(idleTimer)clearInterval(idleTimer);
  idleTimer=setInterval(()=>{
-  if(seen.size===0)draw();
-  else stopIdleEngraving();
+  if(seen.size===0 && !laserQueueRunning)draw();
+  else if(seen.size>0)stopIdleEngraving();
  },20500);
 }
 let viewerLaserFrame=null;
