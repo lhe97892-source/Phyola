@@ -654,11 +654,12 @@ function startLaser(){
  }
  // Beam and head are siblings and share laserStage coordinates.
  const laserStartedAt=Date.now();
+ // Turn on the engraving reveal once, before the beam begins moving.
+ if(photo.src && photo.style.display!=="none"){
+  photo.style.clipPath="inset(0 0 100% 0)";
+  photo.classList.add("laser-drawing");
+ }
  const syncBeam=()=>{
-  if(photo.src && photo.style.display!=="none"){
-   photo.style.clipPath="inset(0 0 100% 0)";
-   photo.classList.add("laser-drawing");
-  }
   if(!beam)return;
   const hr=head.getBoundingClientRect();
   const sr=stage.getBoundingClientRect();
