@@ -690,6 +690,51 @@ html,body{min-height:100%;overscroll-behavior:none}
  }
 }
 
+
+/* Keep the gift pictures visible as a compact overlay in full-screen drawing mode */
+.laser-layout.is-expanded .support-panel{
+ display:block!important;
+ position:fixed!important;
+ z-index:30!important;
+ left:calc(env(safe-area-inset-left) + 8px)!important;
+ bottom:calc(env(safe-area-inset-bottom) + 10px)!important;
+ top:auto!important;
+ width:clamp(118px,20vw,176px)!important;
+ max-height:42dvh!important;
+ height:auto!important;
+ min-width:0!important;
+ overflow-y:auto!important;
+ box-sizing:border-box!important;
+ padding:7px!important;
+ margin:0!important;
+ border-radius:12px!important;
+ background:#17132beF!important;
+}
+.laser-layout.is-expanded .support-panel .heart-prompt,
+.laser-layout.is-expanded .support-panel .gift-note{display:none!important}
+.laser-layout.is-expanded .support-panel h3{
+ display:block!important;
+ margin:0 0 5px!important;
+ font-size:12px!important;
+}
+.laser-layout.is-expanded .support-panel .gift-grid{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:4px!important;
+ margin-top:4px!important;
+}
+.laser-layout.is-expanded .support-panel .gift-item{
+ padding:4px 2px!important;
+ border-radius:7px!important;
+}
+.laser-layout.is-expanded .support-panel .gift-item .gift-icon{
+ font-size:21px!important;
+ line-height:1.2!important;
+}
+.laser-layout.is-expanded .support-panel .gift-item b{
+ font-size:9px!important;
+}
+
 </style>
 </head>
 <body>
