@@ -22,15 +22,15 @@
 }
 #laserRailLeft,#laserRailRight{
  position:absolute!important;z-index:3!important;top:27px!important;bottom:20px!important;
- width:13px!important;display:block!important;border:2px solid #dce6ed!important;
+ width:20px!important;display:block!important;border:2px solid #dce6ed!important;
  border-radius:3px!important;
  background:repeating-linear-gradient(180deg,#f4f8fb 0 4px,#687d8e 5px 9px,#293e50 10px 13px)!important;
  box-shadow:0 0 7px #b8d5e8,inset 0 0 4px #fff!important;pointer-events:none;
 }
-#laserRailLeft{left:20px!important}
-#laserRailRight{right:20px!important}
+#laserRailLeft{left:15px!important}
+#laserRailRight{right:15px!important}
 #laserHead{
- position:absolute;z-index:6;width:92px;height:54px;left:10px;top:20px;
+ position:absolute;z-index:6;width:92px;height:54px;left:32px;top:20px;
  border:2px solid #d9e3eb;border-radius:7px;
  background:linear-gradient(145deg,#f5f8fa 0%,#aab8c5 20%,#596e80 52%,#1b2b3b 100%);
  box-shadow:0 6px 12px #000c,0 0 10px #8ddfff88,inset 0 3px 4px #fff;
@@ -48,7 +48,7 @@
  background:radial-gradient(circle,#fff 0 15%,#00f2ff 35%,#087c9d 65%,#071421 80%);
  box-shadow:0 0 8px 3px #00eaff,0 0 22px 9px #00bfff;
 }
-#laserStage #laserHead{display:block!important;top:20px;left:10px;transform:none;animation:none!important}
+#laserStage #laserHead{display:block!important;top:20px;left:32px;transform:none;animation:none!important}
 #laserStage #laserHead:before{left:31px}
 #laserStage #laserHead:after{left:39px}
 #laserWorkBed{
@@ -313,11 +313,11 @@ function startLaser(){
  if(headMotion){headMotion.cancel();headMotion=null;}
  if(laserFinishTimer)clearTimeout(laserFinishTimer);
  head.style.display="block";
- head.style.left="10px";
- const maxLeft=Math.max(10,stage.clientWidth-head.offsetWidth-112);
+ head.style.left="32px";
+ const maxLeft=Math.max(32,stage.clientWidth-head.offsetWidth-32);
  if(typeof head.animate==="function"){
   headMotion=head.animate(
-   [{left:"10px"},{left:maxLeft+"px"}],
+   [{left:"32px"},{left:maxLeft+"px"}],
    {duration:1650,iterations:3,direction:"alternate",easing:"linear"}
   );
  }
