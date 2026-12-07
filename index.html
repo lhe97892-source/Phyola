@@ -78,7 +78,7 @@
 }
 /* Glowing trace left behind along the laser's real engraving path */
 #laserTrail{position:absolute;inset:0;width:100%;height:100%;z-index:6;overflow:visible;pointer-events:none}
-#laserTrailPath{fill:none;stroke:#252525;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round;opacity:1;filter:drop-shadow(1px 1px 0 #777) drop-shadow(2px 2px 1px #c3c3c3) drop-shadow(-.7px -.7px 0 #fff)}
+#laserTrailPath{fill:none;stroke:#00e5ff;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;opacity:1;filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor)}
 
 #laserScanLine{
  position:absolute;z-index:7;display:none;left:50%;top:150px;
@@ -1250,9 +1250,62 @@ function startLaser(){
    const selectedIdleArt=idleArtSets[portraitTurn%idleArtSets.length];
    const portraitStrokes=selectedIdleArt.strokes;
    portraitTurn++;
-   document.getElementById("laserName").textContent=selectedIdleArt.name+" — Auto Laser Art";
+   document.getElementById("laserName").textContent=selectedIdleArt.name+" — Color Laser Art";
    const narration=document.getElementById("speak");
    if(narration && narration.checked)speakText(selectedIdleArt.speech);
+   const artPalettes=[
+    ["#00e5ff","#3478ff","#b56bff","#ffffff"],
+    ["#ff3b20","#ff9d00","#ffe45c","#fff3d0"],
+    ["#ff2d95","#ff4f65","#ffb6d9","#fff0fa"],
+    ["#00e5ff","#7b4dff","#28e0a5","#f7ffff"],
+    ["#ffd34e","#ff9b28","#fff0a6","#ffffff"]
+   ];
+   const artColors=artPalettes[(portraitTurn-1)%artPalettes.length];
+   const trailSvg=document.getElementById("laserTrail");
+   const trailLine=document.getElementById("laserTrailPath");
+   if(trailSvg && trailLine){
+    trailSvg.querySelectorAll(".laser-art-fill,.laser-art-defs").forEach(el=>el.remove());
+    const defs=document.createElementNS(svgNS,"defs");
+    defs.setAttribute("class","laser-art-defs");
+    const gradient=document.createElementNS(svgNS,"linearGradient");
+    gradient.setAttribute("id","laserArtGradient");
+    gradient.setAttribute("x1","0%");gradient.setAttribute("y1","0%");
+    gradient.setAttribute("x2","100%");gradient.setAttribute("y2","100%");
+    artColors.forEach((color,index)=>{
+     const stop=document.createElementNS(svgNS,"stop");
+     stop.setAttribute("offset",(index/(artColors.length-1)*100)+"%");
+     stop.setAttribute("stop-color",color);
+     gradient.appendChild(stop);
+    });
+    defs.appendChild(gradient);
+    const glow=document.createElementNS(svgNS,"filter");
+    glow.setAttribute("id","laserArtGlow");
+    glow.setAttribute("x","-60%");glow.setAttribute("y","-60%");
+    glow.setAttribute("width","220%");glow.setAttribute("height","220%");
+    const blur=document.createElementNS(svgNS,"feGaussianBlur");
+    blur.setAttribute("stdDeviation","3.2");blur.setAttribute("result","blur");
+    glow.appendChild(blur);
+    const merge=document.createElementNS(svgNS,"feMerge");
+    ["blur","SourceGraphic"].forEach(input=>{
+     const node=document.createElementNS(svgNS,"feMergeNode");
+     node.setAttribute("in",input);merge.appendChild(node);
+    });
+    glow.appendChild(merge);defs.appendChild(glow);
+    trailSvg.insertBefore(defs,trailSvg.firstChild);
+    const fill=document.createElementNS(svgNS,"path");
+    fill.setAttribute("class","laser-art-fill");
+    fill.setAttribute("d",portraitStrokes[0]);
+    fill.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
+    fill.setAttribute("fill",artColors[1]);
+    fill.setAttribute("fill-opacity","0.24");
+    fill.setAttribute("stroke",artColors[0]);
+    fill.setAttribute("stroke-width","1.8");
+    fill.setAttribute("filter","url(#laserArtGlow)");
+    trailSvg.insertBefore(fill,trailLine);
+    trailLine.setAttribute("stroke","url(#laserArtGradient)");
+    trailLine.setAttribute("filter","url(#laserArtGlow)");
+    trailLine.setAttribute("stroke-width","3.8");
+   }
    const route=[];
   const trail=document.getElementById("laserTrail");
   const trailPath=document.getElementById("laserTrailPath");
