@@ -384,10 +384,10 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
 <h2>🔗 TikTok LIVE ချိတ်ဆက်ရန်</h2>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <input id="tiktokUsername" type="text" autocomplete="off" placeholder="TikTok username ( @ မပါဘဲ )" style="flex:1;min-width:190px;padding:12px;border-radius:10px;border:1px solid #52627d;background:#101a2b;color:white;font-size:15px">
-<button id="tiktokConnect" disabled style="opacity:.55;cursor:not-allowed">ချိတ်ဆက်မှု ယာယီပိတ်ထားသည်</button>
+<button id="tiktokConnect">🔗 TikTok LIVE ချိတ်မည်</button>
 <button class="secondary" id="tiktokDisconnect">ဖြုတ်မည်</button>
 </div>
-<p class="note" style="margin-bottom:0">လုံခြုံရေးအတွက် TikTok LIVE ချိတ်ဆက်မှုကို ယာယီပိတ်ထားပါသည်။ TikTok App တစ်ခုတည်းဖြင့် LIVE လွှင့်ပါ။ ခွင့်ပြုချက်မရသေးသော ပြင်ပချိတ်ဆက်စနစ်ကို မသုံးပါနှင့်။</p>
+<p class="note" style="margin-bottom:0">သင်၏ Public TikTok LIVE username ဖြင့် ချိတ်ဆက်ပါ။ TikTok password သို့မဟုတ် login code မထည့်ပါနှင့်။ Third-party ချိတ်ဆက်မှု အလုပ်လုပ်မှုသည် TikTok ၏ ပြောင်းလဲမှုများအပေါ် မူတည်နိုင်သည်။</p>
 </div>
 <div class="panel" id="youtubeMusicPanel">
 <h2>🎵 YouTube သီချင်းဖွင့်ရန်</h2>
@@ -629,7 +629,18 @@ if(manualAdd)manualAdd.addEventListener('click',()=>{
 });
 document.getElementById('clear').onclick=()=>{queue=[];stopIdleDrawing();viewerMap.clear();renderViewers();nameEl.classList.remove('draw');nameEl.textContent='Viewer ဝင်လာရန် စောင့်နေသည်';photoFrame.classList.remove('drawing');drawPlaceholder();processQueue()};
 let ws,reconnect=2000;
-async function connectTikTok(){statusEl.textContent='လုံခြုံရေးအတွက် TikTok LIVE ချိတ်ဆက်မှုကို ယာယီပိတ်ထားပါသည်။ TikTok App တစ်ခုတည်းဖြင့် LIVE လွှင့်ပါ။'}
+async function connectTikTok(){
+ const input=document.getElementById('tiktokUsername');
+ const username=String(input?.value||'').trim().replace(/^@/,'');
+ if(!username){statusEl.textContent='TikTok username ထည့်ပါ';input?.focus();return}
+ statusEl.textContent='TikTok LIVE ချိတ်ဆက်နေသည်…';
+ try{
+  const res=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||'ချိတ်ဆက်မရပါ');
+  statusEl.textContent='TikTok LIVE ချိတ်ဆက်ပြီး: @'+(data.username||username);
+ }catch(e){statusEl.textContent='ချိတ်ဆက်မရပါ: '+e.message}
+}
 async function disconnectTikTok(){try{const res=await fetch('/disconnect',{method:'POST'});const data=await res.json().catch(()=>({}));statusEl.textContent=res.ok?'TikTok LIVE ချိတ်ဆက်မှု ဖြုတ်ပြီးပါပြီ':(data.error||'ဖြုတ်မရပါ')}catch(e){statusEl.textContent='ဖြုတ်မရပါ: '+e.message}}
 document.getElementById('tiktokConnect').addEventListener('click',connectTikTok);
 document.getElementById('tiktokDisconnect').addEventListener('click',disconnectTikTok);
