@@ -1250,7 +1250,7 @@ function showLaser(name,avatar){
  }
  // Keep every finished viewer portrait on the same white paper sheet.
  const card=document.createElement("div");
- card.className="viewer-engrave-card";
+ card.className="viewer-engrave-card"+(String(name).startsWith("LIVE DEMO")?" demo-card":"");
  const portrait=document.createElement("img");
  portrait.alt="LIVE viewer profile";
  const label=document.createElement("div");
@@ -1278,9 +1278,11 @@ function showLaser(name,avatar){
   if(smoke)smoke.style.opacity="0";
   head.style.left="32px";head.style.top="30px";
   card.classList.add("engraved");
-  const feedDown=Math.min(gallery.children.length*10,48);
-  plaque.style.transition="transform .9s ease-in-out";
-  plaque.style.transform="translateY("+feedDown+"px)";
+  // Feed the paper itself downward after each completed portrait.
+  const feedDown=Math.min(gallery.children.length*12,144);
+  gallery.style.transition="transform 1.2s ease-in-out";
+  gallery.style.transform="translateY("+feedDown+"px)";
+  requestAnimationFrame(()=>{gallery.scrollTop=gallery.scrollHeight;});
   if(laserQueueRunning)laserQueueRunning=false;
   if(laserQueue.length>0)runNextLaser();
   else if(demoPortraitTimer===null && !seen.size) startDemoPortraits();
