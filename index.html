@@ -936,7 +936,9 @@ function openSocket(){
    if(d.type==="status"){if(d.connected)status("TikTok LIVE ချိတ်ဆက်ပြီးပါပြီ။ @"+(d.username||""));else status(d.message||"LIVE ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။");}
    if(d.type==="error")status("Error: "+(d.message||""));
    if(d.type==="comment")showComment(d);
-   if(["viewer","member","join"].includes(d.type))showViewer(d);
+   // Treat join, like, and gift activity as viewer activity too; some LIVE sessions
+   // do not emit a member-join packet for every viewer.
+   if(["viewer","member","join","like","gift"].includes(d.type))showViewer(d);
   }catch(e){}
  };
  socket.onerror=()=>status("WebSocket ချိတ်ဆက်မှု အမှားရှိပါသည်။");
@@ -1075,7 +1077,6 @@ function showLaser(name,avatar){
  card.className="viewer-engrave-card";
  const portrait=document.createElement("img");
  portrait.alt="LIVE viewer profile";
- portrait.src=avatar||"";
  const label=document.createElement("div");
  label.className="viewer-engrave-name";
  label.textContent=name;
@@ -1087,7 +1088,6 @@ function showLaser(name,avatar){
  requestAnimationFrame(()=>{gallery.scrollTop=gallery.scrollHeight;});
  if(!avatar){
   portrait.classList.add("no-avatar");
-  portrait.removeAttribute("src");
  }
  const finish=()=>{
   stage.classList.remove("scanning","laser-active");
@@ -1098,7 +1098,7 @@ function showLaser(name,avatar){
   card.classList.add("engraved");
   if(laserQueueRunning)laserQueueRunning=false;
   if(laserQueue.length>0)runNextLaser();
-  else startIdleEngraving();
+  // Keep completed viewer portraits visible on the paper; do not clear the gallery.
  };
  const begin=()=>{
   const sr=stage.getBoundingClientRect();
@@ -1133,8 +1133,21 @@ function showLaser(name,avatar){
   viewerLaserFrame=requestAnimationFrame(tick);
  };
  if(avatar){
-  portrait.onload=()=>begin();
-  portrait.onerror=()=>{portrait.classList.add("no-avatar");begin();};
+  let started=false;
+  const startOnce=()=>{
+   if(started)return;
+   started=true;
+   begin();
+  };
+  // Start the laser even if TikTok's profile-photo CDN is slow or blocks the image.
+  portrait.onload=startOnce;
+  portrait.onerror=()=>{
+   portrait.classList.add("no-avatar");
+   startOnce();
+  };
+  portrait.src=avatar;
+  if(portrait.complete&&portrait.naturalWidth>0)startOnce();
+  setTimeout(startOnce,1200);
  }else begin();
 }
 
