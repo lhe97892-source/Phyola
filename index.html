@@ -642,6 +642,54 @@ html,body{min-height:100%;overscroll-behavior:none}
  .laser-layout.is-expanded{grid-template-columns:70px minmax(0,1fr)!important;gap:4px!important}
  .laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded #woodPlaque{width:94%!important}
 }
+
+/* Full iPad drawing view: hide manual controls and let the paper fill the screen */
+.laser-layout.is-expanded{
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:0!important;
+ padding:0!important;
+}
+.laser-layout.is-expanded .support-panel{display:none!important}
+.laser-layout.is-expanded .laser-work-area{
+ display:block!important;
+ width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;
+ overflow:hidden!important;
+}
+.laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded{
+ position:relative!important;
+ width:100%!important;height:100%!important;
+ min-width:0!important;max-width:none!important;
+ margin:0!important;
+ padding:calc(env(safe-area-inset-top) + 58px) 0 env(safe-area-inset-bottom)!important;
+ border-radius:0!important;
+ overflow:hidden!important;
+}
+.laser-layout.is-expanded #laserStage > .small,
+.laser-layout.is-expanded #laserStage > p.small,
+.laser-layout.is-expanded .laser-work-area > .actions,
+.laser-layout.is-expanded .laser-work-area > p.small{
+ display:none!important;
+}
+.laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded #woodPlaque{
+ position:absolute!important;
+ left:26px!important;right:26px!important;
+ top:calc(env(safe-area-inset-top) + 92px)!important;
+ bottom:calc(env(safe-area-inset-bottom) + 24px)!important;
+ width:auto!important;height:auto!important;
+ max-width:none!important;max-height:none!important;
+ margin:0!important;
+ aspect-ratio:auto!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:700px){
+ .laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded #woodPlaque{
+  left:22px!important;right:22px!important;
+  top:calc(env(safe-area-inset-top) + 88px)!important;
+  bottom:calc(env(safe-area-inset-bottom) + 20px)!important;
+ }
+}
+
 </style>
 </head>
 <body>
