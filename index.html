@@ -438,18 +438,28 @@ function getName(d){
 }
 function getAvatar(d){
  const u=getUser(d);
- const candidates=[u.avatarUrl,d.avatarUrl,u.profilePictureUrl,u.profile_picture_url,u.avatar,d.avatar];
- for(const item of candidates){
-  if(typeof item==="string" && item.startsWith("http"))return item;
-  if(item && typeof item==="object"){
-   const list=item.urlList||item.url_list||item.urls||item;
-   if(Array.isArray(list)){
-    const url=list.find(x=>typeof x==="string" && x.startsWith("http"));
-    if(url)return url;
-   }
+ const found=[];
+ const seenObjects=new Set();
+ function scan(value,imageField=false,depth=0){
+  if(!value||depth>8)return;
+  if(typeof value==="string"){
+   if(imageField&&/^https?:\\/\\//i.test(value))found.push(value);
+   return;
+  }
+  if(typeof value!=="object"||seenObjects.has(value))return;
+  seenObjects.add(value);
+  if(Array.isArray(value)){
+   for(const item of value)scan(item,imageField,depth+1);
+   return;
+  }
+  for(const [key,child] of Object.entries(value)){
+   const isImage=/avatar|profile.?picture|picture|image|url.?list|uri/i.test(key);
+   scan(child,imageField||isImage,depth+1);
   }
  }
- return "";
+ scan(u);
+ scan(d);
+ return found[0]||"";
 }
 
 function addViewer(name,avatar){
@@ -508,10 +518,17 @@ function showLaser(name,avatar){
  document.getElementById("laserName").textContent=name;
  const photo=document.getElementById("laserPhoto");
  if(avatar){
-  photo.onerror=()=>{photo.style.display="none";};
-  photo.onload=()=>{photo.style.display="block";};
-  photo.src=avatar;
+  const requestedAvatar=avatar;
+  photo.onerror=()=>{if(photo.src===requestedAvatar)photo.style.display="none";};
+  photo.onload=()=>{
+   if(photo.src===requestedAvatar){
+    photo.style.display="block";
+    // Begin the engraving after the remote profile image has loaded.
+    startLaser();
+   }
+  };
   photo.style.display="block";
+  photo.src=avatar;
  }else{
   photo.removeAttribute("src");
   photo.style.display="none";
