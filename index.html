@@ -1158,7 +1158,7 @@ let demoPortraitIndex=0;
 const demoFaces=[["😊","#ffe2b8","#ff8b5e"],["😎","#c9f1ff","#4779d8"],["🥰","#ffd8e8","#d85a9c"],["🤩","#fff0b8","#9b72df"],["🧑‍🚀","#d6f7ed","#219b91"],["🐼","#e6e9f1","#48576c"],["🦊","#ffe0b5","#dc713d"]];
 function addDemoPortrait(){
  const gallery=document.getElementById("viewerLaserGallery");
- if(!gallery||gallery.children.length>0)return;
+ if(!gallery||gallery.querySelector(".viewer-engrave-card:not(.demo-card)"))return;
  const [face,a,b]=demoFaces[demoPortraitIndex++%demoFaces.length];
  const card=document.createElement("div");card.className="viewer-engrave-card demo-card";
  const avatar=document.createElement("div");avatar.className="demo-avatar";avatar.textContent=face;avatar.style.background="radial-gradient(circle at 32% 25%,"+a+","+b+")";
