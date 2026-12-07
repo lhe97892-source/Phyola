@@ -1257,11 +1257,10 @@ function showLaser(name,avatar){
  label.className="viewer-engrave-name";
  label.textContent=name;
  card.append(portrait,label);
- gallery.appendChild(card);
- // Nudge the white sheet down slightly for each new viewer; older portraits stay visible.
- const sheetShift=Math.min(gallery.children.length*10,48);
- // The paper feed moves only after the current portrait is fully drawn.
- requestAnimationFrame(()=>{gallery.scrollTop=gallery.scrollHeight;});
+ gallery.insertBefore(card,gallery.firstChild);
+ // Feed the paper down: the newest blank-paper area stays under the fixed laser head,
+ // while previously engraved portraits move lower on the same sheet.
+ gallery.style.transform="translateY(0px)";
  if(!avatar){
   portrait.classList.add("no-avatar");
   const fallback=document.createElement("div");
@@ -1278,11 +1277,9 @@ function showLaser(name,avatar){
   if(smoke)smoke.style.opacity="0";
   head.style.left="32px";head.style.top="30px";
   card.classList.add("engraved");
-  // Feed the paper itself downward after each completed portrait.
-  const feedDown=Math.min(gallery.children.length*12,144);
-  gallery.style.transition="transform 1.2s ease-in-out";
-  gallery.style.transform="translateY("+feedDown+"px)";
-  requestAnimationFrame(()=>{gallery.scrollTop=gallery.scrollHeight;});
+  // The next portrait will be inserted at the top; older portraits naturally feed downward.
+  gallery.style.transition="none";
+  gallery.style.transform="translateY(0px)";
   if(laserQueueRunning)laserQueueRunning=false;
   if(laserQueue.length>0)runNextLaser();
   else if(demoPortraitTimer===null && !seen.size) startDemoPortraits();
@@ -1305,10 +1302,10 @@ function showLaser(name,avatar){
    const x=cx-radius+(row%2===0?across:1-across)*radius*2;
    const y=cy+radius-(row/rows)*radius*2;
    card.style.setProperty("--engrave-progress",(p*100)+"%");
-   // Keep the laser module on its gantry and aim the beam at the exact point on the portrait.
-   const nozzleY=Math.max(25,y-104)+104;
+   // Keep the laser head fixed at the top rail; only the beam target scans the portrait.
+   const nozzleY=104;
    head.style.left=Math.max(0,x-37)+"px";
-   head.style.top=Math.max(25,y-104)+"px";
+   head.style.top="20px";
    if(beam){
     beam.style.left=(x-1)+"px";
     beam.style.top=nozzleY+"px";
