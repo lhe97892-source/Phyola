@@ -343,6 +343,7 @@ button{background:#647cff;color:white;font-weight:bold}
 <p id="message"></p>
 </main>
 <script>
+const tiktokUsername=new URLSearchParams(location.search).get('tiktok')||'';
 async function auth(mode){
  const message=document.getElementById('message');
  message.textContent='ခဏစောင့်ပါ...';
@@ -360,7 +361,7 @@ async function auth(mode){
    message.textContent=data.error || 'မအောင်မြင်ပါ';
    return;
   }
-  location.href='/bridge';
+  location.href='/studio/'+(tiktokUsername?'?tiktok='+encodeURIComponent(tiktokUsername):'');
  }catch(error){
   message.textContent='အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပါ';
  }
