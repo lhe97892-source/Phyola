@@ -88,6 +88,19 @@
  display:block;
  animation:beamPulse .45s ease-in-out infinite alternate;
 }
+#laserScanLine{
+ position:absolute;z-index:7;display:none;left:50%;top:150px;
+ width:min(75vw,270px);height:2px;transform:translateX(-50%);
+ background:#eaffff;box-shadow:0 0 5px 2px #fff,0 0 15px 5px #00eaff;
+ pointer-events:none;
+}
+#laserStage.laser-active #laserScanLine{display:block;animation:scanDown 5s linear forwards}
+#laserPhoto.laser-drawing{
+ clip-path:inset(0 0 100% 0);
+ animation:photoEngrave 5s linear forwards;
+}
+@keyframes scanDown{from{top:150px}to{top:420px}}
+@keyframes photoEngrave{from{clip-path:inset(0 0 100% 0);filter:grayscale(1) contrast(1.8)}to{clip-path:inset(0 0 0 0);filter:grayscale(0) contrast(1.08)}}
 @keyframes beamPulse{
  from{opacity:.55}
  to{opacity:1}
@@ -136,7 +149,7 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 <div id="laserHead"><div id="laserBeam"></div></div>
  <div id="laserLine"></div>
 <div style="font-size:55px;margin-top:35px">⚡</div>
-<img id="laserPhoto" alt="Viewer portrait">
+<img id="laserPhoto" alt="Viewer portrait"><div id="laserScanLine"></div>
 <div id="laserName">Viewer စောင့်နေပါသည်</div>
 <p class="small">NEON LASER SCANNING</p>
 </div>
@@ -248,14 +261,13 @@ function showViewer(d){
 
 function showLaser(name,avatar){
  document.getElementById("laserName").textContent=name;
+ const photo=document.getElementById("laserPhoto");
  if(avatar){
-  const photo=document.getElementById("laserPhoto");
   photo.src=avatar;
   photo.style.display="inline-block";
  }
  startLaser();
 }
-
 function showComment(d){
  const name=getName(d);
  const avatar=getAvatar(d);
@@ -290,28 +302,48 @@ function showComment(d){
  }
 }
 
-let headMotion=null;
+let headMotion=null,laserFinishTimer=null;
 function startLaser(){
  const stage=document.getElementById("laserStage");
  const head=document.getElementById("laserHead");
+ const photo=document.getElementById("laserPhoto");
  stage.classList.add("scanning","laser-active");
  if(headMotion){headMotion.cancel();headMotion=null;}
+ if(laserFinishTimer)clearTimeout(laserFinishTimer);
  head.style.display="block";
  head.style.left="10px";
  const maxLeft=Math.max(10,stage.clientWidth-head.offsetWidth-12);
  if(typeof head.animate==="function"){
   headMotion=head.animate(
    [{left:"10px"},{left:maxLeft+"px"}],
-   {duration:2500,iterations:Infinity,direction:"alternate",easing:"ease-in-out"}
+   {duration:1650,iterations:3,direction:"alternate",easing:"linear"}
   );
  }
+ if(photo.src && photo.style.display!=="none"){
+  photo.classList.remove("laser-drawing");
+  void photo.offsetWidth;
+  photo.classList.add("laser-drawing");
+ }
+ laserFinishTimer=setTimeout(()=>{
+  stage.classList.remove("scanning","laser-active");
+  if(headMotion){headMotion.cancel();headMotion=null;}
+  photo.classList.remove("laser-drawing");
+  photo.style.clipPath="inset(0 0 0 0)";
+  laserFinishTimer=null;
+ },5100);
 }
 function stopLaser(){
  document.getElementById("laserStage").classList.remove("scanning","laser-active");
  if(headMotion){headMotion.cancel();headMotion=null;}
+ if(laserFinishTimer){clearTimeout(laserFinishTimer);laserFinishTimer=null;}
+ const photo=document.getElementById("laserPhoto");
+ photo.classList.remove("laser-drawing");
+ photo.style.clipPath="inset(0 0 0 0)";
 }
-// Laser beam stays off until a viewer photo is being drawn.
-window.addEventListener("resize",()=>{if(document.getElementById("laserStage").classList.contains("laser-active"))startLaser();});
+window.addEventListener("resize",()=>{
+ const stage=document.getElementById("laserStage");
+ if(stage.classList.contains("laser-active"))startLaser();
+});
 
 function speakText(t){
  if(!("speechSynthesis" in window))return;
