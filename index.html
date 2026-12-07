@@ -518,13 +518,13 @@ function startLaser(){
  const fixedTop=Math.round(bedTop-headHeight-31);
  const path=[];
  for(let pass=0;pass<=8;pass++){
-  path.push({left:(pass%2===0?xLeft:xRight)+"px",top:fixedTop+"px"});
+  // Animate LEFT only. Never animate TOP while engraving.
+  path.push({left:(pass%2===0?xLeft:xRight)+"px"});
  }
  head.style.top=fixedTop+"px";
+ if(bar)bar.style.top=(fixedTop+4)+"px";
  if(typeof head.animate==="function"){
   headMotion=head.animate(path,{duration:5100,iterations:1,easing:"linear",fill:"forwards"});
-  // The gantry crossbar stays at the same height; it does not descend.
-  if(bar)bar.style.top=(fixedTop+4)+"px";
  }
  // Beam and head are siblings and share laserStage coordinates.
  const syncBeam=()=>{
