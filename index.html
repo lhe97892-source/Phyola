@@ -130,6 +130,18 @@ input:not([type=checkbox]){width:100%;padding:14px;border-radius:10px;background
 button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526dff;color:white;font-weight:bold;font-size:15px}
 .secondary{background:#34415c}
 .status{padding:12px;background:#080d1b;border-radius:10px;color:#9de8b0;overflow-wrap:anywhere}
+#laserRailLeft,#laserRailRight{
+ position:absolute!important;z-index:8!important;top:10px!important;bottom:10px!important;
+ width:18px!important;display:block!important;border:2px solid #e2eaf0;
+ border-radius:5px;background:
+ radial-gradient(circle at 50% 12px,#f8ffff 0 2px,#293c4e 3px 4px,transparent 5px),
+ radial-gradient(circle at 50% 50%,#f8ffff 0 2px,#293c4e 3px 4px,transparent 5px),
+ radial-gradient(circle at 50% calc(100% - 12px),#f8ffff 0 2px,#293c4e 3px 4px,transparent 5px),
+ linear-gradient(90deg,#25394b 0%,#dce5eb 22%,#718596 45%,#f6fbff 60%,#526779 82%,#172a3c 100%);
+ box-shadow:0 0 8px #b8d5e8,inset 0 0 5px #fff;pointer-events:none;
+}
+#laserRailLeft{left:8px!important}
+#laserRailRight{right:8px!important}
 #laserStage{position:relative;min-height:350px;background:#020611;border:2px solid #168bff;border-radius:16px;padding:20px 10px;text-align:center;overflow:hidden;box-shadow:0 0 20px #126bff}
 #laserPhoto{width:min(75vw,270px);height:min(75vw,270px);object-fit:cover;border-radius:12px;filter:grayscale(1) contrast(1.5);display:none;margin-top:10px}
 #laserLine{position:absolute;left:0;right:0;top:0;height:3px;background:#00eaff;box-shadow:0 0 12px 5px #00aaff;display:none;pointer-events:none}
@@ -162,6 +174,7 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 <div class="card">
 <h2>⚡ LASER LIVE STUDIO</h2>
 <div id="laserStage" class="scanning">
+<div id="laserRailLeft" aria-hidden="true"></div><div id="laserRailRight" aria-hidden="true"></div>
 <div id="laserHead"><div id="laserBeam"></div></div>
  <div id="laserLine"></div>
 <div style="font-size:55px;margin-top:35px">⚡</div>
