@@ -90,7 +90,7 @@
 #laserPhoto.laser-drawing{clip-path:inset(0 0 100% 0);animation:none}
 #idleArtwork{display:none!important}
 #idleArtwork.idle-drawing{display:none!important}
-#laserPhoto{z-index:2!important}
+#laserPhoto{z-index:2!important;display:none!important}
 /* Laser engraving effect with hot point, sparks and black smoke */
 #burnLayer{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:multiply;
  background:repeating-linear-gradient(0deg,#170b061c 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,#24100666,transparent 72%);
@@ -177,7 +177,7 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 }
 /* Align the engraving image, scan path and laser head on the same wooden work area */
 #woodPlaque{width:min(70vw,230px);height:174px}
-#laserPhoto{z-index:1}
+#laserPhoto{z-index:1;display:none!important}
 #laserScanLine{
  z-index:4;left:50%;top:0;width:min(70vw,230px);height:2px;
  transform:translateX(-50%);opacity:0;
@@ -523,45 +523,16 @@ function showLaser(name,avatar){
  stopIdleEngraving();
  document.getElementById("laserName").textContent=name;
  const photo=document.getElementById("laserPhoto");
- const idle=document.getElementById("idleArtwork");
- // Clear any previous viewer image before loading the next one.
- photo.onload=null;
- photo.onerror=null;
- photo.classList.remove("laser-drawing");
- photo.style.clipPath="inset(0 0 100% 0)";
- photo.style.display="none";
- photo.removeAttribute("src");
- if(avatar){
-  const requestedAvatar=avatar;
-  photo.onerror=()=>{
-   if(photo.src===requestedAvatar){
-    photo.style.display="none";
-    if(idle)idle.style.display="none";
-   }
-  };
-  photo.onload=()=>{
-   if(photo.src===requestedAvatar){
-    photo.style.display="block";
-    photo.style.clipPath="inset(0 0 100% 0)";
-    if(idle)idle.style.display="none";
-    startLaser();
-   }
-  };
-  photo.style.display="block";
-  photo.src=avatar;
-  // Cached images may already be complete and not fire a new load event.
-  if(photo.complete && photo.naturalWidth>0){
-   photo.style.display="block";
-   if(idle)idle.style.display="none";
-   startLaser();
-  }
- }else{
+ if(photo){
+  photo.onload=null;
+  photo.onerror=null;
   photo.removeAttribute("src");
   photo.style.display="none";
-  // No avatar supplied: keep the white paper completely blank.
-  if(idle)idle.style.display="none";
  }
+ // Draw the alternating built-in girl/boy portrait paths, not the viewer's old avatar.
+ startLaser();
 }
+
 function showComment(d){
  const name=getName(d);
  const avatar=getAvatar(d);
@@ -705,8 +676,8 @@ laserFinishTimer=setTimeout(()=>{
   if(barMotion){barMotion.cancel();barMotion=null;}
   head.style.left="32px";head.style.top="30px";head.style.transform="none";
   if(bar)bar.style.top="34px";
-  photo.classList.remove("laser-drawing");
-  photo.style.clipPath="inset(0 0 0 0)";
+  photo.style.display="none";
+  photo.removeAttribute("src");
   laserFinishTimer=null;
   if(laserQueueRunning){laserQueueRunning=false;setTimeout(runNextLaser,250);}
  },20050);
