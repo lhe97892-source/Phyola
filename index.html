@@ -595,7 +595,7 @@ function showComment(d){
  }
 }
 
-let headMotion=null,barMotion=null,laserFinishTimer=null;
+let headMotion=null,headFallbackTimer=null,barMotion=null,laserFinishTimer=null;
 function startLaser(){
  const stage=document.getElementById("laserStage");
  const head=document.getElementById("laserHead");
@@ -623,14 +623,28 @@ function startLaser(){
  // Keep the laser head at one fixed height: horizontal movement only.
  const fixedTop=Math.round(bedTop-headHeight-31);
  const path=[];
+ const travel=Math.max(0,xRight-xLeft);
  for(let pass=0;pass<=32;pass++){
-  // Animate LEFT only. Never animate TOP while engraving.
-  path.push({left:(pass%2===0?xLeft:xRight)+"px"});
+  // Move horizontally with transform; keep the head's vertical position fixed.
+  path.push({transform:"translateX("+(pass%2===0?0:travel)+"px)"});
  }
+ head.style.left=xLeft+"px";
  head.style.top=fixedTop+"px";
+ head.style.transform="translateX(0px)";
  if(bar)bar.style.top=(fixedTop+4)+"px";
  if(typeof head.animate==="function"){
   headMotion=head.animate(path,{duration:20000,iterations:1,easing:"linear",fill:"forwards"});
+ }else{
+  const began=Date.now();
+  headFallbackTimer=setInterval(()=>{
+   const p=Math.min(1,(Date.now()-began)/20000);
+   const phase=p*32;
+   const pass=Math.min(31,Math.floor(phase));
+   const frac=phase-pass;
+   const offset=(pass%2===0?frac:1-frac)*travel;
+   head.style.transform="translateX("+offset+"px)";
+   if(p>=1){clearInterval(headFallbackTimer);headFallbackTimer=null;head.style.transform="translateX("+travel+"px)";}
+  },30);
  }
  // Beam and head are siblings and share laserStage coordinates.
  const laserStartedAt=Date.now();
@@ -667,8 +681,9 @@ function startLaser(){
   const smoke=document.getElementById("laserSmoke");if(smoke)smoke.style.opacity="0";
   if(beam){beam.style.height="0px";beam.style.opacity="0";}
   if(headMotion){headMotion.cancel();headMotion=null;}
+  if(headFallbackTimer){clearInterval(headFallbackTimer);headFallbackTimer=null;}
   if(barMotion){barMotion.cancel();barMotion=null;}
-  head.style.left="32px";head.style.top="30px";
+  head.style.left="32px";head.style.top="30px";head.style.transform="none";
   if(bar)bar.style.top="34px";
   photo.classList.remove("laser-drawing");
   photo.style.clipPath="inset(0 0 0 0)";
@@ -683,6 +698,7 @@ function stopLaser(){
  if(barMotion){barMotion.cancel();barMotion=null;}
  if(laserFinishTimer){clearTimeout(laserFinishTimer);laserFinishTimer=null;}
  document.getElementById("laserHead").style.top="30px";
+  document.getElementById("laserHead").style.transform="none";
  const bar=document.getElementById("laserGantryBar");if(bar)bar.style.top="34px";
  const photo=document.getElementById("laserPhoto");
  photo.classList.remove("laser-drawing");
