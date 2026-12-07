@@ -668,6 +668,22 @@ connection.on(WebcastEvent.GIFT, (event) => {
   });
 });
 
+connection.on(WebcastEvent.SOCIAL, (event) => {
+  const user = event?.user || event?.member?.user || event || {};
+  const username = String(
+    user?.uniqueId || user?.displayId || user?.userId || ''
+  ).replace(/^@/, '').trim();
+  if (!username) return;
+  const avatarUrl = getAvatarUrl(user, event);
+  broadcast({
+    type: 'social',
+    username,
+    nickname: user?.nickname || username,
+    avatarUrl,
+    action: String(event?.displayType || event?.label || 'social')
+  });
+});
+
 connection.on(WebcastEvent.CHAT, (event) => {
   console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
 
