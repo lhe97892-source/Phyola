@@ -1283,9 +1283,9 @@ function startLaser(){
     const glow=document.createElementNS(svgNS,"filter");
     glow.setAttribute("id","laserArtGlow");
     glow.setAttribute("x","-60%");glow.setAttribute("y","-60%");
-    glow.setAttribute("width","220%");glow.setAttribute("height","220%");
+    glow.setAttribute("width","260%");glow.setAttribute("height","260%");
     const blur=document.createElementNS(svgNS,"feGaussianBlur");
-    blur.setAttribute("stdDeviation","3.2");blur.setAttribute("result","blur");
+    blur.setAttribute("stdDeviation","4.4");blur.setAttribute("result","blur");
     glow.appendChild(blur);
     const merge=document.createElementNS(svgNS,"feMerge");
     ["blur","SourceGraphic"].forEach(input=>{
@@ -1300,7 +1300,7 @@ function startLaser(){
     fill.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
     fill.setAttribute("fill","url(#laserArtGradient)");
     fill.setAttribute("fill-opacity","0");
-    fill.style.animation="laserPaintFill 2.8s ease-out 15s forwards";
+    fill.style.animation="laserPaintFill 3.2s ease-out 16s forwards";
     fill.setAttribute("stroke",artColors[2]);
     fill.setAttribute("stroke-width","2.8");
     fill.setAttribute("stroke-linejoin","round");
@@ -1314,7 +1314,7 @@ function startLaser(){
      detail.setAttribute("transform","translate("+bedLeft+" "+bedTop+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
      detail.setAttribute("fill","none");
      detail.setAttribute("stroke",artColors[index%artColors.length]);
-     detail.setAttribute("stroke-width",index%3===0?"2.4":"1.7");
+     detail.setAttribute("stroke-width",index%3===0?"2.8":"2.1");
      detail.setAttribute("stroke-linecap","round");
      detail.setAttribute("stroke-linejoin","round");
      detail.setAttribute("filter","url(#laserArtGlow)");
@@ -1323,12 +1323,22 @@ function startLaser(){
      detail.style.setProperty("--paint-length",detailLength);
      detail.setAttribute("stroke-dasharray",detailLength);
      detail.setAttribute("stroke-dashoffset",detailLength);
-     detail.style.animation="laserPaintStroke 2.4s ease-out "+(index*1.65)+"s forwards";
+     detail.style.animation="laserPaintStroke 3.1s ease-in-out "+(index*1.8)+"s forwards";
+     const depth=detail.cloneNode(false);
+     depth.setAttribute("class","laser-art-fill");
+     depth.setAttribute("stroke",artColors[0]);
+     depth.setAttribute("stroke-width",index%3===0?"5.2":"4.2");
+     depth.setAttribute("opacity","0.12");
+     depth.setAttribute("transform","translate("+(bedLeft+1.5)+" "+(bedTop+1.8)+") scale("+(bedWidth/230)+" "+(bedHeight/174)+")");
+     depth.style.animation="laserPaintStroke 3.1s ease-in-out "+(index*1.8)+"s forwards";
+     depth.setAttribute("stroke-dasharray",detailLength);
+     depth.setAttribute("stroke-dashoffset",detailLength);
+     trailSvg.insertBefore(depth,trailLine);
      trailSvg.insertBefore(detail,trailLine);
     });
     trailLine.setAttribute("stroke","url(#laserArtGradient)");
     trailLine.setAttribute("filter","url(#laserArtGlow)");
-    trailLine.setAttribute("stroke-width","4.2");
+    trailLine.setAttribute("stroke-width","4.8");
    }
    const route=[];
   const trail=document.getElementById("laserTrail");
