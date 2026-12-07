@@ -1298,16 +1298,18 @@ function showLaser(name,avatar){
   stage.classList.add("scanning","laser-active");
   const tick=(now)=>{
    const p=Math.min(1,(now-start)/duration);
-   // Trace the profile photo in a visible circular path, making two full laser orbits.
-   const angle=(-Math.PI/2)+(p*Math.PI*4);
-   const x=cx+Math.cos(angle)*radius;
-   const y=cy+Math.sin(angle)*radius;
+   // Raster-scan the portrait from bottom to top, moving the laser head upward row by row.
+   const rows=18;
+   const row=Math.min(rows-1,Math.floor(p*rows));
+   const across=(p*rows)-row;
+   const x=cx-radius+(row%2===0?across:1-across)*radius*2;
+   const y=cy+radius-(row/rows)*radius*2;
    card.style.setProperty("--engrave-progress",(p*100)+"%");
    // Keep the laser module on its gantry and aim the beam at the exact point on the portrait.
+   const nozzleY=Math.max(25,y-104)+104;
    head.style.left=Math.max(0,x-37)+"px";
-   head.style.top="25px";
+   head.style.top=Math.max(25,y-104)+"px";
    if(beam){
-    const nozzleY=104;
     beam.style.left=(x-1)+"px";
     beam.style.top=nozzleY+"px";
     beam.style.width="2px";
