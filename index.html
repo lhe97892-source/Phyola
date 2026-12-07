@@ -842,6 +842,87 @@ html,body{min-height:100%;overscroll-behavior:none}
 .laser-live-intro b{color:#7ef4ff}
 @media(max-width:480px){#laserStage{min-height:390px!important}.laser-live-intro{font-size:13px}}
 
+
+/* REALISTIC DESKTOP LASER ENGRAVER + HANGING 4x12-INCH PAPER */
+#laserStage{position:relative!important;isolation:isolate!important}
+#laserStage:before{
+  left:7%!important;right:7%!important;top:10%!important;height:22px!important;
+  border:2px solid #b8c6d1!important;border-radius:5px!important;
+  background:linear-gradient(180deg,#f9fdff 0%,#9aaab7 22%,#34495a 55%,#dce6ed 78%,#526779 100%)!important;
+  box-shadow:0 5px 8px #000b,inset 0 2px 3px #fff!important;
+}
+#laserGantryBar{top:28px!important;left:9%!important;right:9%!important;height:12px!important}
+#laserHead{
+  width:76px!important;height:49px!important;top:25px!important;left:calc(50% - 38px);
+  border:2px solid #dce6ed!important;border-radius:8px 8px 5px 5px!important;
+  background:linear-gradient(145deg,#f6fbff 0%,#9cabb7 18%,#536879 48%,#172b3e 82%,#d4e1e9 100%)!important;
+  box-shadow:0 7px 12px #000b,inset 0 3px 4px #fff,0 0 8px #9bdfff!important;
+}
+#laserHead:before{left:25px!important;top:44px!important;width:22px!important;height:33px!important;border:2px solid #cbd7df!important;background:linear-gradient(90deg,#263a4d,#e3edf3 25%,#536d80 48%,#eaf4f8 72%,#1b2d40)!important}
+#laserHead:after{left:31px!important;top:73px!important;width:12px!important;height:12px!important}
+#laserRailLeft,#laserRailRight{top:34px!important;bottom:7%!important;width:14px!important}
+#laserWorkBed{
+  left:13%!important;right:13%!important;bottom:6%!important;height:18px!important;
+  border:2px solid #8b9aa5!important;border-radius:3px!important;
+  background:repeating-linear-gradient(90deg,#26394a 0 8px,#dce6ed 9px 12px,#6d8090 13px 17px)!important;
+  box-shadow:0 5px 10px #000c,inset 0 3px 4px #fff!important;
+}
+#woodPlaque{
+  position:relative!important;z-index:4!important;
+  width:57%!important;height:58%!important;aspect-ratio:1/3!important;
+  flex:0 0 auto!important;margin:22px auto 0!important;
+  transform-origin:top center;
+  overflow:hidden!important;
+  border:2px solid #aab5bf!important;border-radius:2px!important;
+  background:repeating-linear-gradient(0deg,#fff 0 8px,#f4f6f8 9px 10px)!important;
+  box-shadow:0 9px 15px #0008,inset 0 0 12px #dce3e9!important;
+}
+#woodPlaque:before{
+ content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:5px;
+ background:linear-gradient(180deg,#f9fcff,#8294a2,#34495a);
+ box-shadow:0 2px 4px #0005;
+}
+#viewerLaserGallery{
+ position:absolute!important;inset:7px 4px 5px!important;z-index:4!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:8px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ padding:7px 3px!important;scroll-behavior:smooth!important;
+}
+.viewer-engrave-card{
+ flex:0 0 112px!important;width:100%!important;min-height:112px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:3px!important;padding:5px!important;
+ border:0!important;border-bottom:1px dashed #c4ccd4!important;
+ background:transparent!important;clip-path:inset(0 0 100% 0);
+ transition:clip-path .18s linear!important;
+}
+.viewer-engrave-card.engraved{clip-path:inset(0 0 0 0)!important}
+.viewer-engrave-card img{
+ width:clamp(54px,11vw,82px)!important;height:clamp(54px,11vw,82px)!important;
+ flex:0 0 auto!important;border-radius:50%!important;object-fit:cover!important;
+ border:3px solid #fff!important;outline:2px solid #44596c!important;
+ filter:saturate(1.2) contrast(1.05)!important;box-shadow:0 2px 6px #0004!important;
+}
+.viewer-engrave-card img.no-avatar{display:none!important}
+.viewer-engrave-card .demo-avatar{
+ width:clamp(54px,11vw,82px);height:clamp(54px,11vw,82px);
+ display:grid;place-items:center;border-radius:50%;
+ font-size:clamp(30px,6vw,48px);border:3px solid white;outline:2px solid #44596c;
+ box-shadow:0 2px 7px #0004;
+}
+.viewer-engrave-name{
+ width:100%!important;max-width:100%!important;text-align:center!important;
+ color:#172536!important;font-size:clamp(10px,2.4vw,14px)!important;
+ font-weight:900!important;text-shadow:none!important;overflow-wrap:anywhere!important;
+}
+.viewer-engrave-card.demo-card{border-bottom:1px dashed #9eb2c4!important}
+#laserStage .machine-dimensions{
+ position:absolute;z-index:11;left:0;right:0;bottom:1.5%;font-size:10px;
+ color:#d9e9f4;text-align:center;letter-spacing:.6px;pointer-events:none;
+}
+#laserStage .paper-caption{font-size:9px;color:#53616d;text-align:center;margin-top:4px}
+#laserName{color:#b9f6ff!important}
+
 </style>
 </head>
 <body>
@@ -890,17 +971,17 @@ html,body{min-height:100%;overscroll-behavior:none}
 </div>
 <div class="laser-work-area">
 <div id="laserStage" class="scanning">\n<div id="laserMagicWelcome" aria-live="polite">✨ STREAMHUB MYA — LASER MAGIC LIVE ✨</div>\n<div id="laserHeartBurst" aria-hidden="true">💖 ✨ 💖</div>
-<div id="laserWorkBed" aria-hidden="true"></div>
+<div id="laserWorkBed" aria-hidden="true"></div><div class="machine-dimensions" aria-hidden="true">WOOD BASE · 10 IN × 7 IN</div>
 <div id="laserGantryBar" aria-hidden="true"></div>
 <div id="laserRailLeft" aria-hidden="true"></div><div id="laserRailRight" aria-hidden="true"></div>
 <div id="laserHead"></div><div id="laserBeam"></div>
 <svg id="laserTrail" aria-hidden="true"><polyline id="laserTrailPath" points=""/></svg>
  <div id="laserLine"></div>
-<div class="small" style="margin-top:86px;position:relative;z-index:3">WHITE PAPER DRAWING BED</div>\n<div class="magic-caption">YOUR PHOTO · YOUR LASER MEMORY</div>
+<div class="small" style="margin-top:86px;position:relative;z-index:3">LASER ENGRAVER · REAL MACHINE STYLE</div>\n<div class="magic-caption">YOUR PHOTO · YOUR LASER MEMORY</div>
 <div id="woodPlaque" aria-label="အဖြူရောင်စက္ကူပေါ် လေဆာပုံဆွဲနေရာ">
 
 <img id="laserPhoto" alt="Viewer portrait engraving"><div id="viewerLaserGallery" aria-live="polite"></div><div id="burnLayer" aria-hidden="true"></div></div><div id="laserSparks" aria-hidden="true"></div><div id="laserSmoke" aria-hidden="true"></div><div id="laserScanLine"></div>
-<div id="laserName">Viewer စောင့်နေပါသည်</div>
+<div class="paper-caption">PAPER 4 IN × 12 IN · PORTRAIT CIRCLE 2 IN</div><div id="laserName">Viewer စောင့်နေပါသည်</div>
 <p class="small">NEON LASER SCANNING</p>
 </div>
 <div class="actions">
@@ -1072,6 +1153,31 @@ function addViewer(name,avatar){
 let laserQueue=[];
 let laserQueueRunning=false;
 let portraitTurn=0;
+let demoPortraitTimer=null;
+let demoPortraitIndex=0;
+const demoFaces=[["😊","#ffe2b8","#ff8b5e"],["😎","#c9f1ff","#4779d8"],["🥰","#ffd8e8","#d85a9c"],["🤩","#fff0b8","#9b72df"],["🧑‍🚀","#d6f7ed","#219b91"],["🐼","#e6e9f1","#48576c"],["🦊","#ffe0b5","#dc713d"]];
+function addDemoPortrait(){
+ const gallery=document.getElementById("viewerLaserGallery");
+ if(!gallery||gallery.children.length>0)return;
+ const [face,a,b]=demoFaces[demoPortraitIndex++%demoFaces.length];
+ const card=document.createElement("div");card.className="viewer-engrave-card demo-card";
+ const avatar=document.createElement("div");avatar.className="demo-avatar";avatar.textContent=face;avatar.style.background="radial-gradient(circle at 32% 25%,"+a+","+b+")";
+ const label=document.createElement("div");label.className="viewer-engrave-name";label.textContent="LIVE DEMO · "+String(demoPortraitIndex).padStart(2,"0");
+ card.append(avatar,label);gallery.appendChild(card);
+ requestAnimationFrame(()=>{card.classList.add("engraved");gallery.scrollTop=gallery.scrollHeight;});
+}
+function startDemoPortraits(){
+ if(demoPortraitTimer)clearInterval(demoPortraitTimer);
+ addDemoPortrait();
+ demoPortraitTimer=setInterval(()=>{
+  const gallery=document.getElementById("viewerLaserGallery");
+  if(gallery&&!gallery.querySelector(".viewer-engrave-card:not(.demo-card)")){
+   addDemoPortrait();
+   while(gallery.children.length>5)gallery.firstElementChild.remove();
+  }
+ },6500);
+}
+function stopDemoPortraits(){if(demoPortraitTimer){clearInterval(demoPortraitTimer);demoPortraitTimer=null;}}
 function runNextLaser(){
  if(laserQueueRunning||laserQueue.length===0)return;
  laserQueueRunning=true;
@@ -1094,6 +1200,7 @@ function showMagicWelcome(name){
  }
 }
 function showViewer(d){
+ stopDemoPortraits();
  const name=getName(d);
  const avatar=getAvatar(d);
  // A viewer is queued only once, even if both JOIN and COMMENT events arrive.
@@ -1160,6 +1267,12 @@ function showLaser(name,avatar){
  requestAnimationFrame(()=>{gallery.scrollTop=gallery.scrollHeight;});
  if(!avatar){
   portrait.classList.add("no-avatar");
+  const fallback=document.createElement("div");
+  fallback.className="demo-avatar";
+  const palette=demoFaces[demoPortraitIndex++%demoFaces.length];
+  fallback.textContent=palette[0];
+  fallback.style.background="radial-gradient(circle at 32% 25%,"+palette[1]+","+palette[2]+")";
+  card.insertBefore(fallback,label);
  }
  const finish=()=>{
   stage.classList.remove("scanning","laser-active");
@@ -1338,6 +1451,7 @@ window.addEventListener("load",()=>{
  const tiktokUsername=new URLSearchParams(location.search).get("tiktok");
  if(tiktokUsername)document.getElementById("username").value=tiktokUsername;
  startIdleEngraving();
+ startDemoPortraits();
 });
 window.addEventListener("resize",()=>{
  const stage=document.getElementById("laserStage");
