@@ -88,8 +88,8 @@
 }
 #laserStage.laser-active #laserScanLine{display:block;animation:scanDown 5s linear forwards}
 #laserPhoto.laser-drawing{clip-path:inset(0 0 100% 0);animation:none}
-#idleArtwork{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;opacity:.94;filter:sepia(.85) contrast(1.35);mix-blend-mode:multiply}
-#idleArtwork.idle-drawing{clip-path:inset(0 0 100% 0);animation:photoEngrave 20s linear forwards}
+#idleArtwork{display:none!important}
+#idleArtwork.idle-drawing{display:none!important}
 #laserPhoto{z-index:2!important}
 /* Realistic-looking simulated engraving: hot point, sparks, smoke and charred wood */
 #burnLayer{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:multiply;
@@ -353,19 +353,7 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
  <div id="laserLine"></div>
 <div class="small" style="margin-top:86px;position:relative;z-index:3">WHITE PAPER DRAWING BED</div>
 <div id="woodPlaque" aria-label="အဖြူရောင်စက္ကူပေါ် လေဆာပုံဆွဲနေရာ">
-<svg id="idleArtwork" viewBox="0 0 230 174" role="img" aria-label="လူပုံလေဆာထွင်းပုံ" xmlns="http://www.w3.org/2000/svg">
- <defs><linearGradient id="idleGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7d5"/><stop offset=".5" stop-color="#ffc45c"/><stop offset="1" stop-color="#8e4518"/></linearGradient></defs>
- <g fill="none" stroke="url(#idleGold)" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M88 67c-7-8-9-19-5-30 5-14 18-22 32-22s27 8 32 22c4 11 2 22-5 30" stroke-width="3"/>
-  <path d="M80 65c-4-7-2-15 3-17M150 65c4-7 2-15-3-17" stroke-width="2"/>
-  <path d="M94 63c0 18 10 29 21 29s21-11 21-29" stroke-width="3"/>
-  <path d="M103 61h1M126 61h1M108 78q7 5 14 0" stroke-width="3"/>
-  <path d="M72 151c3-25 17-43 43-43s40 18 43 43" stroke-width="4"/>
-  <path d="M92 115l23 25 23-25M115 140v12" stroke-width="2"/>
-  <path d="M64 157h102" stroke-width="2" opacity=".7"/>
- </g>
- <text x="115" y="169" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff0b5" letter-spacing="2">LASER PORTRAIT</text>
-</svg>
+
 <img id="laserPhoto" alt="Viewer portrait engraving"><div id="burnLayer" aria-hidden="true"></div></div><div id="laserSparks" aria-hidden="true"></div><div id="laserSmoke" aria-hidden="true"></div><div id="laserScanLine"></div>
 <div id="laserName">Viewer စောင့်နေပါသည်</div>
 <p class="small">NEON LASER SCANNING</p>
@@ -547,11 +535,7 @@ function showLaser(name,avatar){
   photo.onerror=()=>{
    if(photo.src===requestedAvatar){
     photo.style.display="none";
-    idle.style.display="block";
-    idle.classList.remove("idle-drawing");
-    void idle.offsetWidth;
-    idle.classList.add("idle-drawing");
-    startLaser();
+    idle.style.display="none";
    }
   };
   photo.onload=()=>{
@@ -573,12 +557,8 @@ function showLaser(name,avatar){
  }else{
   photo.removeAttribute("src");
   photo.style.display="none";
-  // If TikTok provides no avatar URL, engrave the built-in portrait instead.
-  idle.style.display="block";
-  idle.classList.remove("idle-drawing");
-  void idle.offsetWidth;
-  idle.classList.add("idle-drawing");
-  startLaser();
+  // No avatar supplied: keep the white paper completely blank.
+  idle.style.display="none";
  }
 }
 function showComment(d){
