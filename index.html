@@ -817,7 +817,12 @@ html,body{min-height:100%;overscroll-behavior:none}
 <div id="comments"></div>
 <label class="small">
 <input type="checkbox" id="speak" checked>
-မြန်မာအသံဖြင့် ဖတ်ရန်
+မြန်မာအသံဖြင့် Comment ဖတ်ရန်
+</label>
+<br>
+<label class="small">
+<input type="checkbox" id="aiReply" checked>
+🤖 AI မြန်မာအသံဖြင့် Comment ပြန်ဖြေရန်
 </label>
 <br>
 <button onclick="testVoice()">🔊 အသံစမ်းရန်</button>
@@ -1043,6 +1048,29 @@ function showLaser(name,avatar){
  photo.src=avatar;
 }
 
+const recentAIReplies=new Set();
+function makeAIReply(comment){
+ const s=String(comment||"").toLowerCase().replace(/[!?.,၊။\s]/g,"");
+ if(!s)return "";
+ if(/မင်္ဂလာ|hello|hi|ဟိုင်း|နေကောင်း/.test(s))return "မင်္ဂလာပါ မိတ်ဆွေရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။";
+ if(/ကျေးဇူး|thanks|thankyou/.test(s))return "အားပေးလို့ ကျေးဇူးအများကြီးတင်ပါတယ် မိတ်ဆွေရေ။";
+ if(/လှ|လှတယ်|မိုက်|ကောင်း|ကြိုက်/.test(s))return "ချီးကျူးပေးလို့ ဝမ်းသာပါတယ်။ ဆက်ပြီး ကြည့်ရှုပေးပါဦးနော်။";
+ if(/ဘာလုပ်|ဘာဆွဲ|ဘာပုံ|ဆွဲနေတာ/.test(s))return "မိတ်ဆွေတို့ရဲ့ နာမည်နဲ့ ဓာတ်ပုံလေးတွေကို လေဆာပုံစံနဲ့ ဖန်တီးပြသပေးနေပါတယ်။";
+ if(/ဘယ်သူ|ဘယ်က/.test(s))return "ကျွန်တော်က StreamHub Mya ရဲ့ AI အကူအညီပေးသူပါ။";
+ if(/သီချင်း|music|song/.test(s))return "သီချင်းနားထောင်ရင်း LIVE မှာ ပျော်ပျော်ရွှင်ရွှင် အတူရှိပေးပါနော်။";
+ if(/follow|ဖော်လို|like|နှလုံး|❤️|gift|လက်ဆောင်/.test(s))return "အားပေးမှုအတွက် ကျေးဇူးတင်ပါတယ် မိတ်ဆွေရေ။";
+ return "Comment ရေးပေးလို့ ကျေးဇူးတင်ပါတယ် "+ "မိတ်ဆွေရေ။ StreamHub Mya LIVE မှာ ဆက်လက်ပျော်ရွှင်စွာ ကြည့်ရှုပေးပါနော်။";
+}
+function autoReplyToComment(name,comment){
+ const enabled=document.getElementById("aiReply");
+ if(!enabled||!enabled.checked||!comment)return;
+ const key=(name+"|"+comment).toLowerCase();
+ if(recentAIReplies.has(key))return;
+ recentAIReplies.add(key);
+ if(recentAIReplies.size>100)recentAIReplies.delete(recentAIReplies.values().next().value);
+ const reply=makeAIReply(comment);
+ if(reply)setTimeout(()=>speakText(reply),900);
+}
 function showComment(d){
  const name=getName(d);
  const avatar=getAvatar(d);
@@ -1072,6 +1100,7 @@ function showComment(d){
  if(comment&&document.getElementById("speak").checked){
   speakText(name+" ပြောသည်။ "+comment);
  }
+ autoReplyToComment(name,comment);
 }
 
 let headMotion=null,headFallbackTimer=null,barMotion=null,laserFinishTimer=null;
