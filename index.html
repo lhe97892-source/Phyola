@@ -87,6 +87,10 @@
  clip-path:inset(0 0 100% 0);
  animation:photoEngrave 5s linear forwards;
 }
+#idleArtwork{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;opacity:.94;filter:sepia(.85) contrast(1.35);mix-blend-mode:multiply}
+#idleArtwork.idle-drawing{clip-path:inset(0 0 100% 0);animation:photoEngrave 5.1s linear forwards}
+#laserPhoto{z-index:2!important}
+
 @keyframes scanDown{from{top:150px}to{top:420px}}
 @keyframes photoEngrave{from{clip-path:inset(0 0 100% 0);filter:grayscale(1) sepia(.9) contrast(2) brightness(.55)}to{clip-path:inset(0 0 0 0);filter:grayscale(1) sepia(.85) contrast(1.55) brightness(.72)}}
 @keyframes beamPulse{
@@ -321,7 +325,16 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 <div id="laserHead"></div><div id="laserBeam"></div>
  <div id="laserLine"></div>
 <div class="small" style="margin-top:86px;position:relative;z-index:3">WOOD ENGRAVING BED</div>
-<div id="woodPlaque" aria-label="သစ်သားပြားပေါ် လူပုံလေဆာထွင်းနေရာ"><img id="laserPhoto" alt="Viewer portrait engraving"></div><div id="laserScanLine"></div>
+<div id="woodPlaque" aria-label="သစ်သားပြားပေါ် လေဆာပုံထွင်းနေရာ">
+<svg id="idleArtwork" viewBox="0 0 230 174" role="img" aria-label="StreamHub Mya ကြိုဆိုပုံ" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="idleGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2bd"/><stop offset=".5" stop-color="#ffc45c"/><stop offset="1" stop-color="#9b4e19"/></linearGradient></defs>
+ <circle cx="115" cy="65" r="43" fill="none" stroke="url(#idleGold)" stroke-width="3"/>
+ <path d="M115 25 L125 55 L155 65 L125 75 L115 105 L105 75 L75 65 L105 55 Z" fill="none" stroke="#fff0b5" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M91 65h48 M115 41v48" stroke="#fff0b5" stroke-width="2"/>
+ <text x="115" y="133" text-anchor="middle" font-size="17" font-weight="bold" fill="#fff0b5" letter-spacing="1">STREAMHUB</text>
+ <text x="115" y="151" text-anchor="middle" font-size="10" fill="#ffe0a0" letter-spacing="3">MYA • LASER LIVE</text>
+</svg>
+<img id="laserPhoto" alt="Viewer portrait engraving"></div><div id="laserScanLine"></div>
 <div id="laserName">Viewer စောင့်နေပါသည်</div>
 <p class="small">NEON LASER SCANNING</p>
 </div>
@@ -442,7 +455,32 @@ function showViewer(d){
  welcome(name);
 }
 
+let idleTimer=null;
+function stopIdleEngraving(){
+ if(idleTimer){clearInterval(idleTimer);idleTimer=null;}
+ const idle=document.getElementById("idleArtwork");
+ if(idle)idle.style.display="none";
+}
+function startIdleEngraving(){
+ const idle=document.getElementById("idleArtwork");
+ if(!idle)return;
+ document.getElementById("laserName").textContent="StreamHub Mya · ကြိုဆိုပါတယ်";
+ idle.style.display="block";
+ const draw=()=>{
+  idle.classList.remove("idle-drawing");
+  void idle.offsetWidth;
+  idle.classList.add("idle-drawing");
+  startLaser();
+ };
+ draw();
+ if(idleTimer)clearInterval(idleTimer);
+ idleTimer=setInterval(()=>{
+  if(seen.size===0)draw();
+  else stopIdleEngraving();
+ },5200);
+}
 function showLaser(name,avatar){
+ stopIdleEngraving();
  document.getElementById("laserName").textContent=name;
  const photo=document.getElementById("laserPhoto");
  if(avatar){
@@ -573,6 +611,8 @@ function stopLaser(){
  photo.classList.remove("laser-drawing");
  photo.style.clipPath="inset(0 0 0 0)";
 }
+// Start the welcome engraving automatically before any TikTok viewer joins.
+window.addEventListener("load",()=>{startIdleEngraving();});
 window.addEventListener("resize",()=>{
  const stage=document.getElementById("laserStage");
  if(stage.classList.contains("laser-active"))startLaser();
