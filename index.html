@@ -44,11 +44,20 @@
 }
 #laserStage #laserHead{
  display:block !important;
- animation:headMove 3s linear infinite;
+ top:12px;
+ left:0;
+ transform:none;
+ animation:headMove 3s ease-in-out infinite alternate;
+}
+#laserStage #laserHead:before{
+ left:24px;
+}
+#laserStage #laserHead:after{
+ left:31px;
 }
 @keyframes headMove{
- from{top:0}
- to{top:75%}
+ from{left:0}
+ to{left:calc(100% - 76px)}
 }
 
 *{box-sizing:border-box}
