@@ -869,7 +869,7 @@ function openSocket(){
  socket.onmessage=(event)=>{
   try{
    const d=JSON.parse(event.data);
-   if(d.type==="status")status(d.message||d.status||"LIVE စောင့်နေပါသည်။");
+   if(d.type==="status"){if(d.connected)status("TikTok LIVE ချိတ်ဆက်ပြီးပါပြီ။ @"+(d.username||""));else status(d.message||"LIVE ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။");}
    if(d.type==="error")status("Error: "+(d.message||""));
    if(d.type==="comment")showComment(d);
    if(["viewer","member","join"].includes(d.type))showViewer(d);
