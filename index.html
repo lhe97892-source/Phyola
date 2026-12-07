@@ -178,6 +178,28 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 #laserBeam:after{display:none}
 #laserHead{z-index:10}
 #laserGantryBar{z-index:5}
+/* Keep the laser beam steadily visible while engraving */
+#laserStage.laser-active #laserBeam{
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+ animation:none!important;
+ background:linear-gradient(180deg,#ffffff 0%,#d9ffff 18%,#00faff 58%,#00aaff 100%)!important;
+ box-shadow:0 0 5px 2px #00faff,0 0 14px 5px #00cfff,0 0 24px 8px #008cff!important;
+}
+#laserStage.laser-active #laserBeam:after{
+ display:block!important;
+ position:absolute;
+ left:50%;
+ bottom:-5px;
+ width:13px;
+ height:13px;
+ content:"";
+ transform:translateX(-50%);
+ border-radius:50%;
+ background:#ffffff;
+ box-shadow:0 0 7px 4px #00faff,0 0 18px 8px #00aaff;
+}
 
 #laserPhoto{
  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;
