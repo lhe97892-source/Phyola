@@ -52,8 +52,8 @@ function getAvatarUrl(user = {}, event = {}) {
   function scan(value, imageContext = false, depth = 0) {
     if (value == null || depth > 9) return;
     if (typeof value === 'string') {
-      const url = value.replace(/\\u002F/g, '/').replace(/\\\\\//g, '/');
-      if (imageContext && /^https?:\\/\\//i.test(url)) found.push(url);
+      const url = value.replace(/\\u002F/g, '/').replace(/\\\//g, '/');
+      if (imageContext && /^https?:\/\//i.test(url)) found.push(url);
       return;
     }
     if (typeof value !== 'object' || seen.has(value)) return;
@@ -78,7 +78,7 @@ function getAvatarUrl(user = {}, event = {}) {
     scan(source);
   }
 
-  return found.find(url => /^https?:\\/\\//i.test(url)) || '';
+  return found.find(url => /^https?:\/\//i.test(url)) || '';
 }
 
 const dashboard = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamHub TikTok Bridge</title>
