@@ -217,7 +217,7 @@ button{border:0;border-radius:10px;padding:12px 16px;margin:4px;background:#526d
 <div id="laserWorkBed" aria-hidden="true"></div>
 <div id="laserGantryBar" aria-hidden="true"></div>
 <div id="laserRailLeft" aria-hidden="true"></div><div id="laserRailRight" aria-hidden="true"></div>
-<div id="laserHead"><div id="laserBeam"></div></div>
+<div id="laserHead"></div><div id="laserBeam"></div>
  <div id="laserLine"></div>
 <div class="small" style="margin-top:86px;position:relative;z-index:3">WOOD ENGRAVING BED</div>
 <div id="woodPlaque" aria-label="သစ်သားပြားပေါ် လူပုံလေဆာထွင်းနေရာ"><img id="laserPhoto" alt="Viewer portrait engraving"></div><div id="laserScanLine"></div>
@@ -300,9 +300,18 @@ function getName(d){
 }
 function getAvatar(d){
  const u=getUser(d);
- // StreamHub bridge sends TikTok portraits as avatarUrl.
- return u.avatarUrl||d.avatarUrl||u.profilePictureUrl||
-  u.profile_picture_url||u.avatar||"";
+ const candidates=[u.avatarUrl,d.avatarUrl,u.profilePictureUrl,u.profile_picture_url,u.avatar,d.avatar];
+ for(const item of candidates){
+  if(typeof item==="string" && item.startsWith("http"))return item;
+  if(item && typeof item==="object"){
+   const list=item.urlList||item.url_list||item.urls||item;
+   if(Array.isArray(list)){
+    const url=list.find(x=>typeof x==="string" && x.startsWith("http"));
+    if(url)return url;
+   }
+  }
+ }
+ return "";
 }
 
 function addViewer(name,avatar){
@@ -397,17 +406,20 @@ function startLaser(){
  const stageRect=stage.getBoundingClientRect();
  const headWidth=head.offsetWidth;
  const headHeight=head.offsetHeight;
- // Move the head across the actual plaque bounds, not across the whole stage.
- const leftStart=Math.round(plaqueRect.left-stageRect.left+(plaqueRect.width-headWidth)/2);
- const leftEnd=leftStart;
- const topStart=Math.round(plaqueRect.top-stageRect.top+8);
- const topEnd=Math.round(plaqueRect.top-stageRect.top+plaqueRect.height-headHeight-8);
- const rows=Array.from({length:7},(_,i)=>topStart+(topEnd-topStart)*i/6);
+ // Sweep the laser head horizontally across the actual wooden plaque.
+ const bedLeft=plaqueRect.left-stageRect.left;
+ const bedTop=plaqueRect.top-stageRect.top;
+ const bedWidth=plaqueRect.width;
+ const bedHeight=plaqueRect.height;
+ const xLeft=Math.round(bedLeft+Math.max(8,(bedWidth-headWidth)/2));
+ const xRight=Math.round(bedLeft+bedWidth-Math.max(8,(bedWidth-headWidth)/2)-headWidth);
+ const topStart=Math.round(bedTop-headHeight-31);
+ const topEnd=Math.round(bedTop+bedHeight-headHeight-31);
  const path=[];
- rows.forEach((y,index)=>{
-  const x=(index%2===0)?leftStart:leftEnd;
-  path.push({left:x+"px",top:y+"px"});
- });
+ for(let row=0;row<=8;row++){
+  const y=topStart+(topEnd-topStart)*row/8;
+  path.push({left:(row%2===0?xLeft:xRight)+"px",top:y+"px"});
+ }
  if(typeof head.animate==="function"){
   headMotion=head.animate(path,{duration:5100,iterations:1,easing:"linear",fill:"forwards"});
   if(bar)barMotion=bar.animate(
@@ -415,17 +427,17 @@ function startLaser(){
    {duration:5100,iterations:1,easing:"linear",fill:"forwards"}
   );
  }
- // Beam remains attached to the laser head's focal point on the plaque.
+ // Beam and head are siblings and share laserStage coordinates.
  const syncBeam=()=>{
   if(!beam)return;
   const hr=head.getBoundingClientRect();
   const sr=stage.getBoundingClientRect();
   const px=hr.left-sr.left+hr.width/2;
-  const py=hr.top-sr.top+hr.height+8;
-  const plaqueBottom=plaqueRect.bottom-sr.top;
+  const py=hr.top-sr.top+hr.height+31;
+  const surfaceY=plaqueRect.top-sr.top+plaqueRect.height;
   beam.style.left=Math.round(px-1.5)+"px";
   beam.style.top=Math.round(py)+"px";
-  beam.style.height=Math.max(0,Math.round(plaqueBottom-py))+"px";
+  beam.style.height=Math.max(0,Math.round(surfaceY-py))+"px";
  };
  syncBeam();
  const beamTimer=setInterval(()=>{if(!stage.classList.contains("laser-active")){clearInterval(beamTimer);return;}syncBeam();},30);
