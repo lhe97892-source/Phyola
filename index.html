@@ -314,6 +314,15 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 #laserName{color:#67f6ff!important;text-shadow:0 0 8px #00bfff,0 0 16px #007bff!important}
 #laserStage .small{color:#9feeff!important}
 
+
+/* WHITE PAPER SURFACE — replace the blue work bed beneath the drawing sheet */
+#laserWorkBed{
+ border:1px solid #cbd3da!important;
+ background:repeating-linear-gradient(0deg,#fff 0 7px,#f4f6f8 8px 9px),linear-gradient(135deg,#fff 0%,#f7f8fa 100%)!important;
+ box-shadow:0 2px 8px #0002,inset 0 0 12px #dfe5ea!important;
+}
+#laserStage .small:first-of-type{color:#59636d!important}
+
 </style>
 </head>
 <body>
@@ -342,8 +351,8 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
 <div id="laserHead"></div><div id="laserBeam"></div>
 <svg id="laserTrail" aria-hidden="true"><polyline id="laserTrailPath" points=""/></svg>
  <div id="laserLine"></div>
-<div class="small" style="margin-top:86px;position:relative;z-index:3">WOOD ENGRAVING BED</div>
-<div id="woodPlaque" aria-label="သစ်သားပြားပေါ် လေဆာပုံထွင်းနေရာ">
+<div class="small" style="margin-top:86px;position:relative;z-index:3">WHITE PAPER DRAWING BED</div>
+<div id="woodPlaque" aria-label="အဖြူရောင်စက္ကူပေါ် လေဆာပုံဆွဲနေရာ">
 <svg id="idleArtwork" viewBox="0 0 230 174" role="img" aria-label="လူပုံလေဆာထွင်းပုံ" xmlns="http://www.w3.org/2000/svg">
  <defs><linearGradient id="idleGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7d5"/><stop offset=".5" stop-color="#ffc45c"/><stop offset="1" stop-color="#8e4518"/></linearGradient></defs>
  <g fill="none" stroke="url(#idleGold)" stroke-linecap="round" stroke-linejoin="round">
