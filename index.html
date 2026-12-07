@@ -1293,7 +1293,7 @@ function showLaser(name,avatar){
   const portraitRect=portrait.getBoundingClientRect();
   const cx=portraitRect.left-sr.left+portraitRect.width/2;
   const cy=portraitRect.top-sr.top+portraitRect.height/2;
-  const radius=Math.max(12,Math.min(portraitRect.width,portraitRect.height)/2+5);
+  const radius=Math.max(12,Math.min(portraitRect.width,portraitRect.height)/2-5);
   const start=performance.now(), duration=6500;
   stage.classList.add("scanning","laser-active");
   const tick=(now)=>{
@@ -1303,15 +1303,17 @@ function showLaser(name,avatar){
    const x=cx+Math.cos(angle)*radius;
    const y=cy+Math.sin(angle)*radius;
    card.style.setProperty("--engrave-progress",(p*100)+"%");
-   head.style.left=Math.max(0,x-head.offsetWidth/2)+"px";
-   head.style.top=Math.max(0,y-head.offsetHeight/2)+"px";
+   // Keep the laser module on its gantry and aim the beam at the exact point on the portrait.
+   head.style.left=Math.max(0,x-37)+"px";
+   head.style.top="25px";
    if(beam){
-    beam.style.left=(x-2)+"px";
-    beam.style.top=(y-2)+"px";
-    beam.style.width="4px";
-    beam.style.height="4px";
+    const nozzleY=104;
+    beam.style.left=(x-1)+"px";
+    beam.style.top=nozzleY+"px";
+    beam.style.width="2px";
+    beam.style.height=Math.max(2,y-nozzleY)+"px";
     beam.style.opacity="1";
-    beam.style.borderRadius="50%";
+    beam.style.borderRadius="2px";
    }
    if(sparks){sparks.style.left=(x-12)+"px";sparks.style.top=(y-12)+"px";sparks.style.opacity="1";}
    if(smoke){smoke.style.left=(x-4)+"px";smoke.style.top=(y-24)+"px";}
