@@ -831,6 +831,17 @@ html,body{min-height:100%;overscroll-behavior:none}
 #danceStage.paused .dancer,#danceStage.paused .dancer-arm,#danceStage.paused .dancer-leg{animation-play-state:paused!important}
 @media(max-width:380px){.dancer-head{width:58px;height:58px;font-size:35px}.dancer-body{width:64px;height:76px}.dancer{height:210px}.dancer-name{top:204px}}
 
+
+/* Laser LIVE presentation improvements */
+#laserStage{min-height:430px!important;border:1px solid #7cecff!important;box-shadow:0 0 24px #00cfff33,inset 0 0 30px #00cfff22!important}
+#woodPlaque{background:linear-gradient(145deg,#fff 0%,#f4f4f4 100%)!important;border:3px solid #d7e4ee!important;box-shadow:0 10px 30px #0008,inset 0 0 0 1px #fff!important}
+#laserMagicWelcome{font-weight:900!important;text-shadow:0 0 12px #00dfff,0 0 24px #a64dff!important}
+#laserName{font-weight:900!important;color:#baf8ff!important;text-shadow:0 0 10px #00cfff!important}
+#viewerLaserGallery{scroll-behavior:smooth}
+.laser-live-intro{padding:12px 14px;border-radius:13px;background:linear-gradient(120deg,#082d4c,#241044);border:1px solid #40dfff;color:#e9fbff;margin:8px 0 14px}
+.laser-live-intro b{color:#7ef4ff}
+@media(max-width:480px){#laserStage{min-height:390px!important}.laser-live-intro{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -851,7 +862,8 @@ html,body{min-height:100%;overscroll-behavior:none}
 </div>
 
 <div class="card">
-<h2>⚡ LASER LIVE STUDIO</h2>
+<h2>🔥 StreamHub Mya · LASER LIVE</h2>
+<div class="laser-live-intro">👋 <b>ကြည့်ရှုသူဝင်လာတာနဲ့</b> သူ့ TikTok ပရိုဖိုင်ဓာတ်ပုံနဲ့ နာမည်ကို စက္ကူပေါ်မှာ လေဆာခေါင်းက အလိုအလျောက် လှည့်ပတ်ရေးဆွဲပေးမယ်။ ပြီးသွားတဲ့ပုံတွေကိုလည်း ဆက်လက်ပြသထားမယ်။</div>
 <div class="actions" style="margin:8px 0">
 <button id="laserExpandBtn" type="button" onclick="toggleLaserExpand()">⛶ မျက်နှာပြင်ချဲ့ရန်</button>
 </div>
@@ -896,7 +908,7 @@ html,body{min-height:100%;overscroll-behavior:none}
 <button onclick="startLaser()">▶ လေဆာစတင်ရန်</button>
 <button class="secondary" onclick="stopLaser()">ရပ်ရန်</button>
 </div>
-<p class="small">Viewer ပုံရရှိလာပါက ဒီစင်ပေါ်တွင် ပြသမည်။</p>
+<p class="small">TikTok LIVE ချိတ်ဆက်ပြီး ကြည့်ရှုသူဝင်လာသည့်အခါ ပုံဆွဲမှု အလိုအလျောက်စတင်မည်။ ပရိုဖိုင်ဓာတ်ပုံ မရရှိပါက နာမည်ကို ဆက်လက်ရေးဆွဲပြမည်။</p>
 </div>
 </div>
 </div>
