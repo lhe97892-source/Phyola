@@ -83,10 +83,7 @@
  pointer-events:none;
 }
 #laserStage.laser-active #laserScanLine{display:block;animation:scanDown 5s linear forwards}
-#laserPhoto.laser-drawing{
- clip-path:inset(0 0 100% 0);
- animation:photoEngrave 20s linear forwards;
-}
+#laserPhoto.laser-drawing{clip-path:inset(0 0 100% 0);animation:none}
 #idleArtwork{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;opacity:.94;filter:sepia(.85) contrast(1.35);mix-blend-mode:multiply}
 #idleArtwork.idle-drawing{clip-path:inset(0 0 100% 0);animation:photoEngrave 20s linear forwards}
 #laserPhoto{z-index:2!important}
@@ -137,10 +134,7 @@
 #laserStage.laser-active #laserScanLine{
  display:block;animation:none;
 }
-#laserPhoto.laser-drawing{
- clip-path:inset(0 0 100% 0);
- animation:photoEngrave 20s linear forwards;
-}
+#laserPhoto.laser-drawing{clip-path:inset(0 0 100% 0);animation:none}
 
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080d1b;color:white;font-family:system-ui,sans-serif}
@@ -649,6 +643,10 @@ function startLaser(){
  // Beam and head are siblings and share laserStage coordinates.
  const laserStartedAt=Date.now();
  const syncBeam=()=>{
+  if(photo.src && photo.style.display!=="none"){
+   photo.style.clipPath="inset(0 0 100% 0)";
+   photo.classList.add("laser-drawing");
+  }
   if(!beam)return;
   const hr=head.getBoundingClientRect();
   const sr=stage.getBoundingClientRect();
@@ -657,6 +655,7 @@ function startLaser(){
   // The bright beam tip follows the engraving scan from the top to the
   // bottom of the wooden photo area while the head sweeps left and right.
   const progress=Math.min(1,Math.max(0,(Date.now()-laserStartedAt)/20000));
+  if(photo.src && photo.style.display!=="none")photo.style.clipPath="inset(0 0 "+(100-progress*100)+"% 0)";
   const targetY=plaqueRect.top-sr.top+progress*plaqueRect.height;
   beam.style.left=Math.round(px-1.5)+"px";
   beam.style.top=Math.round(py)+"px";
@@ -670,12 +669,7 @@ function startLaser(){
  };
  syncBeam();
  const beamTimer=setInterval(()=>{if(!stage.classList.contains("laser-active")){clearInterval(beamTimer);return;}syncBeam();},30);
- if(photo.src && photo.style.display!=="none"){
-  photo.classList.remove("laser-drawing");
-  void photo.offsetWidth;
-  photo.classList.add("laser-drawing");
- }
- laserFinishTimer=setTimeout(()=>{
+laserFinishTimer=setTimeout(()=>{
   stage.classList.remove("scanning","laser-active");
   const sparks=document.getElementById("laserSparks");if(sparks)sparks.style.opacity="0";
   const smoke=document.getElementById("laserSmoke");if(smoke)smoke.style.opacity="0";
