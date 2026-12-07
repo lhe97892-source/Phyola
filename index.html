@@ -354,6 +354,61 @@ button{position:relative;z-index:30;pointer-events:auto;touch-action:manipulatio
   object-fit:contain!important;
   object-position:center!important;
 }
+
+/* iPad portrait laser canvas: large 9:16 work area */
+#laserStage{
+  width:min(100%, 43.875svh)!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:9 / 16!important;
+  margin:0 auto!important;
+  padding:clamp(12px,3vw,22px) 12px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+}
+#laserStage > .small:first-of-type{
+  margin-top:clamp(68px,12%,100px)!important;
+  flex:0 0 auto!important;
+}
+#woodPlaque{
+  width:82%!important;
+  max-width:none!important;
+  height:48%!important;
+  min-height:0!important;
+  aspect-ratio:9 / 16!important;
+  flex:0 0 auto!important;
+  margin:12px auto 0!important;
+}
+#laserName{
+  flex:0 0 auto!important;
+  margin:clamp(10px,3%,18px) 0 6px!important;
+  overflow-wrap:anywhere!important;
+}
+#laserStage > p.small{
+  flex:0 0 auto!important;
+  margin:4px 0 8px!important;
+}
+#laserPhoto{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+#laserStage #laserScanLine{
+  width:82%!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+}
+@keyframes plaqueScan{
+  0%{top:0}
+  100%{top:100%}
+}
+@media (max-width:600px){
+  #laserStage{width:min(100%, 43.875svh)!important}
+}
+
 </style>
 </head>
 <body>
