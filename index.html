@@ -139,7 +139,7 @@
 }
 #laserPhoto.laser-drawing{
  clip-path:inset(0 0 100% 0);
- animation:photoEngrave 5.1s linear forwards;
+ animation:photoEngrave 20s linear forwards;
 }
 
 *{box-sizing:border-box}
@@ -517,23 +517,49 @@ function showLaser(name,avatar){
  stopIdleEngraving();
  document.getElementById("laserName").textContent=name;
  const photo=document.getElementById("laserPhoto");
+ const idle=document.getElementById("idleArtwork");
+ // Clear any previous viewer image before loading the next one.
+ photo.onload=null;
+ photo.onerror=null;
+ photo.classList.remove("laser-drawing");
+ photo.style.clipPath="inset(0 0 0 0)";
  if(avatar){
   const requestedAvatar=avatar;
-  photo.onerror=()=>{if(photo.src===requestedAvatar)photo.style.display="none";};
+  photo.onerror=()=>{
+   if(photo.src===requestedAvatar){
+    photo.style.display="none";
+    idle.style.display="block";
+    idle.classList.remove("idle-drawing");
+    void idle.offsetWidth;
+    idle.classList.add("idle-drawing");
+    startLaser();
+   }
+  };
   photo.onload=()=>{
    if(photo.src===requestedAvatar){
     photo.style.display="block";
-    // Begin the engraving after the remote profile image has loaded.
+    idle.style.display="none";
     startLaser();
    }
   };
   photo.style.display="block";
   photo.src=avatar;
+  // Cached images may already be complete and not fire a new load event.
+  if(photo.complete && photo.naturalWidth>0){
+   photo.style.display="block";
+   idle.style.display="none";
+   startLaser();
+  }
  }else{
   photo.removeAttribute("src");
   photo.style.display="none";
+  // If TikTok provides no avatar URL, engrave the built-in portrait instead.
+  idle.style.display="block";
+  idle.classList.remove("idle-drawing");
+  void idle.offsetWidth;
+  idle.classList.add("idle-drawing");
+  startLaser();
  }
- startLaser();
 }
 function showComment(d){
  const name=getName(d);
