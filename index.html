@@ -7,6 +7,22 @@
 <meta name="theme-color" content="#080d1b">
 <title>StreamHub Mya Laser LIVE</title>
 <style>
+#laserStage:after{
+ content:"";
+ position:absolute;
+ z-index:2;
+ pointer-events:none;
+ top:12px;
+ bottom:12px;
+ left:8px;
+ right:8px;
+ border-left:12px solid #8e9eaa;
+ border-right:12px solid #8e9eaa;
+ background:
+  linear-gradient(90deg,#e7eef4 0 2px,#536575 2px 5px,transparent 5px calc(100% - 5px),#536575 calc(100% - 5px) calc(100% - 2px),#e7eef4 calc(100% - 2px)),
+  repeating-linear-gradient(180deg,transparent 0 34px,#d8e1e8 35px 38px,transparent 39px 70px);
+ box-shadow:inset 5px 0 7px #fff8,inset -5px 0 7px #fff8,0 0 8px #000;
+}
 #laserStage:before{
  content:"";
  position:absolute;
