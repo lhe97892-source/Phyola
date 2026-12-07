@@ -1156,28 +1156,25 @@ let portraitTurn=0;
 let demoPortraitTimer=null;
 let demoPortraitIndex=0;
 const demoFaces=[["😊","#ffe2b8","#ff8b5e"],["😎","#c9f1ff","#4779d8"],["🥰","#ffd8e8","#d85a9c"],["🤩","#fff0b8","#9b72df"],["🧑‍🚀","#d6f7ed","#219b91"],["🐼","#e6e9f1","#48576c"],["🦊","#ffe0b5","#dc713d"]];
-function addDemoPortrait(){
- const gallery=document.getElementById("viewerLaserGallery");
- if(!gallery||gallery.querySelector(".viewer-engrave-card:not(.demo-card)"))return;
+function makeDemoPortrait(){
  const [face,a,b]=demoFaces[demoPortraitIndex++%demoFaces.length];
- const card=document.createElement("div");card.className="viewer-engrave-card demo-card";
- const avatar=document.createElement("div");avatar.className="demo-avatar";avatar.textContent=face;avatar.style.background="radial-gradient(circle at 32% 25%,"+a+","+b+")";
- const label=document.createElement("div");label.className="viewer-engrave-name";label.textContent="LIVE DEMO · "+String(demoPortraitIndex).padStart(2,"0");
- card.append(avatar,label);gallery.appendChild(card);
- requestAnimationFrame(()=>{card.classList.add("engraved");gallery.scrollTop=gallery.scrollHeight;});
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><defs><radialGradient id="g" cx="30%" cy="25%"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient></defs><circle cx="120" cy="120" r="116" fill="url(#g)"/><circle cx="120" cy="120" r="91" fill="#ffffff" fill-opacity=".2"/><text x="120" y="158" text-anchor="middle" font-size="112">'+face+'</text></svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 function startDemoPortraits(){
- if(demoPortraitTimer)clearInterval(demoPortraitTimer);
- addDemoPortrait();
- demoPortraitTimer=setInterval(()=>{
+ stopDemoPortraits();
+ const nextDemo=()=>{
   const gallery=document.getElementById("viewerLaserGallery");
-  if(gallery&&!gallery.querySelector(".viewer-engrave-card:not(.demo-card)")){
-   addDemoPortrait();
-   while(gallery.children.length>5)gallery.firstElementChild.remove();
+  if(!gallery)return;
+  if(!gallery.querySelector(".viewer-engrave-card:not(.demo-card)")&&!laserQueueRunning){
+   const number=String(demoPortraitIndex+1).padStart(2,"0");
+   showLaser("LIVE DEMO "+number,makeDemoPortrait());
   }
- },6500);
+  demoPortraitTimer=setTimeout(nextDemo,7800);
+ };
+ demoPortraitTimer=setTimeout(nextDemo,900);
 }
-function stopDemoPortraits(){if(demoPortraitTimer){clearInterval(demoPortraitTimer);demoPortraitTimer=null;}}
+function stopDemoPortraits(){if(demoPortraitTimer){clearTimeout(demoPortraitTimer);clearInterval(demoPortraitTimer);demoPortraitTimer=null;}}
 function runNextLaser(){
  if(laserQueueRunning||laserQueue.length===0)return;
  laserQueueRunning=true;
@@ -1262,8 +1259,8 @@ function showLaser(name,avatar){
  card.append(portrait,label);
  gallery.appendChild(card);
  // Nudge the white sheet down slightly for each new viewer; older portraits stay visible.
- const sheetShift=Math.min(gallery.children.length*4,20);
- plaque.style.transform="translateY("+sheetShift+"px)";
+ const sheetShift=Math.min(gallery.children.length*10,48);
+ // The paper feed moves only after the current portrait is fully drawn.
  requestAnimationFrame(()=>{gallery.scrollTop=gallery.scrollHeight;});
  if(!avatar){
   portrait.classList.add("no-avatar");
@@ -1281,8 +1278,12 @@ function showLaser(name,avatar){
   if(smoke)smoke.style.opacity="0";
   head.style.left="32px";head.style.top="30px";
   card.classList.add("engraved");
+  const feedDown=Math.min(gallery.children.length*10,48);
+  plaque.style.transition="transform .9s ease-in-out";
+  plaque.style.transform="translateY("+feedDown+"px)";
   if(laserQueueRunning)laserQueueRunning=false;
   if(laserQueue.length>0)runNextLaser();
+  else if(demoPortraitTimer===null && !seen.size) startDemoPortraits();
   // Keep completed viewer portraits visible on the paper; do not clear the gallery.
  };
  const begin=()=>{
