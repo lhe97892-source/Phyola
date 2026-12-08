@@ -425,6 +425,10 @@ app.get('/studio/live-stage.html', requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'live-stage.html'));
 });
 
+app.get('/studio/russia-live.html', requireLogin, (_req, res) => {
+  res.sendFile(join(__dirname, 'russia-live.html'));
+});
+
 app.get('/studio/manifest.webmanifest', (_req, res) => {
   res.type('application/manifest+json')
     .sendFile(join(__dirname, 'manifest.webmanifest'));
