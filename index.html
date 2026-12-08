@@ -936,43 +936,43 @@ html,body{min-height:100%;overscroll-behavior:none}
 </header>
 
 <div class="card">
-<h2>🔗 TikTok LIVE ချိတ်ဆက်ရန်</h2>
+<h2>🔗 Connect TikTok LIVE</h2>
 <input id="username" placeholder="TikTok Username (@ မပါဘဲ)">
 <div class="actions">
 <button onclick="connectLive()">Connect</button>
 <button class="secondary" onclick="disconnectLive()">Disconnect</button>
 </div>
-<div class="status" id="status">မချိတ်ဆက်ရသေးပါ။</div>
+<div class="status" id="status">Not connected yet.</div>
 </div>
 
 <div class="card">
 <h2>🔥 StreamHub Mya · LASER LIVE</h2>
-<div class="laser-live-intro">👋 <b>ကြည့်ရှုသူဝင်လာတာနဲ့</b> သူ့ TikTok ပရိုဖိုင်ဓာတ်ပုံနဲ့ နာမည်ကို စက္ကူပေါ်မှာ လေဆာခေါင်းက အလိုအလျောက် လှည့်ပတ်ရေးဆွဲပေးမယ်။ ပြီးသွားတဲ့ပုံတွေကိုလည်း ဆက်လက်ပြသထားမယ်။</div>
+<div class="laser-live-intro">👋 <b>When a viewer joins,</b> the laser-style display will automatically draw their TikTok profile photo and name on the paper, and keep completed portraits visible.</div>
 <div class="actions" style="margin:8px 0">
-<button id="laserExpandBtn" type="button" onclick="toggleLaserExpand()">⛶ မျက်နှာပြင်ချဲ့ရန်</button>
+<button id="laserExpandBtn" type="button" onclick="toggleLaserExpand()">⛶ Enter Full Screen</button>
 </div>
 
 <div class="laser-layout">
 <div class="support-panel">
-  <div class="heart-prompt"><span class="heart">💗</span><span>ဝင်လာသူတိုင်းရဲ့ပုံကို Laser နဲ့ အမှတ်တရဆွဲပေးမယ်</span></div>
-  <h3 style="margin:18px 0 6px;color:#ffd88b">🎁 LIVE လက်ဆောင်များ</h3>
-  <div class="gift-grid" aria-label="LIVE လက်ဆောင်ပုံစံများ">
-    <div class="gift-item"><span class="gift-icon">🌹</span><b>နှင်းဆီ</b></div>
+  <div class="heart-prompt"><span class="heart">💗</span><span>Create a laser-style portrait for every viewer</span></div>
+  <h3 style="margin:18px 0 6px;color:#ffd88b">🎁 LIVE Gifts</h3>
+  <div class="gift-grid" aria-label="LIVE Gift Types">
+    <div class="gift-item"><span class="gift-icon">🌹</span><b>Rose</b></div>
     <div class="gift-item"><span class="gift-icon">🫰</span><b>Finger Heart</b></div>
-    <div class="gift-item"><span class="gift-icon">💐</span><b>ပန်းစည်း</b></div>
-    <div class="gift-item"><span class="gift-icon">🎂</span><b>ကိတ်မုန့်</b></div>
-    <div class="gift-item"><span class="gift-icon">🍩</span><b>ဒိုးနတ်</b></div>
+    <div class="gift-item"><span class="gift-icon">💐</span><b>Bouquet</b></div>
+    <div class="gift-item"><span class="gift-icon">🎂</span><b>Cake</b></div>
+    <div class="gift-item"><span class="gift-icon">🍩</span><b>Doughnut</b></div>
     <div class="gift-item"><span class="gift-icon">🎮</span><b>Game</b></div>
-    <div class="gift-item"><span class="gift-icon">🕶️</span><b>မျက်မှန်</b></div>
-    <div class="gift-item"><span class="gift-icon">👑</span><b>သရဖူ</b></div>
-    <div class="gift-item"><span class="gift-icon">💎</span><b>စိန်</b></div>
-    <div class="gift-item"><span class="gift-icon">🚗</span><b>ကား</b></div>
-    <div class="gift-item"><span class="gift-icon">🦁</span><b>ခြင်္သေ့</b></div>
+    <div class="gift-item"><span class="gift-icon">🕶️</span><b>Sunglasses</b></div>
+    <div class="gift-item"><span class="gift-icon">👑</span><b>Crown</b></div>
+    <div class="gift-item"><span class="gift-icon">💎</span><b>Diamond</b></div>
+    <div class="gift-item"><span class="gift-icon">🚗</span><b>Car</b></div>
+    <div class="gift-item"><span class="gift-icon">🦁</span><b>Lion</b></div>
     <div class="gift-item"><span class="gift-icon">🌌</span><b>Universe</b></div>
   </div>
-  <p class="gift-note">🎁 လက်ဆောင်လေးတွေပေးလိုရတယ်နော်</p>
+  <p class="gift-note">🎁 Send gifts to support the LIVE!</p>
 </div>
-<div class="asean-race" id="aseanRace"><h3>🏁 ASEAN ၁၁ နိုင်ငံ မြင်းပြိုင်ပွဲ</h3><p class="race-instructions">LIVE မှာ နိုင်ငံအမည် သို့မဟုတ် အလံကို Comment ရေးပြီး လက်ဆောင်ပေးပါ။ လက်ဆောင်ဝင်မှ အဲဒီနိုင်ငံမြင်းသာ ပြေးပါမယ်။</p><div class="race-status" id="raceStatus">မြင်းတွေ လက်ဆောင်ကို စောင့်နေပါတယ်။</div><div class="race-lanes"><div class="race-lane" data-country="bn"><div class="race-country-label"><b><span>🇧🇳</span> <span class="race-gift-label" style="display:inline!important">🎁 🌹 Rose</span></b><small style="text-align:left!important;color:#e6f4ff">ဘရူနိုင်း</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇧🇳</span></span></div><small>0%</small></div><div class="race-lane" data-country="kh"><div class="race-country-label"><b><span>🇰🇭</span> <span class="race-gift-label" style="display:inline!important">🎁 🫰 Finger Heart</span></b><small style="text-align:left!important;color:#e6f4ff">ကမ္ဘောဒီးယား</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇰🇭</span></span></div><small>0%</small></div><div class="race-lane" data-country="id"><div class="race-country-label"><b><span>🇮🇩</span> <span class="race-gift-label" style="display:inline!important">🎁 🍩 Doughnut</span></b><small style="text-align:left!important;color:#e6f4ff">အင်ဒိုနီးရှား</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇮🇩</span></span></div><small>0%</small></div><div class="race-lane" data-country="la"><div class="race-country-label"><b><span>🇱🇦</span> <span class="race-gift-label" style="display:inline!important">🎁 💐 Bouquet</span></b><small style="text-align:left!important;color:#e6f4ff">လာအို</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇱🇦</span></span></div><small>0%</small></div><div class="race-lane" data-country="my"><div class="race-country-label"><b><span>🇲🇾</span> <span class="race-gift-label" style="display:inline!important">🎁 🎂 Cake</span></b><small style="text-align:left!important;color:#e6f4ff">မလေးရှား</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇲🇾</span></span></div><small>0%</small></div><div class="race-lane" data-country="mm"><div class="race-country-label"><b><span>🇲🇲</span> <span class="race-gift-label" style="display:inline!important">🎁 ❤️ Heart</span></b><small style="text-align:left!important;color:#e6f4ff">မြန်မာ</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇲🇲</span></span></div><small>0%</small></div><div class="race-lane" data-country="ph"><div class="race-country-label"><b><span>🇵🇭</span> <span class="race-gift-label" style="display:inline!important">🎁 🕶️ Sunglasses</span></b><small style="text-align:left!important;color:#e6f4ff">ဖိလစ်ပိုင်</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇵🇭</span></span></div><small>0%</small></div><div class="race-lane" data-country="sg"><div class="race-country-label"><b><span>🇸🇬</span> <span class="race-gift-label" style="display:inline!important">🎁 🎁 Perfume</span></b><small style="text-align:left!important;color:#e6f4ff">စင်ကာပူ</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇸🇬</span></span></div><small>0%</small></div><div class="race-lane" data-country="th"><div class="race-country-label"><b><span>🇹🇭</span> <span class="race-gift-label" style="display:inline!important">🎁 🌷 Tulip</span></b><small style="text-align:left!important;color:#e6f4ff">ထိုင်း</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇹🇭</span></span></div><small>0%</small></div><div class="race-lane" data-country="tl"><div class="race-country-label"><b><span>🇹🇱</span> <span class="race-gift-label" style="display:inline!important">🎁 🎵 Music Note</span></b><small style="text-align:left!important;color:#e6f4ff">တီမော-လက်စတေ</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇹🇱</span></span></div><small>0%</small></div><div class="race-lane" data-country="vn"><div class="race-country-label"><b><span>🇻🇳</span> <span class="race-gift-label" style="display:inline!important">🎁 🧸 Teddy Bear</span></b><small style="text-align:left!important;color:#e6f4ff">ဗီယက်နမ်</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇻🇳</span></span></div><small>0%</small></div></div><button class="secondary" type="button" onclick="resetAseanRace()">🔄 ပြိုင်ပွဲအသစ်စရန်</button></div><div class="laser-work-area">
+<div class="asean-race" id="aseanRace"><h3>🏁 ASEAN 11-Country Horse Race</h3><p class="race-instructions">LIVE Comment a country name or flag, then send a gift. Only that country's horse will move when a gift is received.</p><div class="race-status" id="raceStatus">The horses are waiting for gifts.</div><div class="race-lanes"><div class="race-lane" data-country="bn"><div class="race-country-label"><b><span>🇧🇳</span> <span class="race-gift-label" style="display:inline!important">🎁 🌹 Rose</span></b><small style="text-align:left!important;color:#e6f4ff">Brunei</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇧🇳</span></span></div><small>0%</small></div><div class="race-lane" data-country="kh"><div class="race-country-label"><b><span>🇰🇭</span> <span class="race-gift-label" style="display:inline!important">🎁 🫰 Finger Heart</span></b><small style="text-align:left!important;color:#e6f4ff">Cambodia</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇰🇭</span></span></div><small>0%</small></div><div class="race-lane" data-country="id"><div class="race-country-label"><b><span>🇮🇩</span> <span class="race-gift-label" style="display:inline!important">🎁 🍩 Doughnut</span></b><small style="text-align:left!important;color:#e6f4ff">Indonesia</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇮🇩</span></span></div><small>0%</small></div><div class="race-lane" data-country="la"><div class="race-country-label"><b><span>🇱🇦</span> <span class="race-gift-label" style="display:inline!important">🎁 💐 Bouquet</span></b><small style="text-align:left!important;color:#e6f4ff">Laos</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇱🇦</span></span></div><small>0%</small></div><div class="race-lane" data-country="my"><div class="race-country-label"><b><span>🇲🇾</span> <span class="race-gift-label" style="display:inline!important">🎁 🎂 Cake</span></b><small style="text-align:left!important;color:#e6f4ff">Malaysia</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇲🇾</span></span></div><small>0%</small></div><div class="race-lane" data-country="mm"><div class="race-country-label"><b><span>🇲🇲</span> <span class="race-gift-label" style="display:inline!important">🎁 ❤️ Heart</span></b><small style="text-align:left!important;color:#e6f4ff">Myanmar</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇲🇲</span></span></div><small>0%</small></div><div class="race-lane" data-country="ph"><div class="race-country-label"><b><span>🇵🇭</span> <span class="race-gift-label" style="display:inline!important">🎁 🕶️ Sunglasses</span></b><small style="text-align:left!important;color:#e6f4ff">Philippines</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇵🇭</span></span></div><small>0%</small></div><div class="race-lane" data-country="sg"><div class="race-country-label"><b><span>🇸🇬</span> <span class="race-gift-label" style="display:inline!important">🎁 🎁 Perfume</span></b><small style="text-align:left!important;color:#e6f4ff">Singapore</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇸🇬</span></span></div><small>0%</small></div><div class="race-lane" data-country="th"><div class="race-country-label"><b><span>🇹🇭</span> <span class="race-gift-label" style="display:inline!important">🎁 🌷 Tulip</span></b><small style="text-align:left!important;color:#e6f4ff">Thailand</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇹🇭</span></span></div><small>0%</small></div><div class="race-lane" data-country="tl"><div class="race-country-label"><b><span>🇹🇱</span> <span class="race-gift-label" style="display:inline!important">🎁 🎵 Music Note</span></b><small style="text-align:left!important;color:#e6f4ff">Timor-Leste</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇹🇱</span></span></div><small>0%</small></div><div class="race-lane" data-country="vn"><div class="race-country-label"><b><span>🇻🇳</span> <span class="race-gift-label" style="display:inline!important">🎁 🧸 Teddy Bear</span></b><small style="text-align:left!important;color:#e6f4ff">Vietnam</small></div><div class="race-track"><span class="race-horse"><span class="horse-emoji">🐎</span><span class="horse-flag">🇻🇳</span></span></div><small>0%</small></div></div><button class="secondary" type="button" onclick="resetAseanRace()">🔄 Reset Race</button></div><div class="laser-work-area">
 <div id="laserStage" class="scanning">\n<div id="laserMagicWelcome" aria-live="polite">✨ STREAMHUB MYA — LASER MAGIC LIVE ✨</div>\n<div id="laserHeartBurst" aria-hidden="true">💖 ✨ 💖</div>
 <div id="laserWorkBed" aria-hidden="true"></div><div class="machine-dimensions" aria-hidden="true">WOOD BASE · 10 IN × 7 IN</div>
 <div id="laserGantryBar" aria-hidden="true"></div>
@@ -981,18 +981,18 @@ html,body{min-height:100%;overscroll-behavior:none}
 <svg id="laserTrail" aria-hidden="true"><polyline id="laserTrailPath" points=""/></svg>
  <div id="laserLine"></div>
 <div class="small" style="margin-top:86px;position:relative;z-index:3">LASER ENGRAVER · REAL MACHINE STYLE</div>\n<div class="magic-caption">YOUR PHOTO · YOUR LASER MEMORY</div>
-<div id="woodPlaque" aria-label="အဖြူရောင်စက္ကူပေါ် လေဆာပုံဆွဲနေရာ">
+<div id="woodPlaque" aria-label="Laser Drawing Area">
 
 <img id="laserPhoto" alt="Viewer portrait engraving"><div id="viewerLaserGallery" aria-live="polite"></div><div id="burnLayer" aria-hidden="true"></div></div><div id="laserSparks" aria-hidden="true"></div><div id="laserSmoke" aria-hidden="true"></div><div id="laserScanLine"></div>
-<div class="paper-caption">PAPER 4 IN × 12 IN · PORTRAIT CIRCLE 2 IN</div><div id="laserName">Viewer စောင့်နေပါသည်</div>
+<div class="paper-caption">PAPER 4 IN × 12 IN · PORTRAIT CIRCLE 2 IN</div><div id="laserName">Viewer Waiting</div>
 <p class="small">NEON LASER SCANNING</p>
 </div>
 <div class="actions">
-<label class="secondary" style="display:inline-block;border-radius:10px;padding:12px 16px;margin:4px;font-weight:bold;cursor:pointer">🖼️ နဂါးဓာတ်ပုံရွေးရန်<input id="laserReferenceUpload" type="file" accept="image/*" style="display:none" onchange="loadReferenceLaserImage(event)"></label>
-<button onclick="startLaser()">▶ လေဆာစတင်ရန်</button>
-<button class="secondary" onclick="stopLaser()">ရပ်ရန်</button>
+<label class="secondary" style="display:inline-block;border-radius:10px;padding:12px 16px;margin:4px;font-weight:bold;cursor:pointer">🖼️ Choose Dragon Image<input id="laserReferenceUpload" type="file" accept="image/*" style="display:none" onchange="loadReferenceLaserImage(event)"></label>
+<button onclick="startLaser()">▶ Start Laser</button>
+<button class="secondary" onclick="stopLaser()">Stop</button>
 </div>
-<p class="small">TikTok LIVE ချိတ်ဆက်ပြီး ကြည့်ရှုသူဝင်လာသည့်အခါ ပုံဆွဲမှု အလိုအလျောက်စတင်မည်။ ပရိုဖိုင်ဓာတ်ပုံ မရရှိပါက နာမည်ကို ဆက်လက်ရေးဆွဲပြမည်။</p>
+<p class="small">TikTok LIVE After connecting, drawing starts automatically when a viewer joins. If their profile photo is unavailable, their name will be drawn instead.</p>
 </div>
 </div>
 </div>
@@ -1002,8 +1002,8 @@ html,body{min-height:100%;overscroll-behavior:none}
 
 
 <div class="card" id="danceCard">
-<h2>💃 3D ဇာတ်ကောင် Dance LIVE</h2>
-<p class="small">ဇာတ်ကောင် ၃ ယောက် အလိုအလျောက် ကခုန်နေမည်။ LIVE အတွင်း ကြည့်ရှုသူများကို ဖျော်ဖြေပေးရန်။</p>
+<h2>💃 3D Character Dance LIVE</h2>
+<p class="small">Three characters dance automatically to entertain viewers during your LIVE.</p>
 <div id="danceStage">
  <div class="dance-lights"></div><div class="dance-floor"></div>
  <div class="dancer-row">
@@ -1012,41 +1012,41 @@ html,body{min-height:100%;overscroll-behavior:none}
   <div class="dancer"><div class="dancer-head">🥳</div><div class="dancer-body"></div><div class="dancer-arm left"></div><div class="dancer-arm right"></div><div class="dancer-leg left"><i class="dancer-shoe"></i></div><div class="dancer-leg right"><i class="dancer-shoe"></i></div><div class="dancer-name">Shwe</div></div>
  </div>
 </div>
-<div id="danceStatus">🎵 ဇာတ်ကောင်များ ကခုန်နေပါသည်</div>
+<div id="danceStatus">🎵 Characters are dancing</div>
 <div class="actions" style="margin-top:10px">
- <button type="button" onclick="startCharacterDance()">▶ ကခုန်စမည်</button>
- <button type="button" class="secondary" onclick="stopCharacterDance()">Ⅱ ခဏရပ်မည်</button>
+ <button type="button" onclick="startCharacterDance()">▶ Start Dancing</button>
+ <button type="button" class="secondary" onclick="stopCharacterDance()">Ⅱ Pause</button>
 </div>
 <div style="margin-top:12px">
- <label class="small" for="danceMusicFile">🎶 ကိုယ့်ဖုန်းထဲက သီချင်းရွေးရန်</label>
+ <label class="small" for="danceMusicFile">🎶 Choose Music from Device</label>
  <input id="danceMusicFile" type="file" accept="audio/*" onchange="loadDanceMusic(event)">
  <audio id="danceMusic" controls style="width:100%;margin-top:8px"></audio>
- <p class="small">သီချင်းဖိုင်ကို ကိုယ်တိုင်ရွေးပြီး Play နှိပ်ပါ။</p>
+ <p class="small">Choose an audio file from your device, then press Play.</p>
 </div>
 <div style="margin-top:14px;padding:12px;border:1px solid #36dfff;border-radius:12px;background:#07172b">
- <label class="small" for="youtubeMusicUrl">▶️ YouTube သီချင်းလင့်ခ် ထည့်ရန်</label>
+ <label class="small" for="youtubeMusicUrl">▶️ YouTube Enter Music Link</label>
  <input id="youtubeMusicUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." style="width:100%;margin:8px 0;padding:12px;border-radius:9px">
  <div class="actions">
-  <button type="button" onclick="playYouTubeMusic()">▶️ YouTube သီချင်းဖွင့်မည်</button>
-  <button type="button" class="secondary" onclick="pauseYouTubeMusic()">Ⅱ ခဏရပ်မည်</button>
+  <button type="button" onclick="playYouTubeMusic()">▶️ YouTube Play Music</button>
+  <button type="button" class="secondary" onclick="pauseYouTubeMusic()">Ⅱ Pause</button>
  </div>
  <div id="youtubePlayer" style="width:100%;max-width:560px;margin:10px auto 0;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
- <div class="small" style="margin-top:10px">သီချင်းအမြန်နှုန်း</div>
+ <div class="small" style="margin-top:10px">Playback Speed</div>
  <div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
-  <button type="button" class="secondary" onclick="setYouTubeSpeed(0.5)">0.5× နှေး</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(0.5)">0.5× Slow</button>
   <button type="button" class="secondary" onclick="setYouTubeSpeed(0.75)">0.75×</button>
-  <button type="button" onclick="setYouTubeSpeed(1)">1× ပုံမှန်</button>
+  <button type="button" onclick="setYouTubeSpeed(1)">1× Normal</button>
   <button type="button" class="secondary" onclick="setYouTubeSpeed(1.25)">1.25×</button>
-  <button type="button" class="secondary" onclick="setYouTubeSpeed(1.5)">1.5× မြန်</button>
-  <button type="button" class="secondary" onclick="setYouTubeSpeed(2)">2× အမြန်</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(1.5)">1.5× Fast</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(2)">2× အFast</button>
  </div>
- <div id="youtubeMusicStatus" class="small" style="margin-top:8px">YouTube လင့်ခ်ထည့်ပြီး ဖွင့်နိုင်ပါပြီ။</div>
+ <div id="youtubeMusicStatus" class="small" style="margin-top:8px">YouTube Enter a link and press Play.</div>
 </div>
 </div>
 
 <div class="card">
-<h2>👥 LIVE ကြည့်သူများ</h2>
-<div id="viewers">ကြည့်သူ မရှိသေးပါ။</div>
+<h2>👥 LIVE Viewers</h2>
+<div id="viewers">No viewers yet.</div>
 </div>
 
 <div class="card">
@@ -1054,15 +1054,15 @@ html,body{min-height:100%;overscroll-behavior:none}
 <div id="comments"></div>
 <label class="small">
 <input type="checkbox" id="speak" checked>
-မြန်မာအသံဖြင့် Comment ဖတ်ရန်
+Myanmarအသံဖြင့် Comment ဖတ်ရန်
 </label>
 <br>
 <label class="small">
 <input type="checkbox" id="aiReply" checked>
-🤖 AI မြန်မာအသံဖြင့် Comment ပြန်ဖြေရန်
+🤖 AI Myanmarအသံဖြင့် Comment ပြန်ဖြေရန်
 </label>
 <br>
-<button onclick="testVoice()">🔊 အသံစမ်းရန်</button>
+<button onclick="testVoice()">🔊 Test Voice</button>
 </div>
 
 <script>
@@ -1080,11 +1080,11 @@ async function connectLive(){
  // GitHub Pages cannot send the Render login cookie or call its protected API.
  // Move to the authenticated, same-origin Render copy of the studio first.
  if(location.origin!==BRIDGE){
-  status("လုံခြုံသော Bridge သို့ သွားနေပါသည်...");
+  status("Connecting to secure bridge...");
   window.location.href=BRIDGE+"/login?tiktok="+encodeURIComponent(username);
   return;
  }
- status("ချိတ်ဆက်နေပါသည်...");
+ status("Connecting...");
  try{
   const r=await fetch("/connect",{
    method:"POST",
@@ -1095,14 +1095,14 @@ async function connectLive(){
   if(!r.ok)throw new Error(data.error||"Connection failed");
   openSocket();
  }catch(e){
-  status("ချိတ်ဆက်မှု အမှား: "+e.message);
+  status("Connection error: "+e.message);
  }
 }
 
 function openSocket(){
  if(socket)socket.close();
  socket=new WebSocket("wss://streamhub-tiktok-bridge-sfe3.onrender.com/ws");
- socket.onopen=()=>status("Bridge ချိတ်ဆက်ပြီးပါပြီ။ LIVE စောင့်နေပါသည်။");
+ socket.onopen=()=>status("Bridge ချိတ်ဆက်ပြီးပါပြီ။ LIVE Waiting။");
  socket.onmessage=(event)=>{
   try{
    const d=JSON.parse(event.data);
@@ -1115,8 +1115,8 @@ function openSocket(){
    if(["viewer","member","join","like","social","follow","share"].includes(d.type))showViewer(d);
   }catch(e){}
  };
- socket.onerror=()=>status("WebSocket ချိတ်ဆက်မှု အမှားရှိပါသည်။");
- socket.onclose=()=>status("WebSocket ပိတ်သွားပါပြီ။");
+ socket.onerror=()=>status("WebSocket Connection error.");
+ socket.onclose=()=>status("WebSocket Disconnected.");
 }
 
 function getUser(d){
@@ -1216,7 +1216,7 @@ function showMagicWelcome(name){
  const banner=document.getElementById("laserMagicWelcome");
  const hearts=document.getElementById("laserHeartBurst");
  if(banner){
-  banner.textContent="✨ ကြိုဆိုပါတယ် "+name+" ✨";
+  banner.textContent="✨ Welcome "+name+" ✨";
   banner.classList.remove("show");
   void banner.offsetWidth;
   banner.classList.add("show");
@@ -1270,7 +1270,7 @@ function showLaser(name,avatar){
  const beam=document.getElementById("laserBeam");
  const sparks=document.getElementById("laserSparks");
  const smoke=document.getElementById("laserSmoke");
- document.getElementById("laserName").textContent="လေဆာဖြင့် ပုံတူရေးဆွဲနေသည် — "+name;
+ document.getElementById("laserName").textContent="Drawing laser-style portrait — "+name;
  stage.classList.remove("laser-active","scanning");
  if(laserFinishTimer){clearTimeout(laserFinishTimer);laserFinishTimer=null;}
  if(viewerLaserFrame){cancelAnimationFrame(viewerLaserFrame);viewerLaserFrame=null;}
@@ -1372,24 +1372,24 @@ function showLaser(name,avatar){
  }else begin();
 }
 
-const aseanCountries=[{id:"bn",names:["brunei","ဘရူနိုင်း","🇧🇳"]},{id:"kh",names:["cambodia","ကမ္ဘောဒီးယား","🇰🇭"]},{id:"id",names:["indonesia","အင်ဒိုနီးရှား","🇮🇩"]},{id:"la",names:["laos","လာအို","🇱🇦"]},{id:"my",names:["malaysia","မလေးရှား","🇲🇾"]},{id:"mm",names:["myanmar","burma","မြန်မာ","ဗမာ","🇲🇲"]},{id:"ph",names:["philippines","ဖိလစ်ပိုင်","🇵🇭"]},{id:"sg",names:["singapore","စင်ကာပူ","🇸🇬"]},{id:"th",names:["thailand","ထိုင်း","🇹🇭"]},{id:"tl",names:["timor-leste","timor leste","တီမော","🇹🇱"]},{id:"vn",names:["vietnam","ဗီယက်နမ်","🇻🇳"]}];
+const aseanCountries=[{id:"bn",names:["brunei","Brunei","🇧🇳"]},{id:"kh",names:["cambodia","Cambodia","🇰🇭"]},{id:"id",names:["indonesia","Indonesia","🇮🇩"]},{id:"la",names:["laos","Laos","🇱🇦"]},{id:"my",names:["malaysia","Malaysia","🇲🇾"]},{id:"mm",names:["myanmar","burma","Myanmar","ဗမာ","🇲🇲"]},{id:"ph",names:["philippines","Philippines","🇵🇭"]},{id:"sg",names:["singapore","Singapore","🇸🇬"]},{id:"th",names:["thailand","Thailand","🇹🇭"]},{id:"tl",names:["timor-leste","timor leste","တီမော","🇹🇱"]},{id:"vn",names:["vietnam","Vietnam","🇻🇳"]}];
 const aseanViewerChoices=new Map(),aseanRaceProgress=Object.fromEntries(aseanCountries.map(c=>[c.id,0]));
-function selectAseanCountryFromComment(d,comment){const n=String(comment||"").toLowerCase(),c=aseanCountries.find(x=>x.names.some(v=>n.includes(v)));if(!c)return;aseanViewerChoices.set(getViewerKey(d),c.id);const l=document.querySelector('.race-lane[data-country="'+c.id+'"]'),st=document.getElementById("raceStatus");if(l)l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","")+" ✓";if(st)st.textContent="ရွေးချယ်ပြီးပါပြီ — "+c.names[0]+" မြင်းကို လက်ဆောင်ပေးပါ။";}
-function updateAseanRaceRanking(){const box=document.querySelector("#aseanRace .race-lanes");if(!box)return;const lanes=[...box.querySelectorAll(".race-lane")];lanes.sort((a,b)=>aseanRaceProgress[b.dataset.country]-aseanRaceProgress[a.dataset.country]||aseanCountries.findIndex(c=>c.id===a.dataset.country)-aseanCountries.findIndex(c=>c.id===b.dataset.country));lanes.forEach((lane,i)=>{box.appendChild(lane);lane.classList.toggle("top-three",i<3&&aseanRaceProgress[lane.dataset.country]>0);const label=lane.querySelector("b");let medal=label.querySelector(".race-medal");if(!medal){medal=document.createElement("span");medal.className="race-medal";label.prepend(medal);}medal.textContent=aseanRaceProgress[lane.dataset.country]>0&&i<3?["🥇","🥈","🥉"][i]:"";});}\nfunction handleAseanRaceGift(d){const id=aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent=getName(d)+" ရေ၊ နိုင်ငံအမည် သို့မဟုတ် အလံကို အရင် Comment ရေးပေးပါ။";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,8*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);updateAseanRaceRanking();if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+" မြင်း အနိုင်ရပါပြီ!":getName(d)+" ရဲ့ "+(d.giftName||"လက်ဆောင်")+" ကြောင့် "+l.querySelector("b").textContent.replace(" ✓","")+" မြင်း ပြေးနေပါတယ်။";}
-function resetAseanRace(){for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const l=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(l){l.querySelector(".race-horse").style.transform="translateX(0)";l.querySelector("small").textContent="0%";l.classList.remove("winner","top-three");l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","");const medal=l.querySelector(".race-medal");if(medal)medal.textContent="";}}const box=document.querySelector("#aseanRace .race-lanes");if(box)aseanCountries.forEach(c=>{const l=box.querySelector('.race-lane[data-country="'+c.id+'"]');if(l)box.appendChild(l);});aseanViewerChoices.clear();const st=document.getElementById("raceStatus");if(st)st.textContent="ပြိုင်ပွဲအသစ်စပါပြီ။ နိုင်ငံရွေးပြီး လက်ဆောင်ပေးပါ။";}
+function selectAseanCountryFromComment(d,comment){const n=String(comment||"").toLowerCase(),c=aseanCountries.find(x=>x.names.some(v=>n.includes(v)));if(!c)return;aseanViewerChoices.set(getViewerKey(d),c.id);const l=document.querySelector('.race-lane[data-country="'+c.id+'"]'),st=document.getElementById("raceStatus");if(l)l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","")+" ✓";if(st)st.textContent="Selected — "+c.names[0]+" horse is ready for a gift.";}
+function updateAseanRaceRanking(){const box=document.querySelector("#aseanRace .race-lanes");if(!box)return;const lanes=[...box.querySelectorAll(".race-lane")];lanes.sort((a,b)=>aseanRaceProgress[b.dataset.country]-aseanRaceProgress[a.dataset.country]||aseanCountries.findIndex(c=>c.id===a.dataset.country)-aseanCountries.findIndex(c=>c.id===b.dataset.country));lanes.forEach((lane,i)=>{box.appendChild(lane);lane.classList.toggle("top-three",i<3&&aseanRaceProgress[lane.dataset.country]>0);const label=lane.querySelector("b");let medal=label.querySelector(".race-medal");if(!medal){medal=document.createElement("span");medal.className="race-medal";label.prepend(medal);}medal.textContent=aseanRaceProgress[lane.dataset.country]>0&&i<3?["🥇","🥈","🥉"][i]:"";});}\nfunction handleAseanRaceGift(d){const id=aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent=getName(d)+" ရေ၊ Please comment a country name or flag first.";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,8*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);updateAseanRaceRanking();if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+"  horse wins!":getName(d)+"'s "+(d.giftName||"gift")+" thanks to "+l.querySelector("b").textContent.replace(" ✓","")+" မြင်း ပြေးနေပါတယ်။";}
+function resetAseanRace(){for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const l=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(l){l.querySelector(".race-horse").style.transform="translateX(0)";l.querySelector("small").textContent="0%";l.classList.remove("winner","top-three");l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","");const medal=l.querySelector(".race-medal");if(medal)medal.textContent="";}}const box=document.querySelector("#aseanRace .race-lanes");if(box)aseanCountries.forEach(c=>{const l=box.querySelector('.race-lane[data-country="'+c.id+'"]');if(l)box.appendChild(l);});aseanViewerChoices.clear();const st=document.getElementById("raceStatus");if(st)st.textContent="ပြိုင်ပွဲအသစ်စပါပြီ။ နိုင်ငံရွေးပြီး giftပေးပါ။";}
 
 const recentAIReplies=new Set();
 function makeAIReply(comment){
  const s=String(comment||"").toLowerCase().replace(/[!?.,၊။\s]/g,"");
  if(!s)return "";
- if(/မင်္ဂလာ|hello|hi|ဟိုင်း|နေကောင်း/.test(s))return "မင်္ဂလာပါ မိတ်ဆွေရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။";
- if(/ကျေးဇူး|thanks|thankyou/.test(s))return "အားပေးလို့ ကျေးဇူးအများကြီးတင်ပါတယ် မိတ်ဆွေရေ။";
- if(/လှ|လှတယ်|မိုက်|ကောင်း|ကြိုက်/.test(s))return "ချီးကျူးပေးလို့ ဝမ်းသာပါတယ်။ ဆက်ပြီး ကြည့်ရှုပေးပါဦးနော်။";
- if(/ဘာလုပ်|ဘာဆွဲ|ဘာပုံ|ဆွဲနေတာ/.test(s))return "မိတ်ဆွေတို့ရဲ့ နာမည်နဲ့ ဓာတ်ပုံလေးတွေကို လေဆာပုံစံနဲ့ ဖန်တီးပြသပေးနေပါတယ်။";
- if(/ဘယ်သူ|ဘယ်က/.test(s))return "ကျွန်တော်က StreamHub Mya ရဲ့ AI အကူအညီပေးသူပါ။";
- if(/သီချင်း|music|song/.test(s))return "သီချင်းနားထောင်ရင်း LIVE မှာ ပျော်ပျော်ရွှင်ရွှင် အတူရှိပေးပါနော်။";
- if(/follow|ဖော်လို|like|နှလုံး|❤️|gift|လက်ဆောင်/.test(s))return "အားပေးမှုအတွက် ကျေးဇူးတင်ပါတယ် မိတ်ဆွေရေ။";
- return "Comment ရေးပေးလို့ ကျေးဇူးတင်ပါတယ် "+ "မိတ်ဆွေရေ။ StreamHub Mya LIVE မှာ ဆက်လက်ပျော်ရွှင်စွာ ကြည့်ရှုပေးပါနော်။";
+ if(/မင်္ဂလာ|hello|hi|ဟိုင်း|နေကောင်း/.test(s))return "Hello, friend! Welcome to StreamHub Mya LIVE.";
+ if(/ကျေးဇူး|thanks|thankyou/.test(s))return "Thank you so much for your support!";
+ if(/လှ|လှတယ်|မိုက်|ကောင်း|ကြိုက်/.test(s))return "Thank you for your kind words. Please keep watching!";
+ if(/ဘာလုပ်|ဘာဆွဲ|ဘာပုံ|ဆွဲနေတာ/.test(s))return "We are creating laser-style portraits of viewers' names and photos.";
+ if(/ဘယ်သူ|ဘယ်က/.test(s))return "ကျွန်တော်က StreamHub Mya's AI အကူအညီပေးသူပါ။";
+ if(/သီချင်း|music|song/.test(s))return "Enjoy the music and have fun with us on LIVE!";
+ if(/follow|ဖော်လို|like|နှလုံး|❤️|gift|gift/.test(s))return "Thank you for your support!";
+ return "Comment Thank you for commenting, "+ "မိတ်ဆွေရေ။ Please enjoy the rest of StreamHub Mya LIVE!";
 }
 function autoReplyToComment(name,comment){
  const enabled=document.getElementById("aiReply");
@@ -1440,14 +1440,14 @@ let referenceLaserObjectUrl=null;
 function loadReferenceLaserImage(event){
  const file=event.target.files&&event.target.files[0];
  if(!file)return;
- if(!file.type.startsWith("image/")){alert("ဓာတ်ပုံဖိုင်ကိုသာ ရွေးပါ။");return;}
+ if(!file.type.startsWith("image/")){alert("Please choose an image file only.");return;}
  const photo=document.getElementById("laserPhoto");
  if(referenceLaserObjectUrl)URL.revokeObjectURL(referenceLaserObjectUrl);
  referenceLaserObjectUrl=URL.createObjectURL(file);
  photo.onload=()=>{
   const stage=document.getElementById("laserStage");
   stage.classList.add("photo-laser-mode");
-  document.getElementById("laserName").textContent="🐉 မူရင်းဓာတ်ပုံကို လေဆာဖြင့် ဆွဲနေသည်";
+  document.getElementById("laserName").textContent="🐉 Drawing the original photo in laser style";
   startLaser();
   stage.classList.add("photo-laser-mode");
   photo.style.animation="none";
@@ -1473,7 +1473,7 @@ function startLaser(){
  if(namePlate)namePlate.remove();
  const trail=document.getElementById("laserTrailPath");
  if(trail)trail.setAttribute("points","");
- document.getElementById("laserName").textContent="ကြည့်ရှုသူ ဝင်လာပါက သူ့ဓာတ်ပုံနှင့် နာမည်ကိုသာ လေဆာဆွဲပေးမည်";
+ document.getElementById("laserName").textContent="When a viewer joins, only their photo and name will be drawn.";
 }
 function stopLaser(){
  document.getElementById("laserStage").classList.remove("scanning","laser-active");
@@ -1522,11 +1522,11 @@ async function playMyanmarVoice(){
   });
   if(!response.ok){
    const data=await response.json().catch(()=>({}));
-   throw new Error(data.error||"မြန်မာအသံထုတ်မရပါ");
+   throw new Error(data.error||"Myanmarအသံထုတ်မရပါ");
   }
   const bytes=await response.arrayBuffer();
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass)throw new Error("ဒီ iPad Browser မှာ အသံဖွင့်စနစ် မရပါ");
+  if(!AudioContextClass)throw new Error("Audio playback is not supported in this iPad browser.");
   if(!audioContext)audioContext=new AudioContextClass();
   if(audioContext.state==="suspended")await audioContext.resume();
   const buffer=await audioContext.decodeAudioData(bytes);
@@ -1539,7 +1539,7 @@ async function playMyanmarVoice(){
    source.start(0);
   });
  }catch(error){
-  status("မြန်မာအသံ အမှား: "+error.message);
+  status("Myanmarအသံ အမှား: "+error.message);
  }finally{
   activeSource=null;
   speechBusy=false;
@@ -1548,19 +1548,19 @@ async function playMyanmarVoice(){
 }
 function welcome(name){
  if(document.getElementById("speak").checked){
-  speakText("မင်္ဂလာပါ "+name+" ရေ။ StreamHub Mya LIVE မှ နွေးထွေးစွာ ကြိုဆိုပါတယ်။ လာရောက်ကြည့်ရှုပေးလို့ ကျေးဇူးတင်ပါတယ်။");
+  speakText("Hello "+name+"! Welcome to StreamHub Mya LIVE. Thank you for joining us.");
  }
 }
 function testVoice(){
  speechQueue=[];
  if(activeSource){try{activeSource.stop();}catch(e){}}
  speechBusy=false;
- speakText("မင်္ဂလာပါ။ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။ လာရောက်အားပေးကြည့်ရှုပေးကြတဲ့ မိတ်ဆွေများအားလုံးကို ကျေးဇူးတင်ပါတယ်။");
+ speakText("Hello! Welcome to StreamHub Mya LIVE. Thank you everyone for watching and supporting us.");
 }
 async function disconnectLive(){
  try{await fetch(BRIDGE+"/disconnect",{method:"POST"})}catch(e){}
  if(socket)socket.close();
- status("TikTok LIVE ချိတ်ဆက်မှု ဖြုတ်လိုက်ပါပြီ။");
+ status("TikTok LIVE Connection disconnected.");
 }
 
 function toggleLaserExpand(){
@@ -1570,7 +1570,7 @@ function toggleLaserExpand(){
  const expanded=stage.classList.toggle("laser-expanded");
  if(layout)layout.classList.toggle("is-expanded",expanded);
  button.classList.toggle("is-expanded",expanded);
- button.textContent=expanded?"✕ ပုံမှန်ပြန်ထားရန်":"⛶ မျက်နှာပြင်ချဲ့ရန်";
+ button.textContent=expanded?"✕ Exit Full Screen":"⛶ Enter Full Screen";
  document.body.style.overflow=expanded?"hidden":"";
 }
 
@@ -1579,22 +1579,22 @@ let danceMusicUrl=null;
 function startCharacterDance(){
  const stage=document.getElementById("danceStage");
  stage.classList.remove("paused");
- document.getElementById("danceStatus").textContent="✨ 3D ဇာတ်ကောင်များ ကခုန်နေပါသည်";
+ document.getElementById("danceStatus").textContent="✨ 3D Characters are dancing";
 }
 function stopCharacterDance(){
  document.getElementById("danceStage").classList.add("paused");
- document.getElementById("danceStatus").textContent="⏸️ ကခုန်မှု ခဏရပ်ထားသည်";
+ document.getElementById("danceStatus").textContent="⏸️ Dancing paused";
 }
 function loadDanceMusic(event){
  const file=event.target.files&&event.target.files[0];
  if(!file)return;
- if(!file.type.startsWith("audio/")){alert("သီချင်းဖိုင်ကိုသာ ရွေးပါ။");return;}
+ if(!file.type.startsWith("audio/")){alert("Please select an audio file only.");return;}
  if(danceMusicUrl)URL.revokeObjectURL(danceMusicUrl);
  danceMusicUrl=URL.createObjectURL(file);
  const player=document.getElementById("danceMusic");
  player.src=danceMusicUrl;
  player.load();
- document.getElementById("danceStatus").textContent="🎶 သီချင်းအဆင်သင့်ဖြစ်ပါပြီ — Play နှိပ်ပါ";
+ document.getElementById("danceStatus").textContent="🎶 Music is ready — press Play.";
 }
 
 
@@ -1627,27 +1627,27 @@ function playYouTubeMusic(){
  const input=document.getElementById("youtubeMusicUrl");
  const status=document.getElementById("youtubeMusicStatus");
  const id=extractYouTubeId(input&&input.value);
- if(!id){status.textContent="မှန်ကန်တဲ့ YouTube သီချင်းလင့်ခ် ထည့်ပေးပါ။";return;}
- if(!window.YT||!window.YT.Player){status.textContent="YouTube ဖွင့်စနစ် ပြင်ဆင်နေပါတယ်။ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။";return;}
+ if(!id){status.textContent="Please enter a valid YouTube music link.";return;}
+ if(!window.YT||!window.YT.Player){status.textContent="YouTube The player is loading. Please wait and try again.";return;}
  streamHubYTVideoId=id;
  if(!streamHubYTPlayer){
   streamHubYTPlayer=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:id,
    playerVars:{playsinline:1,rel:0,loop:1,playlist:id},
-   events:{onReady:function(e){e.target.playVideo();status.textContent="🎵 YouTube သီချင်း ဖွင့်နေပါပြီ။";},
+   events:{onReady:function(e){e.target.playVideo();status.textContent="🎵 YouTube Music is playing.";},
     onStateChange:function(e){
-     if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 သီချင်းဖွင့်နေပါသည်";
-     else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ သီချင်းခဏရပ်ထားသည်";
+     if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 Music is playing";
+     else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ Music paused";
      else if(e.data===YT.PlayerState.ENDED){
-      status.textContent="🔁 သီချင်းပြီးဆုံးပါပြီ — အစမှ ပြန်ဖွင့်နေပါသည်";
+      status.textContent="🔁 Music ended — replaying from the beginning";
       e.target.loadVideoById({videoId:streamHubYTVideoId,startSeconds:0});
       e.target.playVideo();
      }
     },
-    onError:function(){status.textContent="ဒီဗီဒီယိုကို Embed ဖြင့် ဖွင့်ခွင့်မရှိပါ။ အခြား YouTube လင့်ခ် စမ်းပါ။";}}
+    onError:function(){status.textContent="This video cannot be embedded. Try another YouTube link.";}}
   });
  }else{
   streamHubYTPlayer.loadVideoById(id);
-  status.textContent="🎵 YouTube သီချင်း ဖွင့်နေပါပြီ။";
+  status.textContent="🎵 YouTube Music is playing.";
  }
 }
 function pauseYouTubeMusic(){
@@ -1655,9 +1655,9 @@ function pauseYouTubeMusic(){
 }
 function setYouTubeSpeed(rate){
  const status=document.getElementById("youtubeMusicStatus");
- if(!streamHubYTPlayer||typeof streamHubYTPlayer.setPlaybackRate!=="function"){status.textContent="အရင်ဆုံး YouTube သီချင်းကို ဖွင့်ပါ။";return;}
+ if(!streamHubYTPlayer||typeof streamHubYTPlayer.setPlaybackRate!=="function"){status.textContent="Please play a YouTube song first.";return;}
  streamHubYTPlayer.setPlaybackRate(rate);
- status.textContent="သီချင်းအမြန်နှုန်း "+rate+"× သို့ ပြောင်းထားပါသည်။";
+ status.textContent="Playback Speed "+rate+"× selected.";
 }
 
 </script>
