@@ -985,6 +985,48 @@ html,body{min-height:100%;overscroll-behavior:none}
 #liveGiftAlert b{display:block;color:#ffe28a;font-size:13px}
 #liveGiftAlert span{display:block;font-size:12px;overflow-wrap:anywhere}
 @keyframes giftPop{from{opacity:0;transform:translateY(-12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Continuous galloping animation + larger country flags and gift labels */
+.asean-race .race-track{height:58px!important}
+.asean-race .race-horse{height:100%!important;align-items:center!important}
+.asean-race .horse-emoji{
+ font-size:48px!important;
+ transform-origin:50% 72%;
+ animation:horseGallop .42s ease-in-out infinite;
+ will-change:transform;
+}
+.asean-race .horse-flag{
+ font-size:29px!important;
+ display:inline-block;
+ transform-origin:50% 85%;
+ animation:flagFlutter .7s ease-in-out infinite alternate;
+ filter:drop-shadow(0 1px 3px #000)!important;
+}
+.asean-race .race-gift-label{
+ font-size:13px!important;
+ line-height:1.25!important;
+}
+@keyframes horseGallop{
+ 0%,100%{transform:scaleX(-1) translateY(1px) rotate(2deg)}
+ 25%{transform:scaleX(-1) translateY(-4px) rotate(-5deg)}
+ 50%{transform:scaleX(-1) translateY(0) rotate(3deg)}
+ 75%{transform:scaleX(-1) translateY(-3px) rotate(-4deg)}
+}
+@keyframes flagFlutter{
+ from{transform:rotate(-7deg) scale(1)}
+ to{transform:rotate(8deg) scale(1.08)}
+}
+.asean-race.race-expanded .race-track{height:100%!important;min-height:27px!important}
+.asean-race.race-expanded .race-horse .horse-emoji{font-size:clamp(27px,4.6vh,40px)!important}
+.asean-race.race-expanded .race-horse .horse-flag{font-size:clamp(18px,3vh,25px)!important}
+.asean-race.race-expanded .race-gift-label{font-size:clamp(9px,1.35vh,12px)!important}
+@media(max-width:600px){
+ .asean-race .race-track{height:54px!important}
+ .asean-race .race-horse .horse-emoji{font-size:43px!important}
+ .asean-race .race-horse .horse-flag{font-size:26px!important}
+ .asean-race .race-gift-label{font-size:11px!important}
+}
+
 </style>
 </head>
 <body>
