@@ -1283,6 +1283,15 @@ html,body{min-height:100%;overscroll-behavior:none}
   <button type="button" onclick="playYouTubeMusic()">▶️ YouTube Play Music</button>
   <button type="button" class="secondary" onclick="pauseYouTubeMusic()">Ⅱ Pause</button>
  </div>
+ <div style="margin:12px 0;padding:10px;border:1px solid #526dff;border-radius:10px;background:#0b1427">
+  <label class="small" for="youtubeVolume">🔊 အသံအတိုးအကျယ် — <span id="youtubeVolumeValue">70%</span></label>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+   <button type="button" class="secondary" onclick="changeYouTubeVolume(-10)" aria-label="အသံလျှော့">－</button>
+   <input id="youtubeVolume" type="range" min="0" max="100" step="5" value="70" oninput="setYouTubeVolume(this.value)" style="flex:1;min-width:0;margin:0;accent-color:#36dfff">
+   <button type="button" class="secondary" onclick="changeYouTubeVolume(10)" aria-label="အသံတိုး">＋</button>
+   <button type="button" class="secondary" onclick="toggleYouTubeMute()" id="youtubeMuteButton">🔇 အသံပိတ်</button>
+  </div>
+ </div>
  <div id="youtubePlayer" style="width:100%;max-width:560px;margin:10px auto 0;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
  <div class="small" style="margin-top:10px">Playback Speed</div>
  <div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
@@ -1940,6 +1949,8 @@ function loadDanceMusic(event){
 // YouTube embedded music player. Wait for the official IFrame API instead of failing if it is still loading.
 let streamHubYTPlayer=null;
 let streamHubYTVideoId="";
+let streamHubYTVolume=70;
+let streamHubYTMuteBefore=70;
 let streamHubYTApiPromise=null;
 let streamHubYTReadyResolve=null;
 function ensureStreamHubYouTubeAPI(){
@@ -1993,7 +2004,7 @@ async function playYouTubeMusic(){
    streamHubYTPlayer=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:id,
     playerVars:{playsinline:1,rel:0,loop:1,playlist:id},
     events:{
-     onReady:function(e){e.target.loadVideoById(streamHubYTVideoId);e.target.playVideo();status.textContent="YouTube player is ready. If playback does not start, tap Play again.";},
+     onReady:function(e){e.target.setVolume(streamHubYTVolume);e.target.loadVideoById(streamHubYTVideoId);e.target.playVideo();status.textContent="YouTube player is ready. If playback does not start, tap Play again.";},
      onStateChange:function(e){
       if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 Music is playing";
       else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ Music paused";
@@ -2013,6 +2024,27 @@ async function playYouTubeMusic(){
 }
 function pauseYouTubeMusic(){
  if(streamHubYTPlayer&&typeof streamHubYTPlayer.pauseVideo==="function")streamHubYTPlayer.pauseVideo();
+}
+function setYouTubeVolume(value){
+ streamHubYTVolume=Math.max(0,Math.min(100,Number(value)||0));
+ const slider=document.getElementById("youtubeVolume");
+ const label=document.getElementById("youtubeVolumeValue");
+ if(slider)slider.value=String(streamHubYTVolume);
+ if(label)label.textContent=streamHubYTVolume+"%";
+ if(streamHubYTPlayer&&typeof streamHubYTPlayer.setVolume==="function")streamHubYTPlayer.setVolume(streamHubYTVolume);
+ const muteButton=document.getElementById("youtubeMuteButton");
+ if(muteButton)muteButton.textContent=streamHubYTVolume===0?"🔊 အသံဖွင့်":"🔇 အသံပိတ်";
+}
+function changeYouTubeVolume(amount){
+ setYouTubeVolume(streamHubYTVolume+amount);
+}
+function toggleYouTubeMute(){
+ if(streamHubYTVolume>0){
+  streamHubYTMuteBefore=streamHubYTVolume;
+  setYouTubeVolume(0);
+ }else{
+  setYouTubeVolume(streamHubYTMuteBefore||70);
+ }
 }
 function setYouTubeSpeed(rate){
  const status=document.getElementById("youtubeMusicStatus");
