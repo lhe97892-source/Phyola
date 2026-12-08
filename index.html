@@ -976,6 +976,15 @@ html,body{min-height:100%;overscroll-behavior:none}
  .asean-race.race-expanded .race-gift-label{display:none!important}
 }
 
+
+/* TikTok LIVE gift pop-up */
+#liveGiftAlert{position:absolute;z-index:45;top:12px;right:10px;max-width:min(300px,78%);display:none;align-items:center;gap:9px;padding:10px 13px;border:2px solid #ffd66b;border-radius:15px;background:linear-gradient(135deg,#32104fef,#111c39ef);color:#fff;box-shadow:0 5px 22px #0009;pointer-events:none}
+#liveGiftAlert.show{display:flex;animation:giftPop .35s ease-out}
+#liveGiftAlert img{width:42px;height:42px;object-fit:cover;border-radius:50%;border:2px solid #ffe18a}
+#liveGiftAlert .gift-alert-icon{font-size:30px}
+#liveGiftAlert b{display:block;color:#ffe28a;font-size:13px}
+#liveGiftAlert span{display:block;font-size:12px;overflow-wrap:anywhere}
+@keyframes giftPop{from{opacity:0;transform:translateY(-12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 </style>
 </head>
 <body>
@@ -1023,7 +1032,7 @@ html,body{min-height:100%;overscroll-behavior:none}
   <p class="gift-note">🎁 Send gifts to support the LIVE!</p>
 </div>
 <div class="laser-work-area">
-<div id="laserStage" class="scanning">\n<div id="laserMagicWelcome" aria-live="polite">✨ STREAMHUB MYA — LASER MAGIC LIVE ✨</div>\n<div id="laserHeartBurst" aria-hidden="true">💖 ✨ 💖</div>
+<div id="laserStage" class="scanning">\n<div id="laserMagicWelcome" aria-live="polite">✨ STREAMHUB MYA — LASER MAGIC LIVE ✨</div><div id="liveGiftAlert" aria-live="polite"></div>\n<div id="laserHeartBurst" aria-hidden="true">💖 ✨ 💖</div>
 <div id="laserWorkBed" aria-hidden="true"></div><div class="machine-dimensions" aria-hidden="true">WOOD BASE · 10 IN × 7 IN</div>
 <div id="laserGantryBar" aria-hidden="true"></div>
 <div id="laserRailLeft" aria-hidden="true"></div><div id="laserRailRight" aria-hidden="true"></div>
@@ -1161,7 +1170,7 @@ function openSocket(){
    if(d.type==="status"){if(d.connected)status("TikTok LIVE ချိတ်ဆက်ပြီးပါပြီ။ @"+(d.username||""));else status(d.message||"LIVE connection was interrupted.");}
    if(d.type==="error")status("Error: "+(d.message||""));
    if(d.type==="comment")showComment(d);
-   if(d.type==="gift")handleAseanRaceGift(d);
+   if(d.type==="gift"){showGiftAlert(d);handleAseanRaceGift(d);}
    // Treat join, like, and gift activity as viewer activity too; some LIVE sessions
    // do not emit a member-join packet for every viewer.
    if(["viewer","member","join","like","social","follow","share"].includes(d.type))showViewer(d);
@@ -1428,6 +1437,29 @@ const aseanCountries=[{id:"bn",names:["brunei","Brunei","🇧🇳"]},{id:"kh",na
 const aseanViewerChoices=new Map(),aseanRaceProgress=Object.fromEntries(aseanCountries.map(c=>[c.id,0]));
 function selectAseanCountryFromComment(d,comment){const n=String(comment||"").toLowerCase(),c=aseanCountries.find(x=>x.names.some(v=>n.includes(v)));if(!c)return;aseanViewerChoices.set(getViewerKey(d),c.id);const l=document.querySelector('.race-lane[data-country="'+c.id+'"]'),st=document.getElementById("raceStatus");if(l)l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","")+" ✓";if(st)st.textContent="Selected — "+c.names[0]+" horse is ready for a gift.";}
 function updateAseanRaceRanking(){const box=document.querySelector("#aseanRace .race-lanes");if(!box)return;const lanes=[...box.querySelectorAll(".race-lane")];lanes.sort((a,b)=>aseanRaceProgress[b.dataset.country]-aseanRaceProgress[a.dataset.country]||aseanCountries.findIndex(c=>c.id===a.dataset.country)-aseanCountries.findIndex(c=>c.id===b.dataset.country));lanes.forEach((lane,i)=>{box.appendChild(lane);lane.classList.toggle("top-three",i<3&&aseanRaceProgress[lane.dataset.country]>0);const label=lane.querySelector("b");let medal=label.querySelector(".race-medal");if(!medal){medal=document.createElement("span");medal.className="race-medal";label.prepend(medal);}medal.textContent=aseanRaceProgress[lane.dataset.country]>0&&i<3?["🥇","🥈","🥉"][i]:"";});}
+let giftAlertTimer=null;
+function showGiftAlert(d){
+ const box=document.getElementById("liveGiftAlert");
+ if(!box)return;
+ box.replaceChildren();
+ const avatar=getAvatar(d);
+ if(avatar){
+  const img=document.createElement("img");
+  img.src=avatar;img.alt="";img.onerror=()=>img.remove();
+  box.append(img);
+ }else{
+  const icon=document.createElement("div");icon.className="gift-alert-icon";icon.textContent="🎁";box.append(icon);
+ }
+ const info=document.createElement("div");
+ const title=document.createElement("b");title.textContent="🎉 လက်ဆောင်ရရှိပါပြီ!";
+ const detail=document.createElement("span");
+ const count=Math.max(1,Number(d.giftCount)||1);
+ detail.textContent=getName(d)+" ပို့လိုက်သည် — "+String(d.giftName||"Gift")+" × "+count;
+ info.append(title,detail);box.append(info);
+ box.classList.remove("show");void box.offsetWidth;box.classList.add("show");
+ if(giftAlertTimer)clearTimeout(giftAlertTimer);
+ giftAlertTimer=setTimeout(()=>{box.classList.remove("show");},6000);
+}
 function handleAseanRaceGift(d){const gift=String(d.giftName||"").toLowerCase().replace(/[^a-z]/g,"");const giftHorse={rose:"bn",fingerheart:"kh",doughnut:"id",bouquet:"la",cake:"my",heart:"mm",sunglasses:"ph",perfume:"sg",tulip:"th",musicnote:"tl",teddybear:"vn",star:"us"};const id=giftHorse[gift]||aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent="Gift received — choose a listed race gift to start a horse.";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,8*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);updateAseanRaceRanking();if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+" horse wins!":getName(d)+" sent "+(d.giftName||"a gift")+" — "+l.querySelector("b").textContent.replace(" ✓","")+" horse is running.";}
 
 function setAseanRaceSize(expanded){const box=document.getElementById("aseanRace");if(!box)return;box.classList.toggle("race-expanded",!!expanded);document.body.style.overflow=expanded?"hidden":"";}
