@@ -1598,57 +1598,79 @@ function loadDanceMusic(event){
 }
 
 
-// YouTube embedded music player (plays only after the user taps Play).
+// YouTube embedded music player. Wait for the official IFrame API instead of failing if it is still loading.
 let streamHubYTPlayer=null;
-let streamHubYTReady=false;
 let streamHubYTVideoId="";
-(function loadStreamHubYouTubeAPI(){
- if(document.querySelector('script[data-streamhub-youtube-api]'))return;
- const tag=document.createElement("script");
- tag.src="https://www.youtube.com/iframe_api";
- tag.async=true;
- tag.dataset.streamhubYoutubeApi="1";
- document.head.appendChild(tag);
-})();
-window.onYouTubeIframeAPIReady=function(){streamHubYTReady=true;};
+let streamHubYTApiPromise=null;
+let streamHubYTReadyResolve=null;
+function ensureStreamHubYouTubeAPI(){
+ if(window.YT&&window.YT.Player)return Promise.resolve();
+ if(streamHubYTApiPromise)return streamHubYTApiPromise;
+ streamHubYTApiPromise=new Promise((resolve,reject)=>{
+  streamHubYTReadyResolve=resolve;
+  const existing=document.querySelector('script[data-streamhub-youtube-api]');
+  if(!existing){
+   const tag=document.createElement("script");
+   tag.src="https://www.youtube.com/iframe_api";
+   tag.async=true;
+   tag.dataset.streamhubYoutubeApi="1";
+   tag.onerror=()=>reject(new Error("Could not load YouTube. Check your internet connection or content blocker."));
+   document.head.appendChild(tag);
+  }
+  const previous=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){
+   if(typeof previous==="function")previous();
+   if(streamHubYTReadyResolve){streamHubYTReadyResolve();streamHubYTReadyResolve=null;}
+  };
+  setTimeout(()=>{if(!(window.YT&&window.YT.Player))reject(new Error("YouTube is taking too long to load. Please try again."));},15000);
+ });
+ return streamHubYTApiPromise;
+}
 function extractYouTubeId(raw){
  try{
-  const u=new URL(String(raw||"").trim());
+  let value=String(raw||"").trim();
+  if(!/^https?:\\/\\//i.test(value))value="https://"+value;
+  const u=new URL(value);
+  const host=u.hostname.toLowerCase().replace(/^www\\./,"");
   let id="";
-  if(u.hostname==="youtu.be"||u.hostname.endsWith(".youtu.be"))id=u.pathname.split("/").filter(Boolean)[0]||"";
-  else if(u.hostname.includes("youtube.com")){
+  if(host==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";
+  else if(["youtube.com","m.youtube.com","music.youtube.com","youtube-nocookie.com"].includes(host)){
    id=u.searchParams.get("v")||"";
-   if(!id){const p=u.pathname.split("/").filter(Boolean);const k=p.findIndex(x=>["embed","shorts","live"].includes(x));if(k>=0)id=p[k+1]||"";}
+   if(!id){const p=u.pathname.split("/").filter(Boolean);const k=p.findIndex(x=>["embed","shorts","live","v"].includes(x));if(k>=0)id=p[k+1]||"";}
   }
   return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";
  }catch(e){return "";}
 }
-function playYouTubeMusic(){
+async function playYouTubeMusic(){
  const input=document.getElementById("youtubeMusicUrl");
  const status=document.getElementById("youtubeMusicStatus");
  const id=extractYouTubeId(input&&input.value);
- if(!id){status.textContent="Please enter a valid YouTube music link.";return;}
- if(!window.YT||!window.YT.Player){status.textContent="YouTube The player is loading. Please wait and try again.";return;}
+ if(!id){status.textContent="Please paste a valid YouTube video, Shorts, or youtu.be link.";return;}
+ status.textContent="Loading YouTube player...";
  streamHubYTVideoId=id;
- if(!streamHubYTPlayer){
-  streamHubYTPlayer=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:id,
-   playerVars:{playsinline:1,rel:0,loop:1,playlist:id},
-   events:{onReady:function(e){e.target.playVideo();status.textContent="🎵 YouTube Music is playing.";},
-    onStateChange:function(e){
-     if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 Music is playing";
-     else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ Music paused";
-     else if(e.data===YT.PlayerState.ENDED){
-      status.textContent="🔁 Music ended — replaying from the beginning";
-      e.target.loadVideoById({videoId:streamHubYTVideoId,startSeconds:0});
-      e.target.playVideo();
+ try{
+  await ensureStreamHubYouTubeAPI();
+  if(!streamHubYTPlayer){
+   streamHubYTPlayer=new YT.Player("youtubePlayer",{width:"100%",height:"100%",videoId:id,
+    playerVars:{playsinline:1,rel:0,loop:1,playlist:id},
+    events:{
+     onReady:function(e){e.target.loadVideoById(streamHubYTVideoId);e.target.playVideo();status.textContent="YouTube player is ready. If playback does not start, tap Play again.";},
+     onStateChange:function(e){
+      if(e.data===YT.PlayerState.PLAYING)status.textContent="🎵 Music is playing";
+      else if(e.data===YT.PlayerState.PAUSED)status.textContent="Ⅱ Music paused";
+      else if(e.data===YT.PlayerState.ENDED){status.textContent="🔁 Replaying from the beginning";e.target.loadVideoById({videoId:streamHubYTVideoId,startSeconds:0});}
+     },
+     onError:function(e){
+      const messages={2:"Invalid YouTube video link.",5:"This video cannot be played in the embedded player.",100:"Video not found or private.",101:"The owner does not allow this video to be played on other websites.",150:"The owner does not allow this video to be played on other websites."};
+      status.textContent=messages[e.data]||"YouTube could not play this video. Try another public video.";
      }
-    },
-    onError:function(){status.textContent="This video cannot be embedded. Try another YouTube link.";}}
-  });
- }else{
-  streamHubYTPlayer.loadVideoById(id);
-  status.textContent="🎵 YouTube Music is playing.";
- }
+    }
+   });
+  }else{
+   streamHubYTPlayer.loadVideoById(id);
+   status.textContent="Loading selected YouTube song...";
+  }
+ }catch(error){status.textContent=error.message||"Could not connect to YouTube. Please try again.";}
 }
 function pauseYouTubeMusic(){
  if(streamHubYTPlayer&&typeof streamHubYTPlayer.pauseVideo==="function")streamHubYTPlayer.pauseVideo();
@@ -1657,7 +1679,7 @@ function setYouTubeSpeed(rate){
  const status=document.getElementById("youtubeMusicStatus");
  if(!streamHubYTPlayer||typeof streamHubYTPlayer.setPlaybackRate!=="function"){status.textContent="Please play a YouTube song first.";return;}
  streamHubYTPlayer.setPlaybackRate(rate);
- status.textContent="Playback Speed "+rate+"× selected.";
+ status.textContent="Playback speed "+rate+"× selected.";
 }
 
 </script>
