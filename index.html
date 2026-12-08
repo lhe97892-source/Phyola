@@ -939,6 +939,43 @@ html,body{min-height:100%;overscroll-behavior:none}
 
 /* Race view size controls: expand and restore */
 .race-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}.race-heading h3{margin:2px 0!important}.race-size-controls{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.race-size-controls button{font-size:13px!important;padding:8px 11px!important}.asean-race.race-expanded{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;border-radius:0!important;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 14px)!important;box-sizing:border-box!important}.asean-race.race-expanded .race-track{height:58px!important}.asean-race.race-expanded .race-horse .horse-emoji{font-size:46px!important}.asean-race.race-expanded .race-lane{grid-template-columns:minmax(100px,140px) minmax(0,1fr) 42px!important}
+
+/* Fit all twelve country lanes on one screen in expanded race view */
+.asean-race.race-expanded{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ overflow:hidden!important;padding:calc(env(safe-area-inset-top) + 7px) 8px calc(env(safe-area-inset-bottom) + 7px)!important;
+}
+.asean-race.race-expanded .race-heading{flex:0 0 auto!important;gap:4px!important}
+.asean-race.race-expanded .race-heading h3{font-size:clamp(14px,2.2vw,20px)!important}
+.asean-race.race-expanded .race-size-controls button{padding:5px 8px!important;font-size:11px!important}
+.asean-race.race-expanded .race-instructions{flex:0 0 auto!important;font-size:10px!important;line-height:1.2!important;margin:2px 0!important}
+.asean-race.race-expanded .race-status{flex:0 0 auto!important;font-size:11px!important;padding:4px!important;margin:3px 0!important}
+.asean-race.race-expanded .race-lanes{
+ flex:1 1 auto!important;min-height:0!important;display:grid!important;
+ grid-template-rows:repeat(12,minmax(0,1fr))!important;gap:3px!important;
+}
+.asean-race.race-expanded .race-lane{
+ min-height:0!important;grid-template-columns:minmax(86px,112px) minmax(0,1fr) 34px!important;
+ gap:5px!important;font-size:10px!important;
+}
+.asean-race.race-expanded .race-country-label{min-width:0!important;gap:0!important}
+.asean-race.race-expanded .race-lane b{font-size:10px!important;line-height:1.05!important}
+.asean-race.race-expanded .race-gift-label{font-size:8px!important;line-height:1!important}
+.asean-race.race-expanded .race-country-label small{font-size:9px!important;line-height:1!important}
+.asean-race.race-expanded .race-track{height:100%!important;min-height:20px!important}
+.asean-race.race-expanded .race-horse{height:100%!important}
+.asean-race.race-expanded .race-horse .horse-emoji{font-size:clamp(23px,4vh,34px)!important}
+.asean-race.race-expanded .race-horse .horse-flag{font-size:clamp(13px,2.2vh,19px)!important}
+.asean-race.race-expanded .race-lane>small{font-size:10px!important}
+@media(max-height:620px){
+ .asean-race.race-expanded{padding-top:4px!important;padding-bottom:4px!important}
+ .asean-race.race-expanded .race-instructions{display:none!important}
+ .asean-race.race-expanded .race-lanes{gap:2px!important}
+ .asean-race.race-expanded .race-lane{grid-template-columns:78px minmax(0,1fr) 30px!important;gap:3px!important}
+ .asean-race.race-expanded .race-lane b{font-size:9px!important}
+ .asean-race.race-expanded .race-gift-label{display:none!important}
+}
+
 </style>
 </head>
 <body>
