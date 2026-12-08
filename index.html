@@ -1207,6 +1207,18 @@ html,body{min-height:100%;overscroll-behavior:none}
 @keyframes raceLegA{from{transform:rotate(-22deg)}to{transform:rotate(25deg)}}
 @keyframes raceLegB{from{transform:rotate(25deg)}to{transform:rotate(-22deg)}}
 @media(max-width:420px){.asean-race .race-track{height:39px!important}.asean-race .horse-svg{width:37px!important;height:34px!important}.asean-race .race-score b{font-size:15px}}
+
+/* Keep every horse stationary until its viewer sends a gift */
+#aseanRace .race-horse{position:absolute!important;left:0;top:0;transition:transform .7s cubic-bezier(.2,.8,.2,1)!important}
+#aseanRace .horse-svg{animation:none!important}
+#aseanRace .horse-leg{animation:none!important}
+#aseanRace .horse-flag{position:absolute!important;left:50%!important;top:-18px!important;transform:translateX(-50%)!important;z-index:8!important;font-size:22px!important;line-height:1!important;padding:1px 3px;background:#102b20dd;border:1px solid #fff;border-radius:5px;filter:drop-shadow(0 1px 2px #000)!important}
+#aseanRace .race-lane.gift-running .horse-svg{animation:giftHorseBounce .22s ease-in-out infinite alternate!important}
+#aseanRace .race-lane.gift-running .horse-leg.front-a,#aseanRace .race-lane.gift-running .horse-leg.rear-b{animation:giftLegA .22s ease-in-out infinite alternate!important}
+#aseanRace .race-lane.gift-running .horse-leg.front-b,#aseanRace .race-lane.gift-running .horse-leg.rear-a{animation:giftLegB .22s ease-in-out infinite alternate!important}
+@keyframes giftHorseBounce{from{transform:translateY(-1px)}to{transform:translateY(2px)}}
+@keyframes giftLegA{from{transform:rotate(-22deg)}to{transform:rotate(25deg)}}
+@keyframes giftLegB{from{transform:rotate(25deg)}to{transform:rotate(-22deg)}}
 </style>
 </head>
 <body>
@@ -1687,17 +1699,15 @@ function showGiftAlert(d){
  if(giftAlertTimer)clearTimeout(giftAlertTimer);giftAlertTimer=setTimeout(()=>box.classList.remove("show"),5000);
 }
 function handleAseanRaceGift(d){
- const gift=String(d.giftName||"").toLowerCase().replace(/[^a-z]/g,"");
- const giftHorse={rose:"bn",fingerheart:"kh",doughnut:"id",bouquet:"la",cake:"my",heart:"mm",sunglasses:"ph",perfume:"sg",tulip:"th",musicnote:"tl",teddybear:"vn",star:"us"};
- const id=giftHorse[gift]||aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");
- if(!id){if(st)st.textContent="နိုင်ငံအမည် သို့မဟုတ် အလံကို comment ရေးပြီး လက်ဆောင်ပေးပါ။";return;}
+ const id=aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");
+ if(!id){if(st)st.textContent="အရင်ဆုံး ကိုယ်အားပေးမယ့် နိုင်ငံအမည် သို့မဟုတ် အလံကို comment ရေးပြီးမှ လက်ဆောင်ပေးပါ။";return;}
  if(!raceRunning){if(st)st.textContent="ပြိုင်ပွဲစတင်ချိန်ကို စောင့်ပါ။ နောက်ပွဲမှာ ပါဝင်နိုင်ပါတယ်။";return;}
  const lane=document.querySelector('.race-lane[data-country="'+id+'"]');if(!lane)return;
  raceGiftTotal+=Math.max(1,Number(d.giftCount)||1);const giftCounter=document.getElementById("raceGiftCount");if(giftCounter)giftCounter.textContent=String(raceGiftTotal);const count=Math.max(1,Number(d.giftCount)||1),boost=raceSeconds<=10?18:12;
  aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(30,boost*count));
  const progress=aseanRaceProgress[id],horse=lane.querySelector(".race-horse"),track=lane.querySelector(".race-track");
  horse.style.transform="translateX("+Math.round(Math.max(0,track.clientWidth-horse.offsetWidth)*progress/100)+"px)";
- lane.querySelector("small").textContent=Math.round(progress)+"%";lane.classList.add("running");lane.classList.toggle("winner",progress>=100);
+ lane.querySelector("small").textContent=Math.round(progress)+"%";lane.classList.add("running","gift-running");setTimeout(()=>lane.classList.remove("gift-running"),850);lane.classList.toggle("winner",progress>=100);
  updateAseanRaceRanking();
  if(st)st.textContent=progress>=100?"🏆 "+lane.querySelector("b").textContent.replace(" ✓","")+" အနိုင်ရပါပြီ!":getName(d)+" ပို့တဲ့ "+(d.giftName||"လက်ဆောင်")+" ကြောင့် "+lane.querySelector("b").textContent.replace(" ✓","")+" မြင်း အရှိန်တင်နေပါပြီ။";
  if(progress>=100)finishAseanRace(id);
@@ -1705,18 +1715,18 @@ function handleAseanRaceGift(d){
 
 function setAseanRaceSize(expanded){const box=document.getElementById("aseanRace");if(!box)return;box.classList.toggle("race-expanded",!!expanded);document.body.style.overflow=expanded?"hidden":"";}
 function resetAseanRace(){
- for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const lane=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(lane){lane.querySelector(".race-horse").style.transform="translateX(0)";lane.querySelector("small").textContent="0%";lane.classList.remove("winner","top-three","running");lane.querySelector("b").textContent=lane.querySelector("b").textContent.replace(" ✓","");const medal=lane.querySelector(".race-medal");if(medal)medal.textContent="";}}
+ for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const lane=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(lane){lane.querySelector(".race-horse").style.transform="translateX(0)";lane.querySelector("small").textContent="0%";lane.classList.remove("winner","top-three","running","gift-running");lane.querySelector("b").textContent=lane.querySelector("b").textContent.replace(" ✓","");const medal=lane.querySelector(".race-medal");if(medal)medal.textContent="";}}
  const box=document.querySelector("#aseanRace .race-lanes");if(box)aseanCountries.forEach(c=>{const lane=box.querySelector('.race-lane[data-country="'+c.id+'"]');if(lane)box.appendChild(lane);});
  aseanViewerChoices.clear();const banner=document.getElementById("raceWinnerBanner");if(banner){banner.classList.remove("show");banner.textContent="";}
  const status=document.getElementById("raceStatus");if(status)status.textContent="ပြိုင်ပွဲအသစ်အတွက် ပြင်ဆင်နေသည်။";
 }
 
 
-let raceRunning=false,raceSeconds=60,raceClock=null,raceCountdownClock=null,raceAutoEnabled=true,raceNextRound=null,raceMotionClock=null,raceGiftTotal=0,raceCommentTotal=0;
+let raceRunning=false,raceSeconds=60,raceClock=null,raceCountdownClock=null,raceAutoEnabled=true,raceNextRound=null,raceGiftTotal=0,raceCommentTotal=0;
 function announceRace(text){if(typeof speakText==="function")speakText(text);}
 function finishAseanRace(forcedWinner){
- if(!raceRunning)return;raceRunning=false;if(raceClock){clearInterval(raceClock);raceClock=null;}if(raceMotionClock){clearInterval(raceMotionClock);raceMotionClock=null;}
- document.querySelectorAll("#aseanRace .race-lane").forEach(l=>l.classList.remove("running"));
+ if(!raceRunning)return;raceRunning=false;if(raceClock){clearInterval(raceClock);raceClock=null;}
+ document.querySelectorAll("#aseanRace .race-lane").forEach(l=>l.classList.remove("running","gift-running"));
  const winner=forcedWinner?aseanCountries.find(c=>c.id===forcedWinner):aseanCountries.slice().sort((a,b)=>aseanRaceProgress[b.id]-aseanRaceProgress[a.id])[0];
  const score=winner?aseanRaceProgress[winner.id]:0,lane=winner?document.querySelector('.race-lane[data-country="'+winner.id+'"]'):null;
  const name=lane?.querySelector(".race-country-label small")?.textContent||winner?.names?.[0]||"";
@@ -1737,7 +1747,7 @@ function startAseanRace(automatic){
   count--;if(countdown)countdown.textContent=count>0?String(count):"GO!";if(status)status.textContent=count>0?"🏁 စတင်ရန် "+count+" စက္ကန့်":"🚦 ပြိုင်ပွဲ စတင်ပါပြီ။";
   if(count<=0){clearInterval(raceCountdownClock);raceCountdownClock=null;raceRunning=true;raceSeconds=60;
    document.querySelectorAll("#aseanRace .race-lane").forEach(l=>l.classList.add("running"));
-   if(raceMotionClock)clearInterval(raceMotionClock);raceMotionClock=setInterval(()=>{if(!raceRunning)return;for(const country of aseanCountries){const lane=document.querySelector('.race-lane[data-country="'+country.id+'"]');if(!lane||aseanRaceProgress[country.id]>=96)continue;aseanRaceProgress[country.id]=Math.min(96,aseanRaceProgress[country.id]+(0.35+Math.random()*0.85));const track=lane.querySelector(".race-track"),horse=lane.querySelector(".race-horse"),progress=aseanRaceProgress[country.id];horse.style.transform="translateX("+Math.round(Math.max(0,track.clientWidth-horse.offsetWidth)*progress/100)+"px)";lane.querySelector("small").textContent=Math.round(progress)+"%";}updateAseanRaceRanking();},650);
+   
    if(countdown)countdown.textContent="60";announceRace("ပြိုင်ပွဲ စတင်ပါပြီ။ လက်ဆောင်ပေးပြီး ကိုယ်အားပေးတဲ့မြင်းကို အရှိန်တင်လိုက်ပါ။");
    raceClock=setInterval(()=>{raceSeconds--;if(countdown)countdown.textContent=String(raceSeconds);if(status)status.textContent=raceSeconds<=10?"🔥 နောက်ဆုံး "+raceSeconds+" စက္ကန့်! အရှိန်မြှင့်လိုက်ပါ။":"🏇 ပြိုင်ပွဲ လုပ်ဆောင်နေသည်။ ကျန်ချိန် "+raceSeconds+" စက္ကန့်";if(raceSeconds<=0)finishAseanRace();},1000);
   }
