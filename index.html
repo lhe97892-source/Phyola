@@ -1119,6 +1119,29 @@ html,body{min-height:100%;overscroll-behavior:none}
   }
 }
 
+
+/* Bigger gift icons and clearer running movement after each gift */
+.asean-race .race-horse{transition:transform .9s cubic-bezier(.18,.78,.22,1)!important}
+.asean-race .race-horse .horse-emoji{animation:giftHorseLegRun .32s linear infinite}
+@keyframes giftHorseLegRun{
+  0%{translate:0 0}
+  25%{translate:0 -1.5px}
+  50%{translate:0 0}
+  75%{translate:0 1px}
+  100%{translate:0 0}
+}
+.asean-race .gift-picture{font-size:40px!important;min-width:42px!important;line-height:1!important}
+.asean-race .race-gift-label{display:flex!important;align-items:center!important;gap:4px!important;white-space:normal!important}
+.asean-race.race-expanded .race-lane{grid-template-columns:116px minmax(0,1fr) 34px!important}
+.asean-race.race-expanded .race-country-label{width:116px!important}
+.asean-race.race-expanded .gift-picture{font-size:42px!important;min-width:44px!important}
+@media(max-width:420px){
+ .asean-race .gift-picture{font-size:36px!important;min-width:38px!important}
+ .asean-race.race-expanded .race-lane{grid-template-columns:104px minmax(0,1fr) 27px!important}
+ .asean-race.race-expanded .race-country-label{width:104px!important}
+ .asean-race.race-expanded .gift-picture{font-size:37px!important;min-width:39px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1594,7 +1617,7 @@ function showGiftAlert(d){
  if(giftAlertTimer)clearTimeout(giftAlertTimer);
  giftAlertTimer=setTimeout(()=>{box.classList.remove("show");},6000);
 }
-function handleAseanRaceGift(d){const gift=String(d.giftName||"").toLowerCase().replace(/[^a-z]/g,"");const giftHorse={rose:"bn",fingerheart:"kh",doughnut:"id",bouquet:"la",cake:"my",heart:"mm",sunglasses:"ph",perfume:"sg",tulip:"th",musicnote:"tl",teddybear:"vn",star:"us"};const id=giftHorse[gift]||aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent="Gift received — choose a listed race gift to start a horse.";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,8*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);updateAseanRaceRanking();if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+" horse wins!":getName(d)+" sent "+(d.giftName||"a gift")+" — "+l.querySelector("b").textContent.replace(" ✓","")+" horse is running.";}
+function handleAseanRaceGift(d){const gift=String(d.giftName||"").toLowerCase().replace(/[^a-z]/g,"");const giftHorse={rose:"bn",fingerheart:"kh",doughnut:"id",bouquet:"la",cake:"my",heart:"mm",sunglasses:"ph",perfume:"sg",tulip:"th",musicnote:"tl",teddybear:"vn",star:"us"};const id=giftHorse[gift]||aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent="Gift received — choose a listed race gift to start a horse.";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,12*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);updateAseanRaceRanking();if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+" horse wins!":getName(d)+" sent "+(d.giftName||"a gift")+" — "+l.querySelector("b").textContent.replace(" ✓","")+" horse is running.";}
 
 function setAseanRaceSize(expanded){const box=document.getElementById("aseanRace");if(!box)return;box.classList.toggle("race-expanded",!!expanded);document.body.style.overflow=expanded?"hidden":"";}
 function resetAseanRace(){for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const l=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(l){l.querySelector(".race-horse").style.transform="translateX(0)";l.querySelector("small").textContent="0%";l.classList.remove("winner","top-three");l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","");const medal=l.querySelector(".race-medal");if(medal)medal.textContent="";}}const box=document.querySelector("#aseanRace .race-lanes");if(box)aseanCountries.forEach(c=>{const l=box.querySelector('.race-lane[data-country="'+c.id+'"]');if(l)box.appendChild(l);});aseanViewerChoices.clear();const st=document.getElementById("raceStatus");if(st)st.textContent="A new race has started. Choose a country and send a gift.";}
