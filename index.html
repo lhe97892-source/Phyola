@@ -923,6 +923,7 @@ html,body{min-height:100%;overscroll-behavior:none}
 #laserStage .paper-caption{font-size:9px;color:#53616d;text-align:center;margin-top:4px}
 #laserName{color:#b9f6ff!important}
 
+.asean-race{margin:12px 0 16px;padding:14px;border:1px solid #42dfff;border-radius:16px;background:linear-gradient(145deg,#081c35,#201039);color:#f4fbff;text-align:left}.asean-race h3{text-align:center;color:#ffe19a;margin:2px 0 8px}.race-instructions{font-size:13px;line-height:1.5;text-align:center;color:#d9eaff;margin:6px 0}.race-status{text-align:center;color:#8fffe1;font-weight:800;margin:10px 0}.race-lanes{display:grid;gap:7px}.race-lane{display:grid;grid-template-columns:112px minmax(0,1fr) 38px;align-items:center;gap:7px;font-size:12px}.race-lane b{font-size:11px;white-space:nowrap}.race-track{height:28px;border-radius:18px;background:repeating-linear-gradient(90deg,#26364d 0 18px,#34475e 18px 20px);border:1px solid #91a8c4;position:relative;overflow:hidden}.race-horse{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;font-size:23px;transform:translateX(0);transition:transform .55s cubic-bezier(.2,.8,.2,1)}.race-lane small{text-align:right;color:#b9f7ff;font-variant-numeric:tabular-nums}.race-lane.winner b{color:#ffe16b}@media(max-width:420px){.race-lane{grid-template-columns:96px minmax(0,1fr) 32px;gap:5px}.race-lane b{font-size:10px}}
 </style>
 </head>
 <body>
@@ -969,7 +970,8 @@ html,body{min-height:100%;overscroll-behavior:none}
   </div>
   <p class="gift-note">🎁 လက်ဆောင်လေးတွေပေးလိုရတယ်နော်</p>
 </div>
-<div class="laser-work-area">
+<div class="asean-race" id="aseanRace"><h3>🏁 ASEAN ၁၁ နိုင်ငံ မြင်းပြိုင်ပွဲ</h3><p class="race-instructions">LIVE မှာ နိုင်ငံအမည် သို့မဟုတ် အလံကို Comment ရေးပြီး လက်ဆောင်ပေးပါ။ လက်ဆောင်ဝင်မှ အဲဒီနိုင်ငံမြင်းသာ ပြေးပါမယ်။</p><div class="race-status" id="raceStatus">မြင်းတွေ လက်ဆောင်ကို စောင့်နေပါတယ်။</div><div class="race-lanes">
+<div class="race-lane" data-country="bn"><b>🇧🇳 ဘရူနိုင်း</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="kh"><b>🇰🇭 ကမ္ဘောဒီးယား</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="id"><b>🇮🇩 အင်ဒိုနီးရှား</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="la"><b>🇱🇦 လာအို</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="my"><b>🇲🇾 မလေးရှား</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="mm"><b>🇲🇲 မြန်မာ</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="ph"><b>🇵🇭 ဖိလစ်ပိုင်</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="sg"><b>🇸🇬 စင်ကာပူ</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="th"><b>🇹🇭 ထိုင်း</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="tl"><b>🇹🇱 တီမော-လက်စတေ</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div><div class="race-lane" data-country="vn"><b>🇻🇳 ဗီယက်နမ်</b><div class="race-track"><span class="race-horse">🐎</span></div><small>0%</small></div></div><button class="secondary" type="button" onclick="resetAseanRace()">🔄 ပြိုင်ပွဲအသစ်စရန်</button></div><div class="laser-work-area">
 <div id="laserStage" class="scanning">\n<div id="laserMagicWelcome" aria-live="polite">✨ STREAMHUB MYA — LASER MAGIC LIVE ✨</div>\n<div id="laserHeartBurst" aria-hidden="true">💖 ✨ 💖</div>
 <div id="laserWorkBed" aria-hidden="true"></div><div class="machine-dimensions" aria-hidden="true">WOOD BASE · 10 IN × 7 IN</div>
 <div id="laserGantryBar" aria-hidden="true"></div>
@@ -1106,9 +1108,10 @@ function openSocket(){
    if(d.type==="status"){if(d.connected)status("TikTok LIVE ချိတ်ဆက်ပြီးပါပြီ။ @"+(d.username||""));else status(d.message||"LIVE ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။");}
    if(d.type==="error")status("Error: "+(d.message||""));
    if(d.type==="comment")showComment(d);
+   if(d.type==="gift")handleAseanRaceGift(d);
    // Treat join, like, and gift activity as viewer activity too; some LIVE sessions
    // do not emit a member-join packet for every viewer.
-   if(["viewer","member","join","like","gift","social","follow","share"].includes(d.type))showViewer(d);
+   if(["viewer","member","join","like","social","follow","share"].includes(d.type))showViewer(d);
   }catch(e){}
  };
  socket.onerror=()=>status("WebSocket ချိတ်ဆက်မှု အမှားရှိပါသည်။");
@@ -1368,6 +1371,12 @@ function showLaser(name,avatar){
  }else begin();
 }
 
+const aseanCountries=[{id:"bn",names:["brunei","ဘရူနိုင်း","🇧🇳"]},{id:"kh",names:["cambodia","ကမ္ဘောဒီးယား","🇰🇭"]},{id:"id",names:["indonesia","အင်ဒိုနီးရှား","🇮🇩"]},{id:"la",names:["laos","လာအို","🇱🇦"]},{id:"my",names:["malaysia","မလေးရှား","🇲🇾"]},{id:"mm",names:["myanmar","burma","မြန်မာ","ဗမာ","🇲🇲"]},{id:"ph",names:["philippines","ဖိလစ်ပိုင်","🇵🇭"]},{id:"sg",names:["singapore","စင်ကာပူ","🇸🇬"]},{id:"th",names:["thailand","ထိုင်း","🇹🇭"]},{id:"tl",names:["timor-leste","timor leste","တီမော","🇹🇱"]},{id:"vn",names:["vietnam","ဗီယက်နမ်","🇻🇳"]}];
+const aseanViewerChoices=new Map(),aseanRaceProgress=Object.fromEntries(aseanCountries.map(c=>[c.id,0]));
+function selectAseanCountryFromComment(d,comment){const n=String(comment||"").toLowerCase(),c=aseanCountries.find(x=>x.names.some(v=>n.includes(v)));if(!c)return;aseanViewerChoices.set(getViewerKey(d),c.id);const l=document.querySelector('.race-lane[data-country="'+c.id+'"]'),st=document.getElementById("raceStatus");if(l)l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","")+" ✓";if(st)st.textContent="ရွေးချယ်ပြီးပါပြီ — "+c.names[0]+" မြင်းကို လက်ဆောင်ပေးပါ။";}
+function handleAseanRaceGift(d){const id=aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent=getName(d)+" ရေ၊ နိုင်ငံအမည် သို့မဟုတ် အလံကို အရင် Comment ရေးပေးပါ။";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,8*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+" မြင်း အနိုင်ရပါပြီ!":getName(d)+" ရဲ့ "+(d.giftName||"လက်ဆောင်")+" ကြောင့် "+l.querySelector("b").textContent.replace(" ✓","")+" မြင်း ပြေးနေပါတယ်။";}
+function resetAseanRace(){for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const l=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(l){l.querySelector(".race-horse").style.transform="translateX(0)";l.querySelector("small").textContent="0%";l.classList.remove("winner");l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","");}}aseanViewerChoices.clear();const st=document.getElementById("raceStatus");if(st)st.textContent="ပြိုင်ပွဲအသစ်စပါပြီ။ နိုင်ငံရွေးပြီး လက်ဆောင်ပေးပါ။";}
+
 const recentAIReplies=new Set();
 function makeAIReply(comment){
  const s=String(comment||"").toLowerCase().replace(/[!?.,၊။\s]/g,"");
@@ -1395,6 +1404,7 @@ function showComment(d){
  const name=getName(d);
  const avatar=getAvatar(d);
  const comment=d.comment||d.text||"";
+  selectAseanCountryFromComment(d,comment);
 
  const box=document.createElement("div");
  box.className="viewer";
