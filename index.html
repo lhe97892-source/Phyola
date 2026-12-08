@@ -1219,6 +1219,41 @@ html,body{min-height:100%;overscroll-behavior:none}
 @keyframes giftHorseBounce{from{transform:translateY(-1px)}to{transform:translateY(2px)}}
 @keyframes giftLegA{from{transform:rotate(-22deg)}to{transform:rotate(25deg)}}
 @keyframes giftLegB{from{transform:rotate(25deg)}to{transform:rotate(-22deg)}}
+
+/* StreamHub Mya: dimensional chestnut racehorse finish */
+#aseanRace .horse-emoji{
+  perspective:180px!important;
+  filter:drop-shadow(0 5px 3px #071522aa)!important;
+}
+#aseanRace .horse-svg{
+  overflow:visible!important;
+  filter:drop-shadow(0 2px 1px #fff6) drop-shadow(0 5px 3px #071522aa) saturate(1.2) contrast(1.08)!important;
+}
+#aseanRace .horse-svg path{
+  stroke:#3b2418!important;
+  stroke-width:1.05!important;
+  stroke-linejoin:round!important;
+}
+#aseanRace .horse-svg .horse-body{
+  fill:var(--horse-color,#b66b35)!important;
+}
+#aseanRace .horse-svg .horse-neck,
+#aseanRace .horse-svg .horse-head{
+  fill:color-mix(in srgb,var(--horse-color,#b66b35) 78%,#fff)!important;
+}
+#aseanRace .horse-svg .horse-mane,
+#aseanRace .horse-svg .horse-tail{
+  fill:#342019!important;
+  stroke:#1b120e!important;
+}
+#aseanRace .horse-svg .horse-leg path{
+  fill:color-mix(in srgb,var(--horse-color,#b66b35) 72%,#17100d)!important;
+}
+#aseanRace .horse-svg .horse-eye{fill:#080808!important}
+#aseanRace .race-lane.running .horse-svg{
+  filter:drop-shadow(0 2px 1px #fff8) drop-shadow(0 6px 4px #061321cc) saturate(1.3) contrast(1.12)!important;
+}
+
 </style>
 </head>
 <body>
