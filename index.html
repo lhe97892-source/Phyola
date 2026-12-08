@@ -937,7 +937,7 @@ html,body{min-height:100%;overscroll-behavior:none}
 
 <div class="card">
 <h2>🔗 Connect TikTok LIVE</h2>
-<input id="username" placeholder="TikTok Username (@ မပါဘဲ)">
+<input id="username" placeholder="TikTok Username (without @)">
 <div class="actions">
 <button onclick="connectLive()">Connect</button>
 <button class="secondary" onclick="disconnectLive()">Disconnect</button>
@@ -1038,7 +1038,7 @@ html,body{min-height:100%;overscroll-behavior:none}
   <button type="button" onclick="setYouTubeSpeed(1)">1× Normal</button>
   <button type="button" class="secondary" onclick="setYouTubeSpeed(1.25)">1.25×</button>
   <button type="button" class="secondary" onclick="setYouTubeSpeed(1.5)">1.5× Fast</button>
-  <button type="button" class="secondary" onclick="setYouTubeSpeed(2)">2× အFast</button>
+  <button type="button" class="secondary" onclick="setYouTubeSpeed(2)">2× Very Fast</button>
  </div>
  <div id="youtubeMusicStatus" class="small" style="margin-top:8px">YouTube Enter a link and press Play.</div>
 </div>
@@ -1054,12 +1054,12 @@ html,body{min-height:100%;overscroll-behavior:none}
 <div id="comments"></div>
 <label class="small">
 <input type="checkbox" id="speak" checked>
-Myanmarအသံဖြင့် Comment ဖတ်ရန်
+Read Comments in Myanmar Voice
 </label>
 <br>
 <label class="small">
 <input type="checkbox" id="aiReply" checked>
-🤖 AI Myanmarအသံဖြင့် Comment ပြန်ဖြေရန်
+🤖 AI Replies in Myanmar Voice
 </label>
 <br>
 <button onclick="testVoice()">🔊 Test Voice</button>
@@ -1076,7 +1076,7 @@ function status(t){
 
 async function connectLive(){
  const username=document.getElementById("username").value.trim().replace(/^@/,"");
- if(!username){status("TikTok Username ထည့်ပါ။");return}
+ if(!username){status("Please enter a TikTok username.");return}
  // GitHub Pages cannot send the Render login cookie or call its protected API.
  // Move to the authenticated, same-origin Render copy of the studio first.
  if(location.origin!==BRIDGE){
@@ -1102,11 +1102,11 @@ async function connectLive(){
 function openSocket(){
  if(socket)socket.close();
  socket=new WebSocket("wss://streamhub-tiktok-bridge-sfe3.onrender.com/ws");
- socket.onopen=()=>status("Bridge ချိတ်ဆက်ပြီးပါပြီ။ LIVE Waiting။");
+ socket.onopen=()=>status("Bridge connected. Waiting for LIVE...");
  socket.onmessage=(event)=>{
   try{
    const d=JSON.parse(event.data);
-   if(d.type==="status"){if(d.connected)status("TikTok LIVE ချိတ်ဆက်ပြီးပါပြီ။ @"+(d.username||""));else status(d.message||"LIVE ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။");}
+   if(d.type==="status"){if(d.connected)status("TikTok LIVE ချိတ်ဆက်ပြီးပါပြီ။ @"+(d.username||""));else status(d.message||"LIVE connection was interrupted.");}
    if(d.type==="error")status("Error: "+(d.message||""));
    if(d.type==="comment")showComment(d);
    if(d.type==="gift")handleAseanRaceGift(d);
@@ -1375,8 +1375,8 @@ function showLaser(name,avatar){
 const aseanCountries=[{id:"bn",names:["brunei","Brunei","🇧🇳"]},{id:"kh",names:["cambodia","Cambodia","🇰🇭"]},{id:"id",names:["indonesia","Indonesia","🇮🇩"]},{id:"la",names:["laos","Laos","🇱🇦"]},{id:"my",names:["malaysia","Malaysia","🇲🇾"]},{id:"mm",names:["myanmar","burma","Myanmar","ဗမာ","🇲🇲"]},{id:"ph",names:["philippines","Philippines","🇵🇭"]},{id:"sg",names:["singapore","Singapore","🇸🇬"]},{id:"th",names:["thailand","Thailand","🇹🇭"]},{id:"tl",names:["timor-leste","timor leste","တီမော","🇹🇱"]},{id:"vn",names:["vietnam","Vietnam","🇻🇳"]}];
 const aseanViewerChoices=new Map(),aseanRaceProgress=Object.fromEntries(aseanCountries.map(c=>[c.id,0]));
 function selectAseanCountryFromComment(d,comment){const n=String(comment||"").toLowerCase(),c=aseanCountries.find(x=>x.names.some(v=>n.includes(v)));if(!c)return;aseanViewerChoices.set(getViewerKey(d),c.id);const l=document.querySelector('.race-lane[data-country="'+c.id+'"]'),st=document.getElementById("raceStatus");if(l)l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","")+" ✓";if(st)st.textContent="Selected — "+c.names[0]+" horse is ready for a gift.";}
-function updateAseanRaceRanking(){const box=document.querySelector("#aseanRace .race-lanes");if(!box)return;const lanes=[...box.querySelectorAll(".race-lane")];lanes.sort((a,b)=>aseanRaceProgress[b.dataset.country]-aseanRaceProgress[a.dataset.country]||aseanCountries.findIndex(c=>c.id===a.dataset.country)-aseanCountries.findIndex(c=>c.id===b.dataset.country));lanes.forEach((lane,i)=>{box.appendChild(lane);lane.classList.toggle("top-three",i<3&&aseanRaceProgress[lane.dataset.country]>0);const label=lane.querySelector("b");let medal=label.querySelector(".race-medal");if(!medal){medal=document.createElement("span");medal.className="race-medal";label.prepend(medal);}medal.textContent=aseanRaceProgress[lane.dataset.country]>0&&i<3?["🥇","🥈","🥉"][i]:"";});}\nfunction handleAseanRaceGift(d){const id=aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent=getName(d)+" ရေ၊ Please comment a country name or flag first.";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,8*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);updateAseanRaceRanking();if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+"  horse wins!":getName(d)+"'s "+(d.giftName||"gift")+" thanks to "+l.querySelector("b").textContent.replace(" ✓","")+" မြင်း ပြေးနေပါတယ်။";}
-function resetAseanRace(){for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const l=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(l){l.querySelector(".race-horse").style.transform="translateX(0)";l.querySelector("small").textContent="0%";l.classList.remove("winner","top-three");l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","");const medal=l.querySelector(".race-medal");if(medal)medal.textContent="";}}const box=document.querySelector("#aseanRace .race-lanes");if(box)aseanCountries.forEach(c=>{const l=box.querySelector('.race-lane[data-country="'+c.id+'"]');if(l)box.appendChild(l);});aseanViewerChoices.clear();const st=document.getElementById("raceStatus");if(st)st.textContent="ပြိုင်ပွဲအသစ်စပါပြီ။ နိုင်ငံရွေးပြီး giftပေးပါ။";}
+function updateAseanRaceRanking(){const box=document.querySelector("#aseanRace .race-lanes");if(!box)return;const lanes=[...box.querySelectorAll(".race-lane")];lanes.sort((a,b)=>aseanRaceProgress[b.dataset.country]-aseanRaceProgress[a.dataset.country]||aseanCountries.findIndex(c=>c.id===a.dataset.country)-aseanCountries.findIndex(c=>c.id===b.dataset.country));lanes.forEach((lane,i)=>{box.appendChild(lane);lane.classList.toggle("top-three",i<3&&aseanRaceProgress[lane.dataset.country]>0);const label=lane.querySelector("b");let medal=label.querySelector(".race-medal");if(!medal){medal=document.createElement("span");medal.className="race-medal";label.prepend(medal);}medal.textContent=aseanRaceProgress[lane.dataset.country]>0&&i<3?["🥇","🥈","🥉"][i]:"";});}\nfunction handleAseanRaceGift(d){const id=aseanViewerChoices.get(getViewerKey(d)),st=document.getElementById("raceStatus");if(!id){if(st)st.textContent=getName(d)+" — please comment a country name or flag first.";return;}const l=document.querySelector('.race-lane[data-country="'+id+'"]');if(!l)return;const count=Math.max(1,Number(d.giftCount)||1);aseanRaceProgress[id]=Math.min(100,aseanRaceProgress[id]+Math.min(25,8*count));const p=aseanRaceProgress[id],h=l.querySelector(".race-horse"),t=l.querySelector(".race-track");h.style.transform="translateX("+Math.round(Math.max(0,t.clientWidth-h.offsetWidth)*p/100)+"px)";l.querySelector("small").textContent=Math.round(p)+"%";l.classList.toggle("winner",p>=100);updateAseanRaceRanking();if(st)st.textContent=p>=100?"🏆 "+l.querySelector("b").textContent.replace(" ✓","")+"  horse wins!":getName(d)+"'s "+(d.giftName||"gift")+" thanks to "+l.querySelector("b").textContent.replace(" ✓","")+"  horse is running.";}
+function resetAseanRace(){for(const c of aseanCountries){aseanRaceProgress[c.id]=0;const l=document.querySelector('.race-lane[data-country="'+c.id+'"]');if(l){l.querySelector(".race-horse").style.transform="translateX(0)";l.querySelector("small").textContent="0%";l.classList.remove("winner","top-three");l.querySelector("b").textContent=l.querySelector("b").textContent.replace(" ✓","");const medal=l.querySelector(".race-medal");if(medal)medal.textContent="";}}const box=document.querySelector("#aseanRace .race-lanes");if(box)aseanCountries.forEach(c=>{const l=box.querySelector('.race-lane[data-country="'+c.id+'"]');if(l)box.appendChild(l);});aseanViewerChoices.clear();const st=document.getElementById("raceStatus");if(st)st.textContent="A new race has started. Choose a country and send a gift.";}
 
 const recentAIReplies=new Set();
 function makeAIReply(comment){
@@ -1386,10 +1386,10 @@ function makeAIReply(comment){
  if(/ကျေးဇူး|thanks|thankyou/.test(s))return "Thank you so much for your support!";
  if(/လှ|လှတယ်|မိုက်|ကောင်း|ကြိုက်/.test(s))return "Thank you for your kind words. Please keep watching!";
  if(/ဘာလုပ်|ဘာဆွဲ|ဘာပုံ|ဆွဲနေတာ/.test(s))return "We are creating laser-style portraits of viewers' names and photos.";
- if(/ဘယ်သူ|ဘယ်က/.test(s))return "ကျွန်တော်က StreamHub Mya's AI အကူအညီပေးသူပါ။";
+ if(/ဘယ်သူ|ဘယ်က/.test(s))return "I am the StreamHub Mya AI assistant.";
  if(/သီချင်း|music|song/.test(s))return "Enjoy the music and have fun with us on LIVE!";
  if(/follow|ဖော်လို|like|နှလုံး|❤️|gift|gift/.test(s))return "Thank you for your support!";
- return "Comment Thank you for commenting, "+ "မိတ်ဆွေရေ။ Please enjoy the rest of StreamHub Mya LIVE!";
+ return "Thank you for commenting, "+ "! Please enjoy the rest of StreamHub Mya LIVE!";
 }
 function autoReplyToComment(name,comment){
  const enabled=document.getElementById("aiReply");
@@ -1429,7 +1429,7 @@ function showComment(d){
   showViewer(d);
  }
  if(comment&&document.getElementById("speak").checked){
-  speakText(name+" ပြောသည်။ "+comment);
+  speakText(name+" says: "+comment);
  }
  autoReplyToComment(name,comment);
 }
@@ -1522,7 +1522,7 @@ async function playMyanmarVoice(){
   });
   if(!response.ok){
    const data=await response.json().catch(()=>({}));
-   throw new Error(data.error||"Myanmarအသံထုတ်မရပါ");
+   throw new Error(data.error||"Unable to generate Myanmar voice");
   }
   const bytes=await response.arrayBuffer();
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -1539,7 +1539,7 @@ async function playMyanmarVoice(){
    source.start(0);
   });
  }catch(error){
-  status("Myanmarအသံ အမှား: "+error.message);
+  status("Myanmar voice error: "+error.message);
  }finally{
   activeSource=null;
   speechBusy=false;
