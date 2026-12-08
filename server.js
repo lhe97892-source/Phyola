@@ -667,19 +667,40 @@ connection.on(WebcastEvent.LIKE, (event) => {
 });
 
 connection.on(WebcastEvent.GIFT, (event) => {
-  const details = event?.giftDetails || {};
-  const giftType = Number(details.giftType ?? event?.giftType ?? 0);
+  // TikTok connector versions expose gift details under slightly different keys.
+  // Log the raw event so a missing/renamed field can be diagnosed from Render logs.
+  console.log('TIKTOK GIFT EVENT:', JSON.stringify(event));
+
+  const details = event?.giftDetails || event?.gift || {};
+  const extended = event?.extendedGiftInfo || event?.extendedGift || {};
+  const user = event?.user || event?.gifter || event?.data?.user || {};
+  const username = String(
+    user?.uniqueId || user?.unique_id || user?.displayId ||
+    user?.username || user?.userId || event?.uniqueId ||
+    event?.displayId || 'Viewer'
+  ).replace(/^@/, '').trim();
+  const giftName = String(
+    details?.giftName || details?.name || extended?.name ||
+    event?.giftName || event?.gift_name || event?.name || 'Gift'
+  ).trim();
+  const giftType = Number(details?.giftType ?? event?.giftType ?? 0);
+
+  // Repeated gifts are sent once at the end of the streak with the final count.
   if (giftType === 1 && event?.repeatEnd !== true) return;
-  const user = event?.user || {};
-  const username = String(user.uniqueId || user.displayId || user.userId || '').trim();
-  if (!username) return;
+
   const avatarUrl = getAvatarUrl(user, event);
+  const giftCount = Math.max(1, Number(
+    event?.repeatCount || event?.giftCount || event?.count || 1
+  ));
+  console.log('TIKTOK GIFT DETECTED:', username, giftName, giftCount);
+
   broadcast({
     type: 'gift',
     username,
-    nickname: user.nickname || username,
-    giftName: details.giftName || event?.extendedGiftInfo?.name || 'Gift',
-    giftCount: Number(event?.repeatCount || 1),
+    nickname: user?.nickname || username,
+    giftName,
+    giftCount,
+    giftId: details?.giftId ?? event?.giftId ?? extended?.id ?? null,
     avatarUrl
   });
 });
