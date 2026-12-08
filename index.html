@@ -1328,6 +1328,7 @@ function status(t){
 }
 
 async function connectLive(){
+ unlockMyanmarAudio();
  const username=document.getElementById("username").value.trim().replace(/^@/,"");
  if(!username){status("Please enter a TikTok username.");return}
  // GitHub Pages cannot send the Render login cookie or call its protected API.
@@ -1831,6 +1832,16 @@ let speechQueue=[];
 let speechBusy=false;
 let audioContext=null;
 let activeSource=null;
+// iPhone/iPad Safari requires AudioContext to be unlocked during a real tap.
+function unlockMyanmarAudio(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){status("ဒီ iPad Browser မှာ အသံဖွင့်စနစ် မရပါ။");return false;}
+ try{
+  if(!audioContext)audioContext=new AudioContextClass();
+  if(audioContext.state==="suspended")audioContext.resume().catch(error=>status("အသံဖွင့်ခွင့် မရပါ: "+error.message));
+  return true;
+ }catch(error){status("အသံစနစ် ဖွင့်မရပါ: "+error.message);return false;}
+}
 function speakText(t){
  speechQueue.push(String(t));
  if(speechQueue.length>20)speechQueue.shift();
@@ -1841,6 +1852,10 @@ async function playMyanmarVoice(){
  speechBusy=true;
  const text=speechQueue.shift();
  try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)throw new Error("ဒီ iPad Browser မှာ အသံဖွင့်စနစ် မရပါ။");
+  if(!audioContext)audioContext=new AudioContextClass();
+  if(audioContext.state==="suspended")await audioContext.resume();
   const response=await fetch("/voice",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
@@ -1848,12 +1863,9 @@ async function playMyanmarVoice(){
   });
   if(!response.ok){
    const data=await response.json().catch(()=>({}));
-   throw new Error(data.error||"Unable to generate Myanmar voice");
+   throw new Error(data.error||"အသံထုတ်မရပါ။ Login ဝင်ထားခြင်းရှိမရှိ စစ်ပါ။");
   }
   const bytes=await response.arrayBuffer();
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass)throw new Error("Audio playback is not supported in this iPad browser.");
-  if(!audioContext)audioContext=new AudioContextClass();
   if(audioContext.state==="suspended")await audioContext.resume();
   const buffer=await audioContext.decodeAudioData(bytes);
   const source=audioContext.createBufferSource();
@@ -1865,7 +1877,7 @@ async function playMyanmarVoice(){
    source.start(0);
   });
  }catch(error){
-  status("Myanmar voice error: "+error.message);
+  status("မြန်မာအသံ အမှား: "+error.message);
  }finally{
   activeSource=null;
   speechBusy=false;
@@ -1878,10 +1890,11 @@ function welcome(name){
  }
 }
 function testVoice(){
+ unlockMyanmarAudio();
  speechQueue=[];
  if(activeSource){try{activeSource.stop();}catch(e){}}
  speechBusy=false;
- speakText("Hello! Welcome to StreamHub Mya LIVE. Thank you everyone for watching and supporting us.");
+ speakText("မင်္ဂလာပါ။ StreamHub Mya မြင်းပြိုင်ပွဲမှ ကြိုဆိုပါတယ်။ ကိုယ်အားပေးတဲ့ မြင်းကို လက်ဆောင်ပေးပြီး အနိုင်ရအောင် ကူညီလိုက်ပါ။");
 }
 async function disconnectLive(){
  try{await fetch(BRIDGE+"/disconnect",{method:"POST"})}catch(e){}
