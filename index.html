@@ -1063,6 +1063,62 @@ html,body{min-height:100%;overscroll-behavior:none}
  .asean-race.race-expanded .race-horse .horse-emoji{width:49px!important;flex-basis:49px!important}
 }
 
+
+/* Phone LIVE portrait output: keep the shared viewing canvas in true 9:16 */
+@media(max-width:700px){
+  .laser-layout.is-expanded{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    padding:0!important;
+    overflow:hidden!important;
+    background:#000!important;
+  }
+  .laser-layout.is-expanded .support-panel{display:none!important}
+  .laser-layout.is-expanded .laser-work-area{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  .laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded{
+    position:relative!important;
+    inset:auto!important;
+    flex:none!important;
+    width:min(100vw,56.25dvh)!important;
+    height:min(100dvh,177.7778vw)!important;
+    min-height:0!important;
+    max-width:none!important;
+    aspect-ratio:9 / 16!important;
+    margin:0 auto!important;
+    padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)!important;
+    border-radius:0!important;
+    overflow:hidden!important;
+  }
+  .laser-layout.is-expanded .laser-work-area #laserStage.laser-expanded #woodPlaque{
+    left:8px!important;
+    right:8px!important;
+    top:19%!important;
+    bottom:8%!important;
+    width:auto!important;
+    height:auto!important;
+    max-width:none!important;
+    max-height:none!important;
+    aspect-ratio:9 / 16!important;
+    margin:0!important;
+  }
+  .laser-layout.is-expanded .laser-work-area #laserStage > .small:first-of-type{
+    margin-top:8px!important;
+  }
+}
+
 </style>
 </head>
 <body>
