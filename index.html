@@ -1629,9 +1629,9 @@ function ensureStreamHubYouTubeAPI(){
 function extractYouTubeId(raw){
  try{
   let value=String(raw||"").trim();
-  if(!/^https?:\\/\\//i.test(value))value="https://"+value;
+  if(!/^https?:\/\//i.test(value))value="https://"+value;
   const u=new URL(value);
-  const host=u.hostname.toLowerCase().replace(/^www\\./,"");
+  const host=u.hostname.toLowerCase().replace(/^www\./,"");
   let id="";
   if(host==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";
   else if(["youtube.com","m.youtube.com","music.youtube.com","youtube-nocookie.com"].includes(host)){
