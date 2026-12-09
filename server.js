@@ -421,6 +421,10 @@ app.get('/studio/index.html', requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'index.html'));
 });
 
+app.get(['/laser', '/laser/'], requireLogin, (_req, res) => {
+  res.sendFile(join(__dirname, 'laser-live.html'));
+});
+
 app.get('/studio/live-stage.html', requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'live-stage.html'));
 });
