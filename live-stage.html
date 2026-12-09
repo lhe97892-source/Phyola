@@ -49,7 +49,13 @@ main{width:100%;max-width:none;margin:0;padding:14px max(14px,env(safe-area-inse
 .liveChatOverlay{position:absolute;left:12px;right:100px;bottom:12px;display:flex;flex-direction:column;gap:5px;max-height:115px;overflow:hidden}
 .liveChatOverlay div{font-size:12px;text-shadow:0 1px 3px #000;background:#0006;border-radius:14px;padding:4px 8px;width:fit-content;max-width:100%}
 .giftRail{position:absolute;right:9px;bottom:18px;display:flex;flex-direction:column;gap:7px}
-.giftRail span{font-size:10px;background:#252b38dd;border-radius:9px;padding:7px 8px;min-width:76px;text-align:center}
+.giftRail{top:38%;bottom:auto;right:9px;z-index:20;gap:8px}
+.giftRow{display:flex;align-items:center;gap:8px;min-width:118px;padding:8px 9px;border-radius:9px;background:#252b38ed;border:1px solid #596273;color:#fff;font-size:10px;box-shadow:0 2px 8px #0008}
+.giftEmoji{font-size:19px;line-height:1}
+.giftRow b{font-size:10px;font-weight:700;white-space:nowrap}
+.giftRow.active{border-color:#ffd66b;background:linear-gradient(110deg,#61421b,#292d3b);box-shadow:0 0 12px #ffd66b99;animation:giftHighlight .8s ease-in-out infinite alternate}
+@keyframes giftHighlight{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media(max-width:430px){.giftRow{min-width:94px;padding:6px 5px;gap:5px}.giftRow b{font-size:9px}.giftEmoji{font-size:17px}}
 .liveInputBar{display:flex;align-items:center;gap:8px;background:#151923;border-radius:25px;padding:9px 12px;margin:0 0 12px;color:#aab1c0;font-size:12px}
 .liveInputBar b{margin-left:auto;font-size:18px}
 @media(max-width:430px){.livePreview{min-height:235px}.liveChatOverlay{right:86px}.giftRail span{min-width:68px;padding:6px 5px}}
@@ -470,7 +476,11 @@ header{width:100%;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw
  <div class="fireGlow"></div>
  <div class="fireLabel">🔥 STREAMHUB MYA · LIVE ROOM</div>
  <div class="liveChatOverlay" id="liveChatOverlay"><div>မင်္ဂလာပါ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ် 💜</div></div>
- <div class="giftRail"><span>🌹 Rose</span><span>🎁 Gift</span><span>💎 Diamond</span></div>
+ <div class="giftRail" id="giftRail" aria-label="LIVE Gift စာရင်း">
+  <div class="giftRow" data-gift="print"><span class="giftEmoji">🌹</span><b>Print</b></div>
+  <div class="giftRow" data-gift="big"><span class="giftEmoji">🍩</span><b>Big</b></div>
+  <div class="giftRow" data-gift="legendary"><span class="giftEmoji">💎</span><b>Legendary VIPP</b></div>
+ </div>
 </section>
 <div class="liveInputBar">Comment ရေးရန်… <b>☺　🌹　🎁</b></div>
 
@@ -645,7 +655,19 @@ async function disconnectTikTok(){try{const res=await fetch('/disconnect',{metho
 document.getElementById('tiktokConnect').addEventListener('click',connectTikTok);
 document.getElementById('tiktokDisconnect').addEventListener('click',disconnectTikTok);
 document.getElementById('tiktokUsername').addEventListener('keydown',e=>{if(e.key==='Enter')connectTikTok()});
-function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like'||d.type==='gift')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
+function highlightGift(d){
+ const rail=document.getElementById('giftRail');if(!rail)return;
+ const name=String(d.giftName||d.name||'').toLowerCase().replace(/[^a-z]/g,'');
+ const rows=[...rail.querySelectorAll('.giftRow')];
+ rows.forEach(row=>row.classList.remove('active'));
+ let key='';
+ if(name.includes('rose'))key='print';
+ else if(name.includes('doughnut')||name.includes('donut'))key='big';
+ else if(name.includes('diamond')||name.includes('lion')||name.includes('universe'))key='legendary';
+ const target=rows.find(row=>row.dataset.gift===key);
+ if(target){target.classList.add('active');setTimeout(()=>target.classList.remove('active'),3500)}
+}
+function connect(){try{const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws');ws.onopen=()=>{reconnect=2000;statusEl.textContent='Bridge ချိတ်ဆက်ပြီး · TikTok LIVE ချိတ်ရန် အသင့်ဖြစ်သည်'};ws.onclose=()=>{statusEl.textContent='Bridge ပြတ်တောက်သည် · ပြန်ချိတ်ဆက်နေသည်…';setTimeout(connect,reconnect);reconnect=Math.min(20000,reconnect*1.7)};ws.onerror=()=>statusEl.textContent='Bridge ချိတ်ဆက်မှု အမှား';ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')statusEl.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='member'||d.type==='like')enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'');if(d.type==='gift'){highlightGift(d);enqueueViewer(d.username||d.nickname||'Viewer',d.avatarUrl||'')}if(d.type==='comment')addComment(d)}catch(err){console.warn(err)}}}catch(e){statusEl.textContent='Bridge မရရှိပါ';setTimeout(connect,reconnect)}}
 connect();
 processQueue(); // Viewer အစစ် ဝင်လာမှသာ လေဆာဆွဲရန်
 </script>
