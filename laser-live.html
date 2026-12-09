@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D TikTok Live Laser Plotter</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at 50% 45%, #3a2010 0%, #211209 55%, #120905 100%);
+      color: #fff;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #fallback-2d {
+      position: fixed;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      width: min(86vw, 440px);
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background: #f2e7cc;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .hud {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(18, 21, 27, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 9px;
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 98vw;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    body.hud-hidden .hud {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -14px);
+    }
+    .show-hud-btn {
+      position: fixed;
+      top: 8px;
+      right: 10px;
+      z-index: 25;
+      background: rgba(18, 21, 27, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+    .show-hud-btn:hover {
+      background: rgba(18, 21, 27, 0.85);
+      color: #fff;
+    }
+    body.hud-hidden .show-hud-btn {
+      display: block;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 82, 82, 0.2);
+      color: #ff8a80;
+    }
+    .badge.ok {
+      background: rgba(105, 240, 174, 0.2);
+      color: #69f0ae;
+    }
+    .vol-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffe082;
+      padding: 0 3px;
+      min-width: 38px;
+      text-align: center;
+    }
+    .live-input {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      width: 155px;
+      outline: none;
+    }
+    .live-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    .b-hide { background: #37474f; }
+    .b-snd { background: #5e35b1; }
+    .b-snd.muted { background: #455a64; }
+    .b-mus { background: #0277bd; }
+    .b-mus.off { background: #546e7a; }
+    .b-vol { background: #37474f; }
+    .b-pick { background: #6a1b9a; }
+    .b-conn { background: #00897b; }
+    .b-auto { background: #2e7d32; }
+    .b-auto.on { background: #ef6c00; }
+    .b-test { background: #1e88e5; }
+    .b-vip { background: #b8860b; color: #fff8dc; }
+    .b-rst { background: #c62828; }
+    .err-banner {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(183, 28, 28, 0.92);
+      color: #fff;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: none;
+      max-width: 92vw;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <button class="show-hud-btn" id="btnShowHud" title="Press H to toggle HUD">Show HUD</button>
+  <div class="hud" id="hudBar">
+    <span id="wsBadge" class="badge">Disconnected</span>
+    <button class="b-hide" id="btnHideHud" title="Hide buttons while going live (Shortcut: H)">Hide HUD</button>
+    <button class="b-snd" id="btnSound">Laser On</button>
+    <button class="b-mus off" id="btnMusic">Music Off</button>
+    <button class="b-vol" id="btnVolDown">Vol -</button>
+    <span id="volLabel" class="vol-label">60%</span>
+    <button class="b-vol" id="btnVolUp">Vol +</button>
+    <button class="b-pick" id="btnPickMedia">MP4/MP3</button>
+    <input id="mediaFileInput" type="file" accept="audio/*,video/mp4" style="display:none" />
+    <input id="liveLinkInput" class="live-input" type="text" placeholder="StreamHub Bridge မှ LIVE ချိတ်ပါ" />
+    <button class="b-conn" id="btnConnectLive">Reconnect Bridge</button>
+    <button class="b-auto" id="btnAuto">Auto Print</button>
+    <button class="b-test" id="btnTestLow">Small Gift</button>
+    <button class="b-vip" id="btnTestVip">Big Gift (VIP)</button>
+    <button class="b-rst" id="btnReset">Reset</button>
+  </div>
+  <div class="err-banner" id="errBanner"></div>
+  <div id="canvas-wrap"></div>
+  <canvas id="fallback-2d" width="1024" height="1024"></canvas>
+  <audio id="bgMusicPlayer" loop preload="auto"></audio>
+
+  <script>
+    (function () {
+      const errBanner = document.getElementById("errBanner");
+      const fallbackCanvas = document.getElementById("fallback-2d");
+      const fCtx = fallbackCanvas.getContext("2d");
+
+      // Render server အသစ် URL ကို ညှိထားပါတယ်
+      const BASE_WS_URL = "";
+      const VIP_DIAMOND_THRESHOLD = 100;
+      const SAMPLES = [
+        { name: "Kay", avatarUrl: "", diamonds: 1 },
+        { name: "Brayson", avatarUrl: "", diamonds: 5 },
+        { name: "Lore", avatarUrl: "", diamonds: 299 },
+        { name: "yu_919_", avatarUrl: "", diamonds: 10 }
+      ];
+      const PRINT_SPOTS = [
+        { cx: 266, cy: 264, r: 132 },
+        { cx: 758, cy: 264, r: 132 },
+        { cx: 266, cy: 736, r: 132 },
+        { cx: 758, cy: 736, r: 132 }
+      ];
+
+      let threeReady = false;
+      let spotIndex = 0;
+      let activeJob = null;
+      let queue = [];
+      let autoTimer = null;
+      let onJobStart3D = null;
+      let onJobProgress3D = null;
+      let onJobFinish3D = null;
+      let onReset3D = null;
+
+      function showError(msg) {
+        if (!msg) return;
+        errBanner.textContent = `Error: ${msg}`;
+        errBanner.style.display = "block";
+        if (!threeReady) {
+          fallbackCanvas.style.display = "block";
+        }
+      }
+
+      window.addEventListener("error", (e) => showError(e.message || "Script error"));
+      window.addEventListener("unhandledrejection", (e) => showError(e.reason?.message || "Promise error"));
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function clearFallbackCanvas() {
+        fCtx.fillStyle = "#f2e7cc";
+        fCtx.fillRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
+      }
+      clearFallbackCanvas();
+
+      // HUD Controller
+      const btnHideHud = document.getElementById("btnHideHud");
+      const btnShowHud = document.getElementById("btnShowHud");
+      function setHudHidden(hidden) {
+        document.body.classList.toggle("hud-hidden", Boolean(hidden));
+      }
+      btnHideHud.addEventListener("click", () => setHudHidden(true));
+      btnShowHud.addEventListener("click", () => setHudHidden(false));
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key === "h" || e.key === "H") {
+          setHudHidden(!document.body.classList.contains("hud-hidden"));
+        }
+      });
+
+      // Audio / Music Controller
+      const bgMusicPlayer = document.getElementById("bgMusicPlayer");
+      const btnMusic = document.getElementById("btnMusic");
+      const btnVolDown = document.getElementById("btnVolDown");
+      const btnVolUp = document.getElementById("btnVolUp");
+      const volLabel = document.getElementById("volLabel");
+      const btnPickMedia = document.getElementById("btnPickMedia");
+      const mediaFileInput = document.getElementById("mediaFileInput");
+
+      let musicVolume = Number(localStorage.getItem("tiktok_music_vol") ?? 0.6);
+      musicVolume = Math.min(1, Math.max(0, Number.isFinite(musicVolume) ? musicVolume : 0.6));
+      bgMusicPlayer.volume = musicVolume;
+      bgMusicPlayer.loop = true;
+
+      function updateVolumeUI() {
+        bgMusicPlayer.volume = musicVolume;
+        volLabel.textContent = `${Math.round(musicVolume * 100)}%`;
+        localStorage.setItem("tiktok_music_vol", String(musicVolume));
+      }
+      function updateMusicButtonUI() {
+        const playing = !bgMusicPlayer.paused && Boolean(bgMusicPlayer.currentSrc || bgMusicPlayer.src);
+        btnMusic.textContent = playing ? "Music On" : "Music Off";
+        btnMusic.classList.toggle("off", !playing);
+      }
+      btnMusic.addEventListener("click", async () => {
+        if (!bgMusicPlayer.currentSrc && !bgMusicPlayer.src) {
+          mediaFileInput.click();
+          return;
+        }
+        if (bgMusicPlayer.paused) {
+          try { await bgMusicPlayer.play(); } catch (e) {}
+        } else {
+          bgMusicPlayer.pause();
+        }
+        updateMusicButtonUI();
+      });
+      btnVolDown.addEventListener("click", () => {
+        musicVolume = Math.max(0, Number((musicVolume - 0.1).toFixed(2)));
+        updateVolumeUI();
+      });
+      btnVolUp.addEventListener("click", () => {
+        musicVolume = Math.min(1, Number((musicVolume + 0.1).toFixed(2)));
+        updateVolumeUI();
+      });
+      btnPickMedia.addEventListener("click", () => mediaFileInput.click());
+      let currentObjectUrl = null;
+      mediaFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(file);
+        bgMusicPlayer.src = currentObjectUrl;
+        bgMusicPlayer.loop = true;
+        bgMusicPlayer.volume = musicVolume;
+        try { await bgMusicPlayer.play(); } catch (err) {}
+        updateMusicButtonUI();
+      });
+      bgMusicPlayer.addEventListener("play", updateMusicButtonUI);
+      bgMusicPlayer.addEventListener("pause", updateMusicButtonUI);
+      updateVolumeUI();
+      updateMusicButtonUI();
+
+      // Web Audio Laser Sound
+      const soundEngine = (() => {
+        let ctx = null, enabled = true, osc = null, modOsc = null, modGain = null, mainGain = null;
+        function ensureContext() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+        function unlock() { if (enabled) ensureContext(); }
+        function startLaser(isVip = false) {
+          if (!enabled) return;
+          const audioCtx = ensureContext();
+          if (!audioCtx) return;
+          stopLaser();
+          const now = audioCtx.currentTime;
+          osc = audioCtx.createOscillator();
+          modOsc = audioCtx.createOscillator();
+          modGain = audioCtx.createGain();
+          mainGain = audioCtx.createGain();
+          osc.type = isVip ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(isVip ? 920 : 680, now);
+          osc.frequency.exponentialRampToValueAtTime(isVip ? 1480 : 1040, now + 0.95);
+          modOsc.type = "square";
+          modOsc.frequency.setValueAtTime(isVip ? 28 : 20, now);
+          modGain.gain.setValueAtTime(isVip ? 160 : 95, now);
+          mainGain.gain.setValueAtTime(0.001, now);
+          mainGain.gain.linearRampToValueAtTime(isVip ? 0.055 : 0.035, now + 0.05);
+          modOsc.connect(modGain);
+          modGain.connect(osc.frequency);
+          osc.connect(mainGain);
+          mainGain.connect(audioCtx.destination);
+          osc.start(now);
+          modOsc.start(now);
+        }
+        function updateLaserPitch(progress, isVip = false) {
+          if (!enabled || !ctx || !osc) return;
+          const baseFreq = isVip ? 900 : 660;
+          const topFreq = isVip ? 1620 : 1120;
+          osc.frequency.setTargetAtTime(baseFreq + (topFreq - baseFreq) * Math.min(1, Math.max(0, progress)), ctx.currentTime, 0.03);
+        }
+        function stopLaser() {
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          if (mainGain) {
+            try { mainGain.gain.cancelScheduledValues(now); mainGain.gain.setTargetAtTime(0.0001, now, 0.02); } catch (e) {}
+          }
+          if (osc) { const o = osc; setTimeout(() => { try { o.stop(); o.disconnect(); } catch (e) {} }, 80); osc = null; }
+          if (modOsc) { const m = modOsc; setTimeout(() => { try { m.stop(); m.disconnect(); } catch (e) {} }, 80); modOsc = null; }
+          modGain = null; mainGain = null;
+        }
+        function playStepTick() {
+          if (!enabled) return;
+          const audioCtx = ensureContext();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(240, now);
+          o.frequency.exponentialRampToValueAtTime(110, now + 0.07);
+          g.gain.setValueAtTime(0.04, now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now); o.stop(now + 0.09);
+        }
+        function setEnabled(v) { enabled = Boolean(v); if (!enabled) stopLaser(); else unlock(); return enabled; }
+        function isEnabled() { return enabled; }
+        return { unlock, startLaser, updateLaserPitch, stopLaser, playStepTick, setEnabled, isEnabled };
+      })();
+
+      function isBigGiftTier(item) {
+        const value = Number(item.diamonds ?? item.diamondCount ?? item.giftValue ?? item.coins ?? item.coinCount ?? 0);
+        return Boolean(item.isVip) || value >= VIP_DIAMOND_THRESHOLD;
+      }
+
+      // ပုံကို crossOrigin + no-referrer နဲ့ load လုပ်မယ် (မရရင် fallback စာလုံးဆွဲမယ်)
+      function loadAvatar(url) {
+        return new Promise((resolve) => {
+          if (!url) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.referrerPolicy = "no-referrer";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+      }
+
+      function drawPortraitCard(ctx, cx, cy, r, name, img, isVip, p = 1, compact = false) {
+        ctx.save();
+        if (isVip) {
+          const grad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.38);
+          grad.addColorStop(0, "rgba(255, 215, 0, 0.35)");
+          grad.addColorStop(1, "rgba(255, 160, 0, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.38, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p > 0.2) {
+            ctx.globalAlpha = Math.min(1, (p - 0.2) / 0.25);
+            const bw = compact ? 104 : 114;
+            const bh = compact ? 30 : 34;
+            const by = cy - r - bh - 4;
+            ctx.fillStyle = "#b8860b";
+            drawRoundedRectPath(ctx, cx - bw / 2, by, bw, bh, bh / 2);
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#ffe066";
+            ctx.stroke();
+            ctx.fillStyle = "#fff8dc";
+            ctx.font = `bold ${compact ? 17 : 19}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("★ VIP ★", cx, by + bh / 2 + 1);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        const circleFrac = Math.min(1, p / 0.42);
+        if (isVip) {
+          const goldGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+          goldGrad.addColorStop(0, "#ffd700");
+          goldGrad.addColorStop(0.5, "#fff3a1");
+          goldGrad.addColorStop(1, "#c58b00");
+          ctx.strokeStyle = goldGrad;
+          ctx.lineWidth = compact ? 10 : 12;
+        } else {
+          ctx.strokeStyle = "#3a2b22";
+          ctx.lineWidth = compact ? 5.5 : 7;
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
+        ctx.stroke();
+
+        if (p > 0.32) {
+          const fillFrac = Math.min(1, (p - 0.32) / 0.52);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r - (isVip ? 6 : 4), 0, Math.PI * 2);
+          ctx.clip();
+          ctx.globalAlpha = fillFrac;
+          if (isVip) ctx.filter = "saturate(1.35) contrast(1.08)";
+          if (img) {
+            ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+          } else {
+            if (isVip) {
+              const bgGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+              bgGrad.addColorStop(0, "#ff512f");
+              bgGrad.addColorStop(0.5, "#dd2476");
+              bgGrad.addColorStop(1, "#f7971e");
+              ctx.fillStyle = bgGrad;
+            } else {
+              ctx.fillStyle = "#5c6bc0";
+            }
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+            ctx.filter = "none";
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `bold ${compact ? 58 : 66}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
+          }
+          ctx.restore();
+        }
+
+        if (p > 0.78 && name) {
+          ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
+          ctx.textAlign = "center";
+          ctx.font = `bold ${compact ? 21 : 24}px sans-serif`;
+          ctx.fillStyle = isVip ? "#b8860b" : "#241b14";
+          ctx.fillText(isVip ? `👑 ${name}` : name, cx, cy + r + (compact ? 24 : 28));
+        }
+        ctx.restore();
+      }
+
+      function enqueuePrint(item) {
+        soundEngine.unlock();
+        queue.push(item);
+        processNextInQueue();
+      }
+
+      async function processNextInQueue() {
+        if (activeJob || queue.length === 0) return;
+        const item = queue.shift();
+        const img = await loadAvatar(item.avatarUrl);
+        const spot = PRINT_SPOTS[spotIndex];
+        activeJob = {
+          phase: "moving",
+          progress: 0,
+          spot,
+          name: String(item.name || "TikTok User").trim(),
+          img,
+          isVip: isBigGiftTier(item)
+        };
+        if (onJobStart3D) onJobStart3D(activeJob);
+      }
+
+      function runSample(forceVip = null) {
+        if (forceVip === true) {
+          enqueuePrint({ name: "VIP_King", avatarUrl: "", diamonds: 500, isVip: true });
+          return;
+        }
+        if (forceVip === false) {
+          enqueuePrint({ name: "RoseFan", avatarUrl: "", diamonds: 1, isVip: false });
+          return;
+        }
+        enqueuePrint(SAMPLES[Math.floor(Math.random() * SAMPLES.length)]);
+      }
+
+      function toggleAuto() {
+        soundEngine.unlock();
+        const btn = document.getElementById("btnAuto");
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          btn.textContent = "Auto Print";
+          btn.classList.remove("on");
+          return;
+        }
+        btn.textContent = "Stop Auto";
+        btn.classList.add("on");
+        runSample();
+        autoTimer = setInterval(runSample, 1650);
+      }
+
+      function resetAll() {
+        if (autoTimer) toggleAuto();
+        soundEngine.stopLaser();
+        queue = [];
+        spotIndex = 0;
+        activeJob = null;
+        clearFallbackCanvas();
+        if (onReset3D) onReset3D();
+      }
+
+      const btnSound = document.getElementById("btnSound");
+      btnSound.addEventListener("click", () => {
+        const nextState = !soundEngine.isEnabled();
+        soundEngine.setEnabled(nextState);
+        btnSound.textContent = nextState ? "Laser On" : "Laser Muted";
+        btnSound.classList.toggle("muted", !nextState);
+      });
+      document.getElementById("btnAuto").addEventListener("click", toggleAuto);
+      document.getElementById("btnTestLow").addEventListener("click", () => runSample(false));
+      document.getElementById("btnTestVip").addEventListener("click", () => runSample(true));
+      document.getElementById("btnReset").addEventListener("click", resetAll);
+
+      // WebSocket Gift Parser
+      function parseTikTokTarget(rawValue) {
+        const clean = String(rawValue || "").trim();
+        if (!clean) return "";
+        const match = clean.match(/tiktok\.com\/@([A-Za-z0-9._]+)/i);
+        if (match && match[1]) return match[1];
+        return clean.replace(/^@+/, "").split(/[/?#]/)[0].trim();
+      }
+      function unwrapMessage(raw) {
+        let current = raw;
+        for (let i = 0; i < 3; i++) {
+          if (typeof current === "string") current = JSON.parse(current);
+          else break;
+        }
+        return current;
+      }
+      function extractGiftPayload(rawData) {
+        if (!rawData || typeof rawData !== "object") return null;
+        const candidates = [rawData, rawData.data, rawData.payload, rawData.gift, rawData.giftData, rawData.user].filter((x) => x && typeof x === "object");
+        const primary = candidates[1] || rawData;
+        const kind = String(rawData.type || rawData.event || rawData.action || primary.type || primary.event || primary.action || "").toLowerCase();
+        const hasGiftFields = candidates.some((obj) =>
+          obj.giftId !== undefined || obj.giftName !== undefined || obj.diamondCount !== undefined ||
+          obj.giftValue !== undefined || obj.repeatCount !== undefined || obj.coins !== undefined ||
+          obj.coinCount !== undefined || obj.diamonds !== undefined
+        );
+        if (kind.includes("gift") || hasGiftFields) {
+          const repeatCount = Math.max(1, Number(primary.repeatCount ?? rawData.repeatCount ?? primary.count ?? rawData.count ?? 1) || 1);
+          const unitDiamonds = Number(primary.diamondCount ?? rawData.diamondCount ?? primary.giftValue ?? rawData.giftValue ?? primary.coins ?? rawData.coins ?? primary.coinCount ?? rawData.coinCount ?? primary.diamonds ?? rawData.diamonds ?? 1);
+          const totalDiamonds = unitDiamonds * ((primary.diamondCount !== undefined || rawData.diamondCount !== undefined) && (primary.repeatCount !== undefined || rawData.repeatCount !== undefined) ? 1 : repeatCount);
+          const name = primary.nickname || rawData.nickname || primary.uniqueId || rawData.uniqueId || primary.username || rawData.username || primary.user || rawData.user || "TikTok User";
+          const avatarUrl = primary.avatarUrl || rawData.avatarUrl || primary.profilePictureUrl || rawData.profilePictureUrl || primary.rawAvatarUrl || rawData.rawAvatarUrl || primary.avatar || rawData.avatar || "";
+          return { name: String(name), avatarUrl: String(avatarUrl), diamonds: totalDiamonds, isVip: Boolean(primary.isVip || rawData.isVip) };
+        }
+        return null;
+      }
+
+      const wsBadge = document.getElementById("wsBadge");
+      const liveLinkInput = document.getElementById("liveLinkInput");
+      const btnConnectLive = document.getElementById("btnConnectLive");
+      let activeSocket = null, reconnectTimer = null, currentTarget = "";
+
+      function buildWsUrl() {
+        const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+        return protocol + "//" + location.host + "/ws";
+      }
+      function connectWS(rawInput = currentTarget) {
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        if (activeSocket) { try { activeSocket.close(); } catch (e) {} activeSocket = null; }
+        wsBadge.textContent = "StreamHub Bridge ချိတ်ဆက်နေသည်...";
+        wsBadge.classList.remove("ok");
+        const ws = new WebSocket(buildWsUrl());
+        activeSocket = ws;
+        ws.onopen = () => {
+          wsBadge.textContent = "Bridge ချိတ်ဆက်ပြီး";
+          wsBadge.classList.add("ok");
+        };
+        ws.onmessage = (ev) => {
+          try {
+            const d = unwrapMessage(ev.data);
+            if (!d || typeof d !== "object") return;
+            if (d.type === "status") {
+              wsBadge.textContent = d.connected ? `TikTok LIVE: @${d.username}` : "TikTok LIVE မချိတ်ရသေးပါ";
+              wsBadge.classList.toggle("ok", Boolean(d.connected));
+              return;
+            }
+            if (d.type === "reset") { resetAll(); return; }
+            const giftItem = extractGiftPayload(d);
+            if (giftItem) enqueuePrint(giftItem);
+          } catch (e) {}
+        };
+        ws.onclose = () => {
+          if (activeSocket !== ws) return;
+          wsBadge.textContent = "Disconnected";
+          wsBadge.classList.remove("ok");
+          reconnectTimer = setTimeout(() => connectWS(currentTarget), 2500);
+        };
+        ws.onerror = () => {
+          if (activeSocket !== ws) return;
+          wsBadge.textContent = "Error";
+          wsBadge.classList.remove("ok");
+        };
+      }
+      btnConnectLive.addEventListener("click", () => {
+        soundEngine.unlock();
+        connectWS("");
+      });
+      liveLinkInput.addEventListener("keydown", (e) => { if (e.key === "Enter") btnConnectLive.click(); });
+
+      // Universal 2D/3D Drawing Loop
+      let prev = performance.now();
+      function tickDraw(now) {
+        requestAnimationFrame(tickDraw);
+        const dt = Math.min(0.05, (now - prev) / 1000);
+        prev = now;
+
+        if (activeJob) {
+          if (activeJob.phase === "moving") {
+            activeJob.moveTimer = (activeJob.moveTimer || 0) + dt;
+            if (activeJob.moveTimer >= 0.25) {
+              activeJob.phase = "drawing";
+              soundEngine.startLaser(activeJob.isVip);
+            }
+          } else if (activeJob.phase === "drawing") {
+            activeJob.progress += dt * 1.45;
+            soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
+
+            if (!threeReady) {
+              fallbackCanvas.style.display = "block";
+              drawPortraitCard(fCtx, activeJob.spot.cx, activeJob.spot.cy, activeJob.spot.r, activeJob.name, activeJob.img, activeJob.isVip, Math.min(1, activeJob.progress), true);
+            }
+            if (onJobProgress3D) onJobProgress3D(activeJob);
+
+            if (activeJob.progress >= 1) {
+              const finishedJob = activeJob;
+              activeJob = null;
+              soundEngine.stopLaser();
+              soundEngine.playStepTick();
+
+              spotIndex++;
+              const resetTopSheet = spotIndex >= PRINT_SPOTS.length;
+              if (resetTopSheet) {
+                spotIndex = 0;
+                if (!threeReady) clearFallbackCanvas();
+              }
+              if (onJobFinish3D) onJobFinish3D(finishedJob, resetTopSheet);
+              processNextInQueue();
+            }
+          }
+        }
+      }
+
+      const savedTarget = localStorage.getItem("tiktok_live_target") || "";
+      if (savedTarget) { liveLinkInput.value = savedTarget; currentTarget = savedTarget; }
+      connectWS(currentTarget);
+      requestAnimationFrame(tickDraw);
+
+      window.__PLOTTER_BRIDGE__ = {
+        markThreeReady(hooks) {
+          threeReady = true;
+          fallbackCanvas.style.display = "none";
+          errBanner.style.display = "none";
+          onJobStart3D = hooks.onJobStart || null;
+          onJobProgress3D = hooks.onJobProgress || null;
+          onJobFinish3D = hooks.onJobFinish || null;
+          onReset3D = hooks.onReset || null;
+        },
+        reportThreeError(msg) {
+          threeReady = false;
+          showError(msg);
+        },
+        drawRoundedRectPath
+      };
+    })();
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+
+    const bridge = window.__PLOTTER_BRIDGE__;
+    try {
+      const wrap = document.getElementById("canvas-wrap");
+      const scene = new THREE.Scene();
+      scene.background = null;
+      scene.fog = new THREE.FogExp2(0x1f1108, 0.045);
+
+      const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+      const lookTarget = new THREE.Vector3(0, -0.55, 1.35);
+
+      function applyCameraFraming() {
+        const aspect = window.innerWidth / window.innerHeight;
+        if (aspect < 0.72) {
+          camera.fov = 52;
+          camera.position.set(0, 6.1, 7.85);
+          lookTarget.set(0, -0.55, 1.45);
+        } else {
+          camera.fov = 44;
+          camera.position.set(0, 5.15, 6.65);
+          lookTarget.set(0, -0.6, 1.35);
+        }
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        camera.lookAt(lookTarget);
+      }
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setClearColor(0x000000, 0);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      wrap.appendChild(renderer.domElement);
+      applyCameraFraming();
+
+      scene.add(new THREE.AmbientLight(0xffdfc2, 1.05));
+      const dirLight = new THREE.DirectionalLight(0xffe7c7, 1.45);
+      dirLight.position.set(3.2, 8.8, 4.5);
+      scene.add(dirLight);
+      const fireLight = new THREE.PointLight(0xff6d00, 5.5, 13);
+      fireLight.position.set(0, -0.45, 3.85);
+      scene.add(fireLight);
+
+      function createWoodTexture(baseRgb = [90, 54, 29], grainAmp = 18) {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const g = c.getContext("2d");
+        g.fillStyle = `rgb(${baseRgb[0]}, ${baseRgb[1]}, ${baseRgb[2]})`;
+        g.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 2) {
+          const shade = baseRgb[1] + Math.sin(y * 0.08) * grainAmp;
+          g.fillStyle = `rgb(${Math.min(255, Math.round(shade * 1.2))}, ${Math.min(255, Math.round(shade * 0.74))}, ${Math.min(255, Math.round(shade * 0.4))})`;
+          g.fillRect(0, y, 512, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 2);
+        return tex;
+      }
+
+      const woodMat = new THREE.MeshStandardMaterial({ map: createWoodTexture([92, 56, 30], 18), roughness: 0.72 });
+      const legWoodMat = new THREE.MeshStandardMaterial({ map: createWoodTexture([74, 43, 22], 14), roughness: 0.78 });
+
+      const roomFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 24),
+        new THREE.MeshStandardMaterial({ map: createWoodTexture([58, 36, 20], 12), roughness: 0.85 })
+      );
+      roomFloor.rotation.x = -Math.PI / 2;
+      roomFloor.position.set(0, -3.55, 1.5);
+      scene.add(roomFloor);
+
+      const backWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 14),
+        new THREE.MeshStandardMaterial({ color: 0x3b2518, roughness: 0.9 })
+      );
+      backWall.position.set(0, 2.2, -5.8);
+      scene.add(backWall);
+
+      const machineGroup = new THREE.Group();
+      scene.add(machineGroup);
+
+      const PAPER_W = 2.38, PAPER_D = 2.85, PAPER_Z0 = -0.02, PAPER_FRONT_Z = PAPER_Z0 + PAPER_D * 0.5;
+      const TABLE_W = PAPER_W + 1.05, TABLE_D = PAPER_D + 0.72, TABLE_TOP_Y = -0.18, TABLE_H = 0.24;
+
+      const machineWoodBase = new THREE.Mesh(new THREE.BoxGeometry(TABLE_W, TABLE_H, TABLE_D), woodMat);
+      machineWoodBase.position.set(0, TABLE_TOP_Y, PAPER_Z0);
+      machineGroup.add(machineWoodBase);
+
+      const legTopY = TABLE_TOP_Y - TABLE_H * 0.5;
+      const legBottomY = -3.55;
+      const legGeo = new THREE.BoxGeometry(0.22, legTopY - legBottomY, 0.22);
+      const legOffsetX = TABLE_W * 0.5 - 0.24;
+      const legOffsetZ = TABLE_D * 0.5 - 0.24;
+      for (const [lx, lz] of [
+        [-legOffsetX, PAPER_Z0 - legOffsetZ],
+        [legOffsetX, PAPER_Z0 - legOffsetZ],
+        [-legOffsetX, PAPER_Z0 + legOffsetZ],
+        [legOffsetX, PAPER_Z0 + legOffsetZ]
+      ]) {
+        const leg = new THREE.Mesh(legGeo, legWoodMat);
+        leg.position.set(lx, (legTopY + legBottomY) * 0.5, lz);
+        machineGroup.add(leg);
+      }
+
+      const sheetCanvas = document.createElement("canvas");
+      sheetCanvas.width = 1024; sheetCanvas.height = 1024;
+      const sCtx = sheetCanvas.getContext("2d");
+      const sheetTex = new THREE.CanvasTexture(sheetCanvas);
+      sheetTex.colorSpace = THREE.SRGBColorSpace;
+      function clearCream() { sCtx.fillStyle = "#f2e7cc"; sCtx.fillRect(0, 0, 1024, 1024); sheetTex.needsUpdate = true; }
+      clearCream();
+
+      const topPaper = new THREE.Mesh(
+        new THREE.BoxGeometry(PAPER_W, 0.06, PAPER_D),
+        new THREE.MeshStandardMaterial({ map: sheetTex, roughness: 0.72, side: THREE.DoubleSide })
+      );
+      topPaper.position.set(0, 0.0, PAPER_Z0);
+      machineGroup.add(topPaper);
+
+      const hangCanvas = document.createElement("canvas");
+      hangCanvas.width = 1024; hangCanvas.height = 2048;
+      const hCtx = hangCanvas.getContext("2d");
+      const hangTex = new THREE.CanvasTexture(hangCanvas);
+      hangTex.colorSpace = THREE.SRGBColorSpace;
+      function clearHang() { hCtx.fillStyle = "#f2e7cc"; hCtx.fillRect(0, 0, 1024, 2048); hangTex.needsUpdate = true; }
+      clearHang();
+
+      const hangPivot = new THREE.Group();
+      hangPivot.position.set(0, -0.14, PAPER_FRONT_Z + 0.12);
+      hangPivot.rotation.x = 1.36;
+      machineGroup.add(hangPivot);
+
+      const hangStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(PAPER_W, 0.035, 4.6),
+        new THREE.MeshStandardMaterial({ map: hangTex, roughness: 0.74, side: THREE.DoubleSide })
+      );
+      hangStrip.position.set(0, 0, 2.3);
+      hangPivot.add(hangStrip);
+
+      const railX = PAPER_W * 0.5 + 0.14;
+      const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
+      const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, PAPER_D + 0.28, 16), railMat);
+      leftRail.rotation.x = Math.PI / 2; leftRail.position.set(-railX, 0.34, PAPER_Z0);
+      machineGroup.add(leftRail);
+      const rightRail = leftRail.clone(); rightRail.position.x = railX;
+      machineGroup.add(rightRail);
+
+      const carriageAssembly = new THREE.Group();
+      carriageAssembly.position.set(0, 0.34, PAPER_Z0 - 0.65);
+      machineGroup.add(carriageAssembly);
+
+      const singleMetalBar = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, railX * 2 + 0.06, 16), railMat);
+      singleMetalBar.rotation.z = Math.PI / 2;
+      carriageAssembly.add(singleMetalBar);
+
+      const blackHead = new THREE.Mesh(
+        new THREE.BoxGeometry(0.52, 0.23, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x16191d, metalness: 0.35, roughness: 0.45 })
+      );
+      blackHead.position.set(0, 0.06, 0);
+      carriageAssembly.add(blackHead);
+
+      const laserBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.012, 0.025, 0.31, 12),
+        new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.85 })
+      );
+      laserBeam.position.set(0, -0.16, 0); laserBeam.visible = false;
+      blackHead.add(laserBeam);
+
+      const campfireGroup = new THREE.Group();
+      campfireGroup.position.set(0, -0.62, 3.85);
+      scene.add(campfireGroup);
+      const flames = [];
+      for (let i = 0; i < 8; i++) {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.18, 0.75, 12),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff5722 : 0xffab00 })
+        );
+        cone.position.set((i - 3.5) * 0.11, 0.38, 0);
+        cone.userData.phase = i * 0.8;
+        campfireGroup.add(cone);
+        flames.push(cone);
+      }
+
+      function canvasTo3D(cx, cy) {
+        return { x: (cx / 1024 - 0.5) * PAPER_W, z: PAPER_Z0 + (cy / 1024 - 0.5) * PAPER_D };
+      }
+
+      function drawCard3D(ctx, cx, cy, r, name, img, isVip, p) {
+        ctx.save();
+        const circleFrac = Math.min(1, p / 0.42);
+        ctx.strokeStyle = isVip ? "#ffd700" : "#3a2b22";
+        ctx.lineWidth = isVip ? 10 : 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
+        ctx.stroke();
+
+        if (p > 0.32) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cx, cy, r - 5, 0, Math.PI * 2); ctx.clip();
+          ctx.globalAlpha = Math.min(1, (p - 0.32) / 0.52);
+          if (img) ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+          else {
+            ctx.fillStyle = isVip ? "#dd2476" : "#5c6bc0";
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 58px sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
+          }
+          ctx.restore();
+        }
+        if (p > 0.78 && name) {
+          ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
+          ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
+          ctx.fillStyle = isVip ? "#b8860b" : "#241b14";
+          ctx.fillText(isVip ? `👑 ${name}` : name, cx, cy + r + 24);
+        }
+        ctx.restore();
+      }
+
+      bridge.markThreeReady({
+        onJobStart() { laserBeam.visible = true; },
+        onJobProgress(job) {
+          const p = Math.min(1, job.progress);
+          const angle = -Math.PI / 2 + Math.PI * 2 * p;
+          const pt3 = canvasTo3D(job.spot.cx + Math.cos(angle) * job.spot.r, job.spot.cy + Math.sin(angle) * job.spot.r);
+          blackHead.position.x = pt3.x;
+          carriageAssembly.position.z = pt3.z;
+          drawCard3D(sCtx, job.spot.cx, job.spot.cy, job.spot.r, job.name, job.img, job.isVip, p);
+          sheetTex.needsUpdate = true;
+        },
+        onJobFinish(finishedJob, resetTopSheet) {
+          laserBeam.visible = false;
+          const prev = document.createElement("canvas");
+          prev.width = 1024; prev.height = 2048;
+          prev.getContext("2d").drawImage(hangCanvas, 0, 0);
+          hCtx.fillStyle = "#f2e7cc"; hCtx.fillRect(0, 0, 1024, 2048);
+          hCtx.drawImage(prev, 0, 285);
+          drawCard3D(hCtx, 512, 150, 96, finishedJob.name, finishedJob.img, finishedJob.isVip, 1);
+          hangTex.needsUpdate = true;
+          if (resetTopSheet) clearCream();
+        },
+        onReset() {
+          laserBeam.visible = false;
+          clearCream();
+          clearHang();
+        }
+      });
+
+      function animate3D(now) {
+        requestAnimationFrame(animate3D);
+        flames.forEach((f, idx) => {
+          const t = now * 0.01 + f.userData.phase;
+          f.scale.y = 0.8 + Math.sin(t * 2) * 0.3;
+          f.position.x = (idx - 3.5) * 0.11 + Math.sin(t) * 0.03;
+        });
+        fireLight.intensity = 4.8 + Math.sin(now * 0.015) * 1.1;
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate3D);
+
+      window.addEventListener("resize", () => {
+        applyCameraFraming();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    } catch (err) {
+      bridge.reportThreeError(err && err.message ? err.message : "3D init failed");
+    }
+  </script>
+</body>
+</html>
