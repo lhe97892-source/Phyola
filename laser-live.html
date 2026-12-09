@@ -168,8 +168,8 @@
     <button class="b-vol" id="btnVolUp">Vol +</button>
     <button class="b-pick" id="btnPickMedia">MP4/MP3</button>
     <input id="mediaFileInput" type="file" accept="audio/*,video/mp4" style="display:none" />
-    <input id="liveLinkInput" class="live-input" type="text" placeholder="StreamHub Bridge မှ LIVE ချိတ်ပါ" />
-    <button class="b-conn" id="btnConnectLive">Reconnect Bridge</button>
+    <input id="liveLinkInput" class="live-input" type="text" placeholder="TikTok @username သို့မဟုတ် LIVE link" />
+    <button class="b-conn" id="btnConnectLive">TikTok LIVE ချိတ်ရန်</button>
     <button class="b-auto" id="btnAuto">Auto Print</button>
     <button class="b-test" id="btnTestLow">Small Gift</button>
     <button class="b-vip" id="btnTestVip">Big Gift (VIP)</button>
@@ -598,7 +598,7 @@
           obj.coinCount !== undefined || obj.diamonds !== undefined
         );
         if (kind.includes("gift") || hasGiftFields) {
-          const repeatCount = Math.max(1, Number(primary.repeatCount ?? rawData.repeatCount ?? primary.count ?? rawData.count ?? 1) || 1);
+          const repeatCount = Math.max(1, Number(primary.giftCount ?? rawData.giftCount ?? primary.repeatCount ?? rawData.repeatCount ?? primary.count ?? rawData.count ?? 1) || 1);
           const unitDiamonds = Number(primary.diamondCount ?? rawData.diamondCount ?? primary.giftValue ?? rawData.giftValue ?? primary.coins ?? rawData.coins ?? primary.coinCount ?? rawData.coinCount ?? primary.diamonds ?? rawData.diamonds ?? 1);
           const totalDiamonds = unitDiamonds * ((primary.diamondCount !== undefined || rawData.diamondCount !== undefined) && (primary.repeatCount !== undefined || rawData.repeatCount !== undefined) ? 1 : repeatCount);
           const name = primary.nickname || rawData.nickname || primary.uniqueId || rawData.uniqueId || primary.username || rawData.username || primary.user || rawData.user || "TikTok User";
@@ -638,6 +638,14 @@
               return;
             }
             if (d.type === "reset") { resetAll(); return; }
+            if (d.type === "member") {
+              enqueuePrint({
+                name: String(d.nickname || d.username || "TikTok Viewer"),
+                avatarUrl: String(d.avatarUrl || ""),
+                diamonds: 1
+              });
+              return;
+            }
             const giftItem = extractGiftPayload(d);
             if (giftItem) enqueuePrint(giftItem);
           } catch (e) {}
@@ -654,9 +662,42 @@
           wsBadge.classList.remove("ok");
         };
       }
-      btnConnectLive.addEventListener("click", () => {
+      btnConnectLive.addEventListener("click", async () => {
         soundEngine.unlock();
-        connectWS("");
+        const username = parseTikTokTarget(liveLinkInput.value);
+        if (!username) {
+          wsBadge.textContent = "TikTok @username သို့မဟုတ် LIVE link ထည့်ပါ";
+          wsBadge.classList.remove("ok");
+          liveLinkInput.focus();
+          return;
+        }
+        currentTarget = username;
+        btnConnectLive.disabled = true;
+        btnConnectLive.textContent = "ချိတ်ဆက်နေသည်...";
+        wsBadge.textContent = "TikTok LIVE ချိတ်ဆက်နေသည်...";
+        wsBadge.classList.remove("ok");
+        try {
+          const response = await fetch("/connect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ username })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) {
+            if (response.status === 401) throw new Error("Login ပြန်ဝင်ပါ");
+            throw new Error(result.error || "TikTok LIVE ချိတ်မရပါ");
+          }
+          connectWS(username);
+          wsBadge.textContent = "TikTok LIVE ချိတ်ပြီး: @" + username;
+          wsBadge.classList.add("ok");
+        } catch (error) {
+          wsBadge.textContent = "ချိတ်မရပါ: " + error.message;
+          wsBadge.classList.remove("ok");
+        } finally {
+          btnConnectLive.disabled = false;
+          btnConnectLive.textContent = "TikTok LIVE ချိတ်ရန်";
+        }
       });
       liveLinkInput.addEventListener("keydown", (e) => { if (e.key === "Enter") btnConnectLive.click(); });
 
