@@ -7,7 +7,11 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at 50% 45%, #3a2010 0%, #211209 55%, #120905 100%);
+      background:
+        radial-gradient(ellipse at 50% 28%, rgba(255, 150, 30, .24), transparent 34%),
+        radial-gradient(ellipse at 12% 48%, rgba(0, 195, 255, .22), transparent 32%),
+        radial-gradient(ellipse at 88% 48%, rgba(205, 0, 255, .2), transparent 32%),
+        linear-gradient(180deg, #10091d 0%, #17102d 35%, #28150d 72%, #100905 100%);
       color: #fff;
       overflow: hidden;
       width: 100vw;
@@ -18,7 +22,37 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      z-index: 2;
     }
+    #canvas-wrap::before {
+      content: "♛  StreamHub Mya\\A LASER LIVE";
+      white-space: pre;
+      position: absolute;
+      z-index: -1;
+      top: 11%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      text-align: center;
+      color: #ffe18a;
+      font-size: clamp(22px, 5.5vw, 48px);
+      line-height: 1.28;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px #ffb300, 0 0 22px #ff7b00, 0 0 35px #f000ff;
+      pointer-events: none;
+    }
+    #canvas-wrap::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 22%, transparent 0 18%, rgba(20, 5, 35, .12) 48%, rgba(0,0,0,.42) 100%),
+        linear-gradient(90deg, rgba(0, 210, 255, .09), transparent 30% 70%, rgba(255, 0, 220, .09));
+    }
+    #canvas-wrap canvas { position: relative; z-index: 1; }
     #fallback-2d {
       position: fixed;
       left: 50%;
@@ -785,12 +819,12 @@
         const aspect = window.innerWidth / window.innerHeight;
         if (aspect < 0.72) {
           camera.fov = 52;
-          camera.position.set(0, 6.1, 7.85);
-          lookTarget.set(0, -0.55, 1.45);
+          camera.position.set(0, 4.95, 6.25);
+          lookTarget.set(0, -0.55, 1.35);
         } else {
           camera.fov = 44;
-          camera.position.set(0, 5.15, 6.65);
-          lookTarget.set(0, -0.6, 1.35);
+          camera.position.set(0, 4.55, 5.55);
+          lookTarget.set(0, -0.6, 1.25);
         }
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
