@@ -197,6 +197,7 @@
     let idlePortraitIndex = 0;
     let pausedIdleJob = null;
     let idleStartTimer = null;
+    let idleEnabled = true;
 
     // HUD Hide / Show Controller
     const btnHideHud = document.getElementById("btnHideHud");
@@ -961,7 +962,7 @@
     }
 
     function startNextIdlePortrait() {
-      if (activeJob || queue.length || pausedIdleJob) return;
+      if (!idleEnabled || activeJob || queue.length || pausedIdleJob) return;
       if (idleStartTimer) clearTimeout(idleStartTimer);
       const imageUrl = IDLE_PORTRAITS[idlePortraitIndex % IDLE_PORTRAITS.length];
       const currentNumber = (idlePortraitIndex % IDLE_PORTRAITS.length) + 1;
@@ -1031,11 +1032,18 @@
     function toggleAuto() {
       soundEngine.unlock();
       const btn = document.getElementById("btnAuto");
-      if (autoTimer) {
-        clearTimeout(autoTimer);
-        autoTimer = null;
+      idleEnabled = !idleEnabled;
+      if (!idleEnabled) {
         btn.textContent = "Auto Print";
         btn.classList.remove("on");
+        if (activeJob && activeJob.isIdle) {
+          activeJob = null;
+          soundEngine.stopLaser();
+          laserBeam.visible = false;
+          laserDot.visible = false;
+          clearCreamCanvas();
+        }
+        pausedIdleJob = null;
         return;
       }
       btn.textContent = "Stop Auto";
