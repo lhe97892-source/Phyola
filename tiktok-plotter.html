@@ -158,8 +158,6 @@
     <input id="liveLinkInput" class="live-input" type="text" placeholder="TikTok link or @username" />
     <button class="b-conn" id="btnConnectLive">Connect Live</button>
     <button class="b-auto" id="btnAuto">Auto Print</button>
-    <button class="b-test" id="btnTestLow">Small Gift</button>
-    <button class="b-vip" id="btnTestVip">Big Gift (VIP)</button>
     <button class="b-rst" id="btnReset">Reset</button>
   </div>
   <aside class="gift-sidebar" aria-label="TikTok gifts">
@@ -1026,20 +1024,6 @@
       sheetTex.needsUpdate = true;
     }
 
-    function runSample(forceVip = null) {
-      soundEngine.unlock();
-      if (forceVip === true) {
-        enqueuePrint({ name: "VIP_King", avatarUrl: "", diamonds: 500, isVip: true });
-        return;
-      }
-      if (forceVip === false) {
-        enqueuePrint({ name: "RoseFan", avatarUrl: "", diamonds: 1, isVip: false });
-        return;
-      }
-      const s = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
-      enqueuePrint(s);
-    }
-
     function toggleAuto() {
       soundEngine.unlock();
       const btn = document.getElementById("btnAuto");
@@ -1087,8 +1071,6 @@
     });
 
     document.getElementById("btnAuto").addEventListener("click", toggleAuto);
-    document.getElementById("btnTestLow").addEventListener("click", () => runSample(false));
-    document.getElementById("btnTestVip").addEventListener("click", () => runSample(true));
     document.getElementById("btnReset").addEventListener("click", resetAll);
 
     function parseTikTokTarget(rawValue) {
