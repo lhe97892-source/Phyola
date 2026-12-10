@@ -567,33 +567,37 @@
     machineWoodBase.receiveShadow = true;
     machineGroup.add(machineWoodBase);
 
-    // Four sturdy dark-metal support legs and adjustable floor feet
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x303943, roughness: 0.42, metalness: 0.78 });
-    const footMat = new THREE.MeshStandardMaterial({ color: 0x171d24, roughness: 0.72, metalness: 0.35 });
+    // Four clearly visible heavy-duty stand legs with broad adjustable feet
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x252d36, roughness: 0.38, metalness: 0.82 });
+    const footMat = new THREE.MeshStandardMaterial({ color: 0x111820, roughness: 0.68, metalness: 0.42 });
     const legX = (PAPER_W + 0.85) * 0.5 - 0.12;
     const legZ = (PAPER_D + 0.55) * 0.5 - 0.12;
     for (const x of [-legX, legX]) {
       for (const z of [-legZ, legZ]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.42, 0.22), legMat);
-        leg.position.set(x, -1.10, z);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.28), legMat);
+        leg.position.set(x, -1.18, z);
         leg.castShadow = true;
         leg.receiveShadow = true;
         machineGroup.add(leg);
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.34), footMat);
-        foot.position.set(x, -1.86, z);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.48), footMat);
+        foot.position.set(x, -2.05, z);
         foot.castShadow = true;
         machineGroup.add(foot);
+        const footPad = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.23, 0.08, 20), footMat);
+        footPad.position.set(x, -2.16, z);
+        footPad.castShadow = true;
+        machineGroup.add(footPad);
       }
     }
-    const frontCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.16, 0.16), legMat);
-    frontCrossbar.position.set(0, -1.42, legZ);
+    const frontCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.18, 0.18), legMat);
+    frontCrossbar.position.set(0, -1.50, legZ);
     machineGroup.add(frontCrossbar);
-    const rearCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.16, 0.16), legMat);
-    rearCrossbar.position.set(0, -1.42, -legZ);
+    const rearCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.18, 0.18), legMat);
+    rearCrossbar.position.set(0, -1.50, -legZ);
     machineGroup.add(rearCrossbar);
     for (const x of [-legX, legX]) {
-      const sideBrace = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, PAPER_D + 0.35), legMat);
-      sideBrace.position.set(x, -1.42, 0);
+      const sideBrace = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, PAPER_D + 0.35), legMat);
+      sideBrace.position.set(x, -1.50, 0);
       machineGroup.add(sideBrace);
     }
 
