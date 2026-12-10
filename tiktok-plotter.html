@@ -567,41 +567,47 @@
     machineWoodBase.receiveShadow = true;
     machineGroup.add(machineWoodBase);
 
-    // Four clearly visible heavy-duty stand legs with broad adjustable feet
+    // Four long, reinforced steel legs supporting the wooden machine table
     const legMat = new THREE.MeshStandardMaterial({ color: 0x252d36, roughness: 0.38, metalness: 0.82 });
     const footMat = new THREE.MeshStandardMaterial({ color: 0x111820, roughness: 0.68, metalness: 0.42 });
     const legX = (PAPER_W + 0.85) * 0.5 - 0.12;
     const legZ = (PAPER_D + 0.55) * 0.5 - 0.12;
     for (const x of [-legX, legX]) {
       for (const z of [-legZ, legZ]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.28), legMat);
-        leg.position.set(x, -1.09, z);
+        // Longer, thicker square steel legs run from the underside of the tabletop to the floor.
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.24, 0.34), legMat);
+        leg.position.set(x, -1.38, z);
         leg.castShadow = true;
         leg.receiveShadow = true;
         machineGroup.add(leg);
-        const topMount = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.10, 0.40), footMat);
+        const topMount = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.48), footMat);
         topMount.position.set(x, -0.34, z);
         topMount.castShadow = true;
         machineGroup.add(topMount);
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.48), footMat);
-        foot.position.set(x, -2.05, z);
+        // Wide reinforced foot plates and adjustable leveling pads.
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.18, 0.58), footMat);
+        foot.position.set(x, -2.57, z);
         foot.castShadow = true;
         machineGroup.add(foot);
-        const footPad = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.23, 0.08, 20), footMat);
-        footPad.position.set(x, -2.16, z);
+        const footPad = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.26, 0.10, 24), footMat);
+        footPad.position.set(x, -2.70, z);
         footPad.castShadow = true;
         machineGroup.add(footPad);
       }
     }
-    const frontCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.18, 0.18), legMat);
-    frontCrossbar.position.set(0, -1.50, legZ);
+    // Heavy lower cross-bracing locks all four legs together to prevent wobble.
+    const frontCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.78, 0.22, 0.22), legMat);
+    frontCrossbar.position.set(0, -1.92, legZ);
+    frontCrossbar.castShadow = true;
     machineGroup.add(frontCrossbar);
-    const rearCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.18, 0.18), legMat);
-    rearCrossbar.position.set(0, -1.50, -legZ);
+    const rearCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.78, 0.22, 0.22), legMat);
+    rearCrossbar.position.set(0, -1.92, -legZ);
+    rearCrossbar.castShadow = true;
     machineGroup.add(rearCrossbar);
     for (const x of [-legX, legX]) {
-      const sideBrace = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, PAPER_D + 0.35), legMat);
-      sideBrace.position.set(x, -1.50, 0);
+      const sideBrace = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.22, PAPER_D + 0.48), legMat);
+      sideBrace.position.set(x, -1.92, 0);
+      sideBrace.castShadow = true;
       machineGroup.add(sideBrace);
     }
 
