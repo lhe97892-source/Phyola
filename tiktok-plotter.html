@@ -575,10 +575,14 @@
     for (const x of [-legX, legX]) {
       for (const z of [-legZ, legZ]) {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.28), legMat);
-        leg.position.set(x, -1.18, z);
+        leg.position.set(x, -1.09, z);
         leg.castShadow = true;
         leg.receiveShadow = true;
         machineGroup.add(leg);
+        const topMount = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.10, 0.40), footMat);
+        topMount.position.set(x, -0.34, z);
+        topMount.castShadow = true;
+        machineGroup.add(topMount);
         const foot = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.48), footMat);
         foot.position.set(x, -2.05, z);
         foot.castShadow = true;
@@ -657,8 +661,9 @@
 
     const HANG_LEN = 4.6;
     const hangPivot = new THREE.Group();
-    hangPivot.position.set(0, -0.14, PAPER_FRONT_Z + 0.12);
-    hangPivot.rotation.x = 1.36;
+    // White paper is clamped to the front underside of the machine and hangs down in front.
+    hangPivot.position.set(0, -0.22, PAPER_FRONT_Z + 0.20);
+    hangPivot.rotation.x = 1.48;
     machineGroup.add(hangPivot);
 
     const hangStrip = new THREE.Mesh(
@@ -674,7 +679,7 @@
       new THREE.BoxGeometry(PAPER_W + 0.16, 0.16, 0.24),
       new THREE.MeshStandardMaterial({ color: 0xd9c7a1, roughness: 0.65 })
     );
-    frontLip.position.set(0, -0.06, PAPER_FRONT_Z);
+    frontLip.position.set(0, -0.12, PAPER_FRONT_Z + 0.04);
     machineGroup.add(frontLip);
 
     const frontCurlRoll = new THREE.Mesh(
@@ -682,7 +687,7 @@
       new THREE.MeshStandardMaterial({ color: 0xeadcb9, roughness: 0.68 })
     );
     frontCurlRoll.rotation.z = Math.PI / 2;
-    frontCurlRoll.position.set(0, -0.14, PAPER_FRONT_Z + 0.09);
+    frontCurlRoll.position.set(0, -0.20, PAPER_FRONT_Z + 0.16);
     machineGroup.add(frontCurlRoll);
 
     // Side Rails
