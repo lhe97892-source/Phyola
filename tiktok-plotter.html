@@ -185,12 +185,18 @@
     const DEFAULT_MUSIC_URL = "";
     const VIP_DIAMOND_THRESHOLD = 100;
 
-    const SAMPLES = [
-      { name: "Kay", avatarUrl: "", diamonds: 1 },
-      { name: "Brayson", avatarUrl: "", diamonds: 5 },
-      { name: "Lore", avatarUrl: "", diamonds: 299 },
-      { name: "yu_919_", avatarUrl: "", diamonds: 10 }
+    // Three sequential idle paintings. The Commons files are openly licensed;
+    // the browser loads the original portrait images and the laser rasterizes them.
+    const IDLE_PORTRAITS = [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Aung_San_Suu_Kyi.JPG",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Aung_San_Suu_Kyi.jpg",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Aung_San_Suu_Kyi_2016-Headshot.jpg"
     ];
+    const IDLE_DRAW_SECONDS = 30 * 60;
+    const VIEWER_DRAW_SECONDS = 10;
+    let idlePortraitIndex = 0;
+    let pausedIdleJob = null;
+    let idleStartTimer = null;
 
     // HUD Hide / Show Controller
     const btnHideHud = document.getElementById("btnHideHud");
@@ -921,7 +927,15 @@
 
     function enqueuePrint(item) {
       soundEngine.unlock();
-      queue.push(item);
+      const isViewer = !item.isIdle;
+      if (isViewer && activeJob && activeJob.isIdle) {
+        // Pause the idle portrait at its exact scan progress while the viewer is drawn.
+        pausedIdleJob = activeJob;
+        activeJob = null;
+        clearCreamCanvas();
+      }
+      if (isViewer) queue.unshift(item);
+      else queue.push(item);
       processNextInQueue();
     }
 
@@ -940,8 +954,25 @@
         center3D,
         name: String(item.name || "TikTok User").trim(),
         img,
-        isVip: isBigGiftTier(item)
+        isVip: isBigGiftTier(item),
+        isIdle: Boolean(item.isIdle),
+        durationSec: Number(item.durationSec) || (item.isIdle ? IDLE_DRAW_SECONDS : VIEWER_DRAW_SECONDS)
       };
+    }
+
+    function startNextIdlePortrait() {
+      if (activeJob || queue.length || pausedIdleJob) return;
+      if (idleStartTimer) clearTimeout(idleStartTimer);
+      const imageUrl = IDLE_PORTRAITS[idlePortraitIndex % IDLE_PORTRAITS.length];
+      const currentNumber = (idlePortraitIndex % IDLE_PORTRAITS.length) + 1;
+      idlePortraitIndex = (idlePortraitIndex + 1) % IDLE_PORTRAITS.length;
+      enqueuePrint({
+        name: `ဒေါ်အောင်ဆန်းစုကြည် ပန်းချီ ${currentNumber}/3`,
+        avatarUrl: imageUrl,
+        diamonds: 0,
+        isIdle: true,
+        durationSec: IDLE_DRAW_SECONDS
+      });
     }
 
     function getLaserCanvasPoint(job) {
@@ -1001,7 +1032,7 @@
       soundEngine.unlock();
       const btn = document.getElementById("btnAuto");
       if (autoTimer) {
-        clearInterval(autoTimer);
+        clearTimeout(autoTimer);
         autoTimer = null;
         btn.textContent = "Auto Print";
         btn.classList.remove("on");
@@ -1009,8 +1040,7 @@
       }
       btn.textContent = "Stop Auto";
       btn.classList.add("on");
-      runSample();
-      autoTimer = setInterval(runSample, 1650);
+      startNextIdlePortrait();
     }
 
     function resetAll() {
@@ -1265,7 +1295,7 @@
             soundEngine.startLaser(activeJob.isVip);
           }
         } else if (activeJob.phase === "drawing") {
-          activeJob.progress += dt / 10; // 10 seconds of laser drawing per portrait
+          activeJob.progress += dt / activeJob.durationSec; // Idle portrait: 30 min; viewer portrait: 10 sec
           soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
 
           const { lx, ly } = getLaserCanvasPoint(activeJob);
@@ -1286,7 +1316,19 @@
             spotIndex = 0;
             stepOldPrintsDownOneNotch(finishedJob, true);
 
-            processNextInQueue();
+            if (queue.length) {
+              processNextInQueue();
+            } else if (pausedIdleJob) {
+              // Resume the interrupted Aung San Suu Kyi painting from the saved progress.
+              activeJob = pausedIdleJob;
+              pausedIdleJob = null;
+              activeJob.phase = "moving";
+              clearCreamCanvas();
+            } else if (finishedJob.isIdle) {
+              startNextIdlePortrait();
+            } else {
+              startNextIdlePortrait();
+            }
           }
         }
       }
@@ -1330,6 +1372,11 @@
     }
 
     connectWS(currentTarget);
+    // Clear old sample drawings and begin the first full-sheet idle portrait automatically.
+    resetAll();
+    document.getElementById("btnAuto").textContent = "Stop Auto";
+    document.getElementById("btnAuto").classList.add("on");
+    startNextIdlePortrait();
     requestAnimationFrame(animate);
   </script>
 </body>
