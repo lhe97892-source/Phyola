@@ -753,6 +753,21 @@
       return { x, z };
     }
 
+    // Fill the complete paper without stretching the portrait: crop only the excess edges.
+    function drawImageToFullPaper(ctx, img, x, y, width, height) {
+      const sourceRatio = img.width / img.height;
+      const targetRatio = width / height;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (sourceRatio > targetRatio) {
+        sw = img.height * targetRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetRatio;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, width, height);
+    }
+
     // One full-page portrait per sheet; the laser scans the entire paper.
     const PRINT_SPOTS = [{ cx: 512, cy: 512, r: 0, left: 0, top: 0, right: 1024, bottom: 1024 }];
 
@@ -904,7 +919,7 @@
         hCtx.beginPath();
         hCtx.rect(0, 0, 1024, PAGE_H);
         hCtx.clip();
-        hCtx.drawImage(finishedJob.img, 0, 0, 1024, PAGE_H);
+        drawImageToFullPaper(hCtx, finishedJob.img, 0, 0, 1024, PAGE_H);
         hCtx.restore();
       } else {
         hCtx.fillStyle = "#5c6bc0";
@@ -1010,7 +1025,7 @@
         sCtx.rect(0, 0, sheetCanvas.width, revealedRows);
         sCtx.clip();
         sCtx.filter = job.isVip ? "saturate(1.2) contrast(1.05)" : "none";
-        sCtx.drawImage(job.img, 0, 0, sheetCanvas.width, sheetCanvas.height);
+        drawImageToFullPaper(sCtx, job.img, 0, 0, sheetCanvas.width, sheetCanvas.height);
         sCtx.restore();
       } else {
         sCtx.fillStyle = job.isVip ? "#b8860b" : "#5c6bc0";
