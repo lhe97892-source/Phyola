@@ -859,7 +859,7 @@
     const flames=[];
     const sparks=[];
     const flameGroup = new THREE.Group();
-    flameGroup.position.set(0, -1.82, PAPER_FRONT_Z + 1.18);
+    flameGroup.position.set(0, -1.62, PAPER_FRONT_Z + 0.72);
     scene.add(flameGroup);
 
     function makeFlameShape(width, height, color, opacity, xOffset, yOffset, phase) {
@@ -885,7 +885,7 @@
     // Broad red/orange outer fire with many tall, dancing yellow cores.
     for (let i = 0; i < 11; i++) {
       const x = (i - 5) * 0.19;
-      const h = 0.78 + (i % 4) * 0.16;
+      const h = 0.92 + (i % 4) * 0.18;
       makeFlameShape(0.22 + (i % 3) * 0.035, h, 0xff2b00, 0.76, x, 0, i * 0.73);
       makeFlameShape(0.145 + (i % 2) * 0.025, h * 0.72, 0xff7900, 0.88, x + 0.015, 0.012, i * 0.91 + 0.4);
       makeFlameShape(0.075, h * 0.46, 0xffd43b, 0.92, x - 0.008, 0.018, i * 1.17 + 1.1);
@@ -898,8 +898,8 @@
     emberGlow.position.set(0, 0.12, -0.06);
     emberGlow.scale.set(1.65, 0.52, 0.30);
     flameGroup.add(emberGlow);
-    const fireLight = new THREE.PointLight(0xff5a08, 3.2, 5.5);
-    fireLight.position.set(0, -1.12, 0.30);
+    const fireLight = new THREE.PointLight(0xff5a08, 4.5, 6.5);
+    fireLight.position.set(0, -1.00, PAPER_FRONT_Z + 0.78);
     scene.add(fireLight);
 
     // Rising glowing embers make the lower fire look alive.
