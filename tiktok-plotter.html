@@ -748,13 +748,8 @@
       return { x, z };
     }
 
-    // Large 2x2 circles on the top paper bed
-    const PRINT_SPOTS = [
-      { cx: 266, cy: 264, r: 128 },
-      { cx: 758, cy: 264, r: 128 },
-      { cx: 266, cy: 736, r: 128 },
-      { cx: 758, cy: 736, r: 128 }
-    ];
+    // One full-page portrait per sheet; the laser scans the entire paper.
+    const PRINT_SPOTS = [{ cx: 512, cy: 512, r: 0, left: 0, top: 0, right: 1024, bottom: 1024 }];
 
     let spotIndex = 0;
     let activeJob = null;
@@ -888,7 +883,7 @@
     }
 
     function stepOldPrintsDownOneNotch(finishedJob, resetTopSheet = false) {
-      const STEP_PX = 285;
+      const PAGE_H = 1024;
       const prevHang = document.createElement("canvas");
       prevHang.width = hangCanvas.width;
       prevHang.height = hangCanvas.height;
@@ -896,9 +891,23 @@
 
       hCtx.fillStyle = "#f2e7cc";
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
-      hCtx.drawImage(prevHang, 0, STEP_PX);
-
-      drawPortraitCard(hCtx, 512, 150, 96, finishedJob.name, finishedJob.img, finishedJob.isVip, 1, true);
+      hCtx.drawImage(prevHang, 0, PAGE_H);
+      if (finishedJob.img) {
+        hCtx.save();
+        hCtx.beginPath();
+        hCtx.rect(0, 0, 1024, PAGE_H);
+        hCtx.clip();
+        hCtx.drawImage(finishedJob.img, 0, 0, 1024, PAGE_H);
+        hCtx.restore();
+      } else {
+        hCtx.fillStyle = "#5c6bc0";
+        hCtx.fillRect(0, 0, 1024, PAGE_H);
+        hCtx.fillStyle = "#fff";
+        hCtx.font = "bold 300px sans-serif";
+        hCtx.textAlign = "center";
+        hCtx.textBaseline = "middle";
+        hCtx.fillText((finishedJob.name[0] || "T").toUpperCase(), 512, 512);
+      }
       hangTex.needsUpdate = true;
 
       if (resetTopSheet) {
@@ -937,36 +946,40 @@
 
     function getLaserCanvasPoint(job) {
       const p = Math.min(1, job.progress);
-      const { cx, cy, r } = job.spot;
-
-      if (p <= 0.42) {
-        const t = p / 0.42;
-        const angle = -Math.PI / 2 + Math.PI * 2 * t;
-        return {
-          lx: cx + Math.cos(angle) * r,
-          ly: cy + Math.sin(angle) * r
-        };
-      }
-      if (p <= 0.82) {
-        const t = (p - 0.42) / 0.40;
-        const angle = t * Math.PI * 6;
-        const rad = r * 0.82 * (1 - t * 0.85);
-        return {
-          lx: cx + Math.cos(angle) * rad,
-          ly: cy + Math.sin(angle) * rad
-        };
-      }
-      const t = (p - 0.82) / 0.18;
+      const rows = sheetCanvas.height;
+      const cols = sheetCanvas.width;
+      const scan = p * rows;
+      const row = Math.min(rows - 1, Math.floor(scan));
+      const within = scan - row;
+      const leftToRight = row % 2 === 0;
       return {
-        lx: cx - r * 0.85 + r * 1.7 * t,
-        ly: cy + r + 24
+        lx: leftToRight ? within * cols : (1 - within) * cols,
+        ly: row
       };
     }
 
     function drawProgress(job) {
       const p = Math.min(1, job.progress);
-      const { cx, cy, r } = job.spot;
-      drawPortraitCard(sCtx, cx, cy, r, job.name, job.img, job.isVip, p, true);
+      const revealedRows = Math.min(sheetCanvas.height, Math.floor(p * sheetCanvas.height));
+      sCtx.fillStyle = "#f2e7cc";
+      sCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+      if (job.img) {
+        sCtx.save();
+        sCtx.beginPath();
+        sCtx.rect(0, 0, sheetCanvas.width, revealedRows);
+        sCtx.clip();
+        sCtx.filter = job.isVip ? "saturate(1.2) contrast(1.05)" : "none";
+        sCtx.drawImage(job.img, 0, 0, sheetCanvas.width, sheetCanvas.height);
+        sCtx.restore();
+      } else {
+        sCtx.fillStyle = job.isVip ? "#b8860b" : "#5c6bc0";
+        sCtx.fillRect(0, 0, sheetCanvas.width, revealedRows);
+        sCtx.fillStyle = "#fff";
+        sCtx.font = "bold 520px sans-serif";
+        sCtx.textAlign = "center";
+        sCtx.textBaseline = "middle";
+        sCtx.fillText((job.name[0] || "T").toUpperCase(), 512, 512);
+      }
       sheetTex.needsUpdate = true;
     }
 
@@ -1238,7 +1251,7 @@
 
       if (activeJob) {
         if (activeJob.phase === "moving") {
-          const startPt = canvasTo3D(activeJob.spot.cx, activeJob.spot.cy - activeJob.spot.r);
+          const startPt = canvasTo3D(0, 0);
           const dx = startPt.x - blackHead.position.x;
           const dz = startPt.z - carriageAssembly.position.z;
 
@@ -1270,12 +1283,8 @@
             laserDot.visible = false;
             soundEngine.stopLaser();
 
-            spotIndex++;
-            const resetTopSheet = spotIndex >= PRINT_SPOTS.length;
-            if (resetTopSheet) {
-              spotIndex = 0;
-            }
-            stepOldPrintsDownOneNotch(finishedJob, resetTopSheet);
+            spotIndex = 0;
+            stepOldPrintsDownOneNotch(finishedJob, true);
 
             processNextInQueue();
           }
