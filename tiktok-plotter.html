@@ -79,6 +79,15 @@
     .gift-emoji { font-size: 25px; line-height: 1.1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
     .gift-name { font-size: 9px; color: #fff; text-align:center; }
     @media (max-width: 600px) { .gift-sidebar { left: 5px; width: 82px; padding: 7px 5px; max-height: 62vh; } .gift-emoji {font-size:21px;} .gift-name{font-size:8px;} }
+    .viewer-rule {
+      position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      z-index: 30; width: min(94vw, 760px); padding: 12px 16px; text-align: center;
+      color: #fff8e8; background: rgba(8, 13, 18, .9); border: 1px solid rgba(255, 211, 112, .75);
+      border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.55); font-size: clamp(13px, 2.5vw, 19px);
+      line-height: 1.45; font-weight: 800; text-shadow: 0 1px 2px #000;
+    }
+    .viewer-rule small { display:block; margin-top:3px; color:#ffd66b; font-size:.78em; font-weight:600; }
+    #btnAuto { display:none !important; }
     .badge {
       font-size: 11px;
       font-weight: 700;
@@ -174,6 +183,7 @@
     </div>
   </aside>
   <div id="canvas-wrap"></div>
+  <div class="viewer-rule">လူဝင်ကြည့်သူသည် Comment ရေးပြီး လက်ဆောင်ပေးမှသာ ပုံဆွဲပေးပါမည်။<small>လူမဝင်လာလျှင် ပုံမဆွဲပါ။</small></div>
   <audio id="bgMusicPlayer" loop preload="auto"></audio>
 
   <script type="module">
@@ -195,7 +205,7 @@
     let idlePortraitIndex = 0;
     let pausedIdleJob = null;
     let idleStartTimer = null;
-    let idleEnabled = true;
+    let idleEnabled = false;
 
     // HUD Hide / Show Controller
     const btnHideHud = document.getElementById("btnHideHud");
@@ -647,6 +657,20 @@
     const rightRail = leftRail.clone();
     rightRail.position.x = railX;
     machineGroup.add(rightRail);
+
+    // Industrial gantry: rigid uprights, steel crossbar, motor housings and cable track.
+    const uprightMat = new THREE.MeshStandardMaterial({ color: 0x303941, metalness: 0.82, roughness: 0.28 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x111820, metalness: 0.62, roughness: 0.38 });
+    const uprightGeo = new THREE.BoxGeometry(0.12, 0.62, 0.16);
+    [-railX, railX].forEach((x) => {
+      const post = new THREE.Mesh(uprightGeo, uprightMat);
+      post.position.set(x, 0.26, PAPER_Z0 - 0.64);
+      post.castShadow = true; machineGroup.add(post);
+      const motor = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), darkMetal);
+      motor.position.set(x, 0.48, PAPER_Z0 - 0.64); motor.castShadow = true; machineGroup.add(motor);
+    });
+    const cableTrack = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.18, 0.075, 0.11), darkMetal);
+    cableTrack.position.set(0, 0.56, PAPER_Z0 - 0.78); machineGroup.add(cableTrack);
 
     // Single Metal Crossbar (X-bar) + Attached Black Laser Printhead
     const carriageAssembly = new THREE.Group();
@@ -1164,6 +1188,8 @@
     }
 
     const wsBadge = document.getElementById("wsBadge");
+    const viewerRule = document.querySelector(".viewer-rule");
+    const recentCommenters = new Map();
     const liveLinkInput = document.getElementById("liveLinkInput");
     const btnConnectLive = document.getElementById("btnConnectLive");
 
@@ -1204,8 +1230,7 @@
           const d = JSON.parse(ev.data);
           if (d.type === "reset") { resetAll(); return; }
           if (d.type === "member") {
-            const account = String(d.username || d.nickname || "TikTok Viewer").replace(/^@+/, "");
-            enqueuePrint({ name: "@" + account, avatarUrl: d.avatarUrl || "", diamonds: 0, isVip: false, source: "member" });
+            // A viewer joining alone must never start a drawing.
             return;
           }
           if (d.type === "status") {
@@ -1213,8 +1238,31 @@
             wsBadge.classList.toggle("ok", Boolean(d.connected));
             return;
           }
+          const payload = d.data && typeof d.data === "object" ? d.data : d;
+          const kind = String(d.type || d.event || payload.type || payload.event || "").toLowerCase();
+          const eventUser = payload.user && typeof payload.user === "object" ? payload.user : payload;
+          const accountName = String(eventUser.uniqueId || eventUser.username || eventUser.nickname || eventUser.user || d.uniqueId || d.nickname || "").replace(/^@+/, "").trim();
+          const accountKey = accountName.toLowerCase();
+          if (kind.includes("comment") || kind.includes("chat") || kind === "comment" || kind === "chat") {
+            if (accountKey) {
+              recentCommenters.set(accountKey, {
+                name: "@" + accountName,
+                avatarUrl: eventUser.profilePictureUrl || eventUser.avatarUrl || eventUser.avatar || d.avatarUrl || "",
+                at: Date.now()
+              });
+              viewerRule.innerHTML = "Comment ရေးပြီး လက်ဆောင်ပေးပါ — ထို့နောက် သင့်ပုံနှင့် နာမည်ကို ဆွဲပေးပါမည်။<small>လက်ဆောင်မပေးမချင်း ပုံမဆွဲသေးပါ။</small>";
+            }
+            return;
+          }
           const giftItem = extractGiftPayload(d);
-          if (giftItem) enqueuePrint(giftItem);
+          if (giftItem) {
+            const giftKey = String(accountName || giftItem.name || "").replace(/^@+/, "").toLowerCase();
+            const commented = recentCommenters.get(giftKey);
+            if (!commented || Date.now() - commented.at > 5 * 60 * 1000) return;
+            recentCommenters.delete(giftKey);
+            enqueuePrint({ ...giftItem, name: commented.name, avatarUrl: giftItem.avatarUrl || commented.avatarUrl, source: "comment-and-gift" });
+            viewerRule.innerHTML = "လက်ဆောင်ရရှိပါပြီ — ပုံဆွဲနေပါသည်။<small>နောက်ကြည့်ရှုသူလည်း Comment ရေးပြီး လက်ဆောင်ပေးပါ။</small>";
+          }
         } catch (e) {}
       };
 
@@ -1388,11 +1436,8 @@
     }
 
     connectWS(currentTarget);
-    // Clear old sample drawings and begin the first full-sheet idle portrait automatically.
+    // Start with a blank sheet. No viewer means absolutely no drawing.
     resetAll();
-    document.getElementById("btnAuto").textContent = "Stop Auto";
-    document.getElementById("btnAuto").classList.add("on");
-    startNextIdlePortrait();
     requestAnimationFrame(animate);
   </script>
 </body>
