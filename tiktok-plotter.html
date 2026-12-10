@@ -859,7 +859,7 @@
     const flames=[];
     const sparks=[];
     const flameGroup = new THREE.Group();
-    flameGroup.position.set(0, -0.29, PAPER_FRONT_Z + 0.92);
+    flameGroup.position.set(0, -1.82, PAPER_FRONT_Z + 1.18);
     scene.add(flameGroup);
 
     function makeFlameShape(width, height, color, opacity, xOffset, yOffset, phase) {
@@ -899,7 +899,7 @@
     emberGlow.scale.set(1.65, 0.52, 0.30);
     flameGroup.add(emberGlow);
     const fireLight = new THREE.PointLight(0xff5a08, 3.2, 5.5);
-    fireLight.position.set(0, 0.68, 0.25);
+    fireLight.position.set(0, -1.12, 0.30);
     scene.add(fireLight);
 
     // Rising glowing embers make the lower fire look alive.
@@ -1607,8 +1607,8 @@
       sparks.forEach((sp) => {
         sp.position.y += sp.userData.v;
         sp.position.x += sp.userData.drift + Math.sin(now * 0.008 + sp.position.y * 4) * 0.004;
-        if (sp.position.y > 1.65) {
-          sp.position.y = 0.08;
+        if (sp.position.y > 1.12) {
+          sp.position.y = 0.04;
           sp.position.x = (Math.random() - 0.5) * 2.2;
         }
       });
