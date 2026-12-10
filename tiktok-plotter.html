@@ -750,10 +750,10 @@
 
     // Large 2x2 circles on the top paper bed
     const PRINT_SPOTS = [
-      { cx: 266, cy: 264, r: 132 },
-      { cx: 758, cy: 264, r: 132 },
-      { cx: 266, cy: 736, r: 132 },
-      { cx: 758, cy: 736, r: 132 }
+      { cx: 266, cy: 264, r: 128 },
+      { cx: 758, cy: 264, r: 128 },
+      { cx: 266, cy: 736, r: 128 },
+      { cx: 758, cy: 736, r: 128 }
     ];
 
     let spotIndex = 0;
@@ -1252,7 +1252,7 @@
             soundEngine.startLaser(activeJob.isVip);
           }
         } else if (activeJob.phase === "drawing") {
-          activeJob.progress += dt * 1.45;
+          activeJob.progress += dt / 10; // 10 seconds of laser drawing per portrait
           soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
 
           const { lx, ly } = getLaserCanvasPoint(activeJob);
