@@ -804,7 +804,7 @@
     workshopWall.position.set(0,2.0,-2.75); scene.add(workshopWall);
     const workshopFloor=new THREE.Mesh(new THREE.PlaneGeometry(16,12),floorMat);
     workshopFloor.rotation.x=-Math.PI/2;
-    workshopFloor.position.set(0,-0.34,1.0);
+    workshopFloor.position.set(0,-2.75,1.0); // Lower the workshop floor to meet the bottoms of all four leveling pads.
     workshopFloor.receiveShadow=true; scene.add(workshopFloor);
 
     // Daylight window at the back-left, with glass and metal frame.
