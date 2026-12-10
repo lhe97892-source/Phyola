@@ -79,6 +79,23 @@
     .gift-emoji { font-size: 29px; line-height: 1.1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
     .gift-name { font-size: 11px; color: #fff; text-align:center; }
     @media (max-width: 600px) { .gift-sidebar { left: 5px; width: 92px; padding: 8px 5px; max-height: 62vh; } .gift-sidebar h3{font-size:11px;} .gift-emoji {font-size:23px;} .gift-name{font-size:9px;} }
+
+    .draw-prompt {
+      position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 22; width: max-content;
+      max-width: calc(100vw - 24px); padding: 11px 18px;
+      border-radius: 14px; text-align: center;
+      color: #fff; background: rgba(12, 24, 38, .88);
+      border: 1px solid rgba(255, 216, 107, .85);
+      box-shadow: 0 5px 20px rgba(0,0,0,.28);
+      font-size: 20px; line-height: 1.35; font-weight: 800;
+      text-shadow: 0 1px 3px rgba(0,0,0,.45);
+      pointer-events: none;
+    }
+    @media (max-width: 600px) {
+      .draw-prompt { bottom: max(12px, env(safe-area-inset-bottom)); font-size: 16px; padding: 9px 12px; }
+    }
+
     #btnAuto { display:none !important; }
     .badge {
       font-size: 11px;
@@ -175,6 +192,7 @@
     </div>
   </aside>
   <div id="canvas-wrap"></div>
+  <div class="draw-prompt">💬 ကော့မက်ရေးပြီး 🎁 လက်ဆောင်ပေးရင် သင့်ပုံကို ဆွဲပေးမယ်</div>
   <audio id="bgMusicPlayer" loop preload="auto"></audio>
 
   <script type="module">
