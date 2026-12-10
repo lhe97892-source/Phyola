@@ -760,6 +760,8 @@
 
     let spotIndex = 0;
     let activeJob = null;
+    let loadingItem = null;
+    let loadingToken = 0;
     let queue = [];
     let autoTimer = null;
 
@@ -934,6 +936,11 @@
         pausedIdleJob = activeJob;
         activeJob = null;
         clearCreamCanvas();
+      } else if (isViewer && loadingItem && loadingItem.isIdle) {
+        // If the idle image is still loading, put it back so the viewer goes first.
+        queue.unshift(loadingItem);
+        loadingItem = null;
+        loadingToken++;
       }
       if (isViewer) queue.unshift(item);
       else queue.push(item);
@@ -941,10 +948,14 @@
     }
 
     async function processNextInQueue() {
-      if (activeJob || queue.length === 0) return;
+      if (activeJob || loadingItem || queue.length === 0) return;
 
       const item = queue.shift();
+      loadingItem = item;
+      const token = ++loadingToken;
       const img = await loadAvatar(item.avatarUrl);
+      if (token !== loadingToken || loadingItem !== item) return;
+      loadingItem = null;
       const spot = PRINT_SPOTS[spotIndex];
       const center3D = canvasTo3D(spot.cx, spot.cy);
 
