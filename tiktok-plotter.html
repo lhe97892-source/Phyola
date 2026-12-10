@@ -504,8 +504,8 @@
     dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
 
-    const fireLight = new THREE.PointLight(0xff6d00, 5.5, 13);
-    fireLight.position.set(0, -0.45, 3.85);
+    const fireLight = new THREE.PointLight(0xc9e5ff, 1.4, 9);
+    fireLight.position.set(0, 2.8, 1.8);
     scene.add(fireLight);
 
     // Wood grain texture for the machine base platform
@@ -709,65 +709,40 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Campfire Scene in the Lower Area
-    const campfireGroup = new THREE.Group();
-    campfireGroup.position.set(0, -0.62, 3.85);
-    scene.add(campfireGroup);
-
-    const emberGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.72, 16, 12),
-      new THREE.MeshBasicMaterial({ color: 0xff5722, transparent: true, opacity: 0.35 })
+    // Realistic workshop setting: concrete floor, dark workshop wall and machine status lamp.
+    const workshopWall = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 10),
+      new THREE.MeshStandardMaterial({ color: 0x202a32, roughness: 0.94, metalness: 0.08 })
     );
-    emberGlow.scale.set(1.28, 0.48, 1.08);
-    emberGlow.position.set(0, 0.14, 0);
-    campfireGroup.add(emberGlow);
-
-    const logMat = new THREE.MeshStandardMaterial({
-      color: 0x3b1e0e,
-      emissive: 0x6a1b00,
-      emissiveIntensity: 0.5,
-      roughness: 0.88
-    });
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2;
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 1.28, 10), logMat);
-      log.position.set(Math.cos(angle) * 0.28, 0.07, Math.sin(angle) * 0.28);
-      log.rotation.z = Math.PI / 2.35;
-      log.rotation.y = angle;
-      campfireGroup.add(log);
+    workshopWall.position.set(0, 2.0, -2.75);
+    scene.add(workshopWall);
+    const workshopFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 12),
+      new THREE.MeshStandardMaterial({ color: 0x30363a, roughness: 0.9, metalness: 0.12 })
+    );
+    workshopFloor.rotation.x = -Math.PI / 2;
+    workshopFloor.position.set(0, -0.34, 1.0);
+    workshopFloor.receiveShadow = true;
+    scene.add(workshopFloor);
+    const wallTrimMat = new THREE.MeshStandardMaterial({ color: 0x59636b, metalness: 0.72, roughness: 0.35 });
+    for (let y = -0.2; y <= 3.4; y += 1.2) {
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.035, 0.06), wallTrimMat);
+      trim.position.set(0, y, -2.68);
+      scene.add(trim);
     }
-
+    const statusLamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 16, 12),
+      new THREE.MeshStandardMaterial({ color: 0x35e0a1, emissive: 0x13a66f, emissiveIntensity: 1.8 })
+    );
+    statusLamp.position.set(PAPER_W * 0.5 + 0.48, 0.5, PAPER_Z0 - 0.55);
+    machineGroup.add(statusLamp);
     const flames = [];
-    const flameColors = [0xff2a00, 0xff6a00, 0xffab00, 0xfff176];
-    for (let i = 0; i < 12; i++) {
-      const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(0.16 + (i % 3) * 0.055, 0.74 + (i % 4) * 0.18, 14),
-        new THREE.MeshBasicMaterial({
-          color: flameColors[i % flameColors.length],
-          transparent: true,
-          opacity: 0.92
-        })
-      );
-      cone.position.set((i - 5.5) * 0.08, 0.38 + (i % 3) * 0.06, ((i % 3) - 1) * 0.11);
-      cone.userData.phase = i * 0.75;
-      cone.userData.baseX = cone.position.x;
-      campfireGroup.add(cone);
-      flames.push(cone);
-    }
-
     const sparks = [];
-    const sparkGeo = new THREE.SphereGeometry(0.045, 8, 8);
-    for (let i = 0; i < 30; i++) {
-      const sp = new THREE.Mesh(
-        sparkGeo,
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffd54f })
-      );
-      sp.position.set((Math.random() - 0.5) * 1.4, 0.2 + Math.random() * 1.1, (Math.random() - 0.5) * 0.95);
-      sp.userData.v = 0.015 + Math.random() * 0.022;
-      sp.userData.drift = (Math.random() - 0.5) * 0.008;
-      campfireGroup.add(sp);
-      sparks.push(sp);
-    }
+    const emberGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.01, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0x000000 })
+    );
+    scene.add(emberGlow);
 
     function canvasTo3D(cx, cy) {
       const u = cx / sheetCanvas.width;
