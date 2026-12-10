@@ -868,10 +868,32 @@
       return { x, z };
     }
 
-    // Fill the complete paper without stretching the portrait: crop only the excess edges.
+    // Compose every print as a portrait inside a heart with a gold frame and ALL LOVE signature.
     function drawImageToFullPaper(ctx, img, x, y, width, height) {
+      const heartX = x + width * 0.10;
+      const heartY = y + height * 0.025;
+      const heartW = width * 0.80;
+      const heartH = height * 0.77;
+      const cx = heartX + heartW / 2;
+      const top = heartY + heartH * 0.05;
+      const left = heartX + heartW * 0.04;
+      const right = heartX + heartW * 0.96;
+      const bottom = heartY + heartH * 0.96;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, top + heartH * 0.22);
+      ctx.bezierCurveTo(cx - heartW * 0.08, top - heartH * 0.06, left, top - heartH * 0.02, left, top + heartH * 0.25);
+      ctx.bezierCurveTo(left, top + heartH * 0.53, cx - heartW * 0.13, bottom - heartH * 0.12, cx, bottom);
+      ctx.bezierCurveTo(cx + heartW * 0.13, bottom - heartH * 0.12, right, top + heartH * 0.53, right, top + heartH * 0.25);
+      ctx.bezierCurveTo(right, top - heartH * 0.02, cx + heartW * 0.08, top - heartH * 0.06, cx, top + heartH * 0.22);
+      ctx.closePath();
+
+      // Clip the viewer portrait to the heart silhouette.
+      ctx.save();
+      ctx.clip();
       const sourceRatio = img.width / img.height;
-      const targetRatio = width / height;
+      const targetRatio = heartW / heartH;
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
       if (sourceRatio > targetRatio) {
         sw = img.height * targetRatio;
@@ -880,7 +902,34 @@
         sh = img.width / targetRatio;
         sy = (img.height - sh) / 2;
       }
-      ctx.drawImage(img, sx, sy, sw, sh, x, y, width, height);
+      ctx.drawImage(img, sx, sy, sw, sh, heartX, heartY, heartW, heartH);
+      ctx.restore();
+
+      // Metallic-looking double gold outline.
+      ctx.save();
+      ctx.shadowColor = "rgba(112, 72, 8, 0.55)";
+      ctx.shadowBlur = 18;
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(10, width * 0.014);
+      ctx.strokeStyle = "#b87908";
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = Math.max(5, width * 0.006);
+      ctx.strokeStyle = "#ffe7a0";
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `bold ${Math.round(width * 0.075)}px Georgia, serif`;
+      ctx.lineWidth = Math.max(5, width * 0.008);
+      ctx.strokeStyle = "#81500a";
+      ctx.strokeText("ALL LOVE", x + width / 2, y + height * 0.91);
+      ctx.fillStyle = "#f5c85b";
+      ctx.shadowColor = "rgba(82, 49, 5, 0.55)";
+      ctx.shadowBlur = 8;
+      ctx.fillText("ALL LOVE", x + width / 2, y + height * 0.91);
+      ctx.restore();
     }
 
     // One full-page portrait per sheet; the laser scans the entire paper.
