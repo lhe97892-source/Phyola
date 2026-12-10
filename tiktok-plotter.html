@@ -66,19 +66,19 @@
       display: block;
     }
     .gift-sidebar {
-      position: fixed; left: 12px; top: 50%; transform: translateY(-50%);
-      z-index: 18; width: 112px; max-height: 72vh; overflow-y: auto;
-      padding: 10px 8px; border-radius: 14px;
+      position: fixed; left: max(8px, calc(50% - 430px)); top: 50%; transform: translateY(-50%);
+      z-index: 18; width: 126px; max-height: 72vh; overflow-y: auto;
+      padding: 12px 9px; border-radius: 14px;
       background: rgba(18, 21, 27, 0.88); border: 1px solid rgba(255,255,255,.18);
       backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,.35);
     }
-    .gift-sidebar h3 { font-size: 11px; text-align: center; color: #ffd86b; margin-bottom: 8px; }
+    .gift-sidebar h3 { font-size: 14px; text-align: center; color: #ffd86b; margin-bottom: 8px; }
     .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .gift-tile { min-height: 58px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    .gift-tile { min-height: 64px; display:flex; flex-direction:column; align-items:center; justify-content:center;
       gap:3px; border-radius:9px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.09); }
-    .gift-emoji { font-size: 25px; line-height: 1.1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
-    .gift-name { font-size: 9px; color: #fff; text-align:center; }
-    @media (max-width: 600px) { .gift-sidebar { left: 5px; width: 82px; padding: 7px 5px; max-height: 62vh; } .gift-emoji {font-size:21px;} .gift-name{font-size:8px;} }
+    .gift-emoji { font-size: 29px; line-height: 1.1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+    .gift-name { font-size: 11px; color: #fff; text-align:center; }
+    @media (max-width: 600px) { .gift-sidebar { left: 5px; width: 92px; padding: 8px 5px; max-height: 62vh; } .gift-sidebar h3{font-size:11px;} .gift-emoji {font-size:23px;} .gift-name{font-size:9px;} }
     #btnAuto { display:none !important; }
     .badge {
       font-size: 11px;
@@ -556,20 +556,28 @@
     const legZ = (PAPER_D + 0.55) * 0.5 - 0.12;
     for (const x of [-legX, legX]) {
       for (const z of [-legZ, legZ]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.18, 0.15), legMat);
-        leg.position.set(x, -0.98, z);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.42, 0.22), legMat);
+        leg.position.set(x, -1.10, z);
         leg.castShadow = true;
         leg.receiveShadow = true;
         machineGroup.add(leg);
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.24), footMat);
-        foot.position.set(x, -1.60, z);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.34), footMat);
+        foot.position.set(x, -1.86, z);
         foot.castShadow = true;
         machineGroup.add(foot);
       }
     }
-    const frontCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.55, 0.10, 0.10), legMat);
-    frontCrossbar.position.set(0, -1.25, legZ);
+    const frontCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.16, 0.16), legMat);
+    frontCrossbar.position.set(0, -1.42, legZ);
     machineGroup.add(frontCrossbar);
+    const rearCrossbar = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.65, 0.16, 0.16), legMat);
+    rearCrossbar.position.set(0, -1.42, -legZ);
+    machineGroup.add(rearCrossbar);
+    for (const x of [-legX, legX]) {
+      const sideBrace = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, PAPER_D + 0.35), legMat);
+      sideBrace.position.set(x, -1.42, 0);
+      machineGroup.add(sideBrace);
+    }
 
     const backHousing = new THREE.Mesh(
       new THREE.BoxGeometry(PAPER_W + 0.3, 0.22, 0.3),
