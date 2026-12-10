@@ -854,21 +854,21 @@
       new THREE.MeshStandardMaterial({color:0x35e0a1,emissive:0x13a66f,emissiveIntensity:1.4}));
     statusLamp.position.set(PAPER_W*0.5+0.48,0.5,PAPER_Z0-0.55); machineGroup.add(statusLamp);
 
-    // Animated orange/yellow flame effect mounted to the front underside of the laser head.
-    // It follows the moving head and flickers continuously like a visible hot laser point.
+    // Large animated fire burning along the lower front base of the machine.
+    // The fire stays at the machine's feet; it does not follow the moving laser head.
     const flames=[];
     const sparks=[];
     const flameGroup = new THREE.Group();
-    flameGroup.position.set(0, -0.22, 0.255);
-    blackHead.add(flameGroup);
+    flameGroup.position.set(0, -0.29, PAPER_FRONT_Z + 0.92);
+    scene.add(flameGroup);
 
     function makeFlameShape(width, height, color, opacity, xOffset, yOffset, phase) {
       const shape = new THREE.Shape();
       shape.moveTo(0, 0);
-      shape.bezierCurveTo(-width * 0.72, height * 0.22, -width * 0.42, height * 0.70, 0, height);
-      shape.bezierCurveTo(width * 0.12, height * 0.70, width * 0.82, height * 0.30, 0, 0);
+      shape.bezierCurveTo(-width * 0.82, height * 0.18, -width * 0.55, height * 0.72, 0, height);
+      shape.bezierCurveTo(width * 0.38, height * 0.74, width * 0.88, height * 0.22, 0, 0);
       const mesh = new THREE.Mesh(
-        new THREE.ShapeGeometry(shape, 16),
+        new THREE.ShapeGeometry(shape, 20),
         new THREE.MeshBasicMaterial({
           color, transparent: true, opacity, depthWrite: false,
           blending: THREE.AdditiveBlending, side: THREE.DoubleSide
@@ -882,22 +882,38 @@
       return mesh;
     }
 
-    // Outer orange flame, red edge and bright yellow-white core.
-    makeFlameShape(0.105, 0.30, 0xff3d00, 0.88, 0, 0, 0.2);
-    makeFlameShape(0.072, 0.235, 0xff8f00, 0.96, 0, 0.008, 1.7);
-    makeFlameShape(0.036, 0.145, 0xfff176, 1.0, 0, 0.006, 2.9);
-    makeFlameShape(0.052, 0.19, 0xff5722, 0.72, -0.045, 0.004, 3.8);
-    makeFlameShape(0.048, 0.17, 0xff6d00, 0.72, 0.045, 0.003, 4.6);
+    // Broad red/orange outer fire with many tall, dancing yellow cores.
+    for (let i = 0; i < 11; i++) {
+      const x = (i - 5) * 0.19;
+      const h = 0.78 + (i % 4) * 0.16;
+      makeFlameShape(0.22 + (i % 3) * 0.035, h, 0xff2b00, 0.76, x, 0, i * 0.73);
+      makeFlameShape(0.145 + (i % 2) * 0.025, h * 0.72, 0xff7900, 0.88, x + 0.015, 0.012, i * 0.91 + 0.4);
+      makeFlameShape(0.075, h * 0.46, 0xffd43b, 0.92, x - 0.008, 0.018, i * 1.17 + 1.1);
+    }
 
     const emberGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.105, 20, 16),
-      new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending })
+      new THREE.SphereGeometry(0.58, 28, 20),
+      new THREE.MeshBasicMaterial({ color: 0xff4b00, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    emberGlow.position.set(0, -0.015, -0.012);
+    emberGlow.position.set(0, 0.12, -0.06);
+    emberGlow.scale.set(1.65, 0.52, 0.30);
     flameGroup.add(emberGlow);
-    const fireLight = new THREE.PointLight(0xff6a18, 1.8, 2.2);
-    fireLight.position.set(0, 0.10, 0.12);
-    blackHead.add(fireLight);
+    const fireLight = new THREE.PointLight(0xff5a08, 3.2, 5.5);
+    fireLight.position.set(0, 0.68, 0.25);
+    scene.add(fireLight);
+
+    // Rising glowing embers make the lower fire look alive.
+    for (let i = 0; i < 26; i++) {
+      const spark = new THREE.Mesh(
+        new THREE.SphereGeometry(0.018 + Math.random() * 0.025, 8, 6),
+        new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfff0a0 : 0xff8a18, transparent: true, opacity: 0.9 })
+      );
+      spark.position.set((Math.random() - 0.5) * 2.2, Math.random() * 1.05, (Math.random() - 0.5) * 0.16);
+      spark.userData.v = 0.012 + Math.random() * 0.018;
+      spark.userData.drift = (Math.random() - 0.5) * 0.008;
+      flameGroup.add(spark);
+      sparks.push(spark);
+    }
 
     function canvasTo3D(cx, cy) {
       const u = cx / sheetCanvas.width;
@@ -1574,26 +1590,26 @@
       }
 
       flames.forEach((f, idx) => {
-        const t = now * 0.011 + f.userData.phase;
-        f.scale.y = 0.8 + Math.sin(t * 1.9) * 0.32;
-        f.scale.x = 0.9 + Math.cos(t * 1.4) * 0.15;
-        f.rotation.z = Math.sin(t) * 0.18;
-        f.position.x = f.userData.baseX + Math.sin(t * 1.2 + idx) * 0.03;
+        const t = now * 0.009 + f.userData.phase;
+        f.scale.y = 0.82 + Math.sin(t * 1.8) * 0.30;
+        f.scale.x = 0.88 + Math.cos(t * 1.35) * 0.18;
+        f.rotation.z = Math.sin(t * 0.85) * 0.13;
+        f.position.x = f.userData.baseX + Math.sin(t * 1.1 + idx) * 0.035;
       });
 
       emberGlow.scale.set(
-        1.28 + Math.sin(now * 0.014) * 0.1,
-        0.48 + Math.cos(now * 0.018) * 0.06,
-        1.08
+        1.65 + Math.sin(now * 0.012) * 0.16,
+        0.52 + Math.cos(now * 0.015) * 0.09,
+        0.30
       );
 
-      fireLight.intensity = 0.85 + Math.sin(now * 0.0015) * 0.08;
+      fireLight.intensity = 2.8 + Math.sin(now * 0.0022) * 0.9;
       sparks.forEach((sp) => {
         sp.position.y += sp.userData.v;
         sp.position.x += sp.userData.drift + Math.sin(now * 0.008 + sp.position.y * 4) * 0.004;
-        if (sp.position.y > 1.55) {
-          sp.position.y = 0.18;
-          sp.position.x = (Math.random() - 0.5) * 1.3;
+        if (sp.position.y > 1.65) {
+          sp.position.y = 0.08;
+          sp.position.x = (Math.random() - 0.5) * 2.2;
         }
       });
 
