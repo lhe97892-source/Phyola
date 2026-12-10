@@ -854,11 +854,50 @@
       new THREE.MeshStandardMaterial({color:0x35e0a1,emissive:0x13a66f,emissiveIntensity:1.4}));
     statusLamp.position.set(PAPER_W*0.5+0.48,0.5,PAPER_Z0-0.55); machineGroup.add(statusLamp);
 
+    // Animated orange/yellow flame effect mounted to the front underside of the laser head.
+    // It follows the moving head and flickers continuously like a visible hot laser point.
     const flames=[];
     const sparks=[];
-    const emberGlow=new THREE.Object3D();
-    const fireLight=new THREE.PointLight(0xd8e8ff,0.9,11);
-    fireLight.position.set(-2.6,3.2,1.4); scene.add(fireLight);
+    const flameGroup = new THREE.Group();
+    flameGroup.position.set(0, -0.22, 0.255);
+    blackHead.add(flameGroup);
+
+    function makeFlameShape(width, height, color, opacity, xOffset, yOffset, phase) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.bezierCurveTo(-width * 0.72, height * 0.22, -width * 0.42, height * 0.70, 0, height);
+      shape.bezierCurveTo(width * 0.12, height * 0.70, width * 0.82, height * 0.30, 0, 0);
+      const mesh = new THREE.Mesh(
+        new THREE.ShapeGeometry(shape, 16),
+        new THREE.MeshBasicMaterial({
+          color, transparent: true, opacity, depthWrite: false,
+          blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+        })
+      );
+      mesh.position.set(xOffset, yOffset, 0);
+      mesh.userData.baseX = xOffset;
+      mesh.userData.phase = phase;
+      flameGroup.add(mesh);
+      flames.push(mesh);
+      return mesh;
+    }
+
+    // Outer orange flame, red edge and bright yellow-white core.
+    makeFlameShape(0.105, 0.30, 0xff3d00, 0.88, 0, 0, 0.2);
+    makeFlameShape(0.072, 0.235, 0xff8f00, 0.96, 0, 0.008, 1.7);
+    makeFlameShape(0.036, 0.145, 0xfff176, 1.0, 0, 0.006, 2.9);
+    makeFlameShape(0.052, 0.19, 0xff5722, 0.72, -0.045, 0.004, 3.8);
+    makeFlameShape(0.048, 0.17, 0xff6d00, 0.72, 0.045, 0.003, 4.6);
+
+    const emberGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.105, 20, 16),
+      new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending })
+    );
+    emberGlow.position.set(0, -0.015, -0.012);
+    flameGroup.add(emberGlow);
+    const fireLight = new THREE.PointLight(0xff6a18, 1.8, 2.2);
+    fireLight.position.set(0, 0.10, 0.12);
+    blackHead.add(fireLight);
 
     function canvasTo3D(cx, cy) {
       const u = cx / sheetCanvas.width;
