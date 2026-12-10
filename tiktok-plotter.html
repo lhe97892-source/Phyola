@@ -703,21 +703,30 @@
     rightRail.position.x = railX;
     machineGroup.add(rightRail);
 
-    // Industrial gantry: rigid uprights, steel crossbar, motor housings and cable track.
+    // Single-column cantilever gantry: one strong upright carries the full laser arm.
     const uprightMat = new THREE.MeshStandardMaterial({ color: 0x303941, metalness: 0.82, roughness: 0.28 });
     const darkMetal = new THREE.MeshStandardMaterial({ color: 0x111820, metalness: 0.62, roughness: 0.38 });
-    const uprightGeo = new THREE.BoxGeometry(0.12, 0.62, 0.16);
-    [-railX, railX].forEach((x) => {
-      const post = new THREE.Mesh(uprightGeo, uprightMat);
-      post.position.set(x, 0.26, PAPER_Z0 - 0.64);
-      post.castShadow = true; machineGroup.add(post);
-      const motor = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), darkMetal);
-      motor.position.set(x, 0.48, PAPER_Z0 - 0.64); motor.castShadow = true; machineGroup.add(motor);
-    });
+    const mastX = railX + 0.08;
+    const mastZ = PAPER_Z0 - 0.64;
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.30, 0.28), uprightMat);
+    mast.position.set(mastX, 0.62, mastZ);
+    mast.castShadow = true; mast.receiveShadow = true; machineGroup.add(mast);
+    const mastFoot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.48), darkMetal);
+    mastFoot.position.set(mastX, 0.08, mastZ);
+    mastFoot.castShadow = true; machineGroup.add(mastFoot);
+    const mastCap = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.34), darkMetal);
+    mastCap.position.set(mastX, 1.30, mastZ);
+    mastCap.castShadow = true; machineGroup.add(mastCap);
+    const motor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.28), darkMetal);
+    motor.position.set(mastX, 1.48, mastZ);
+    motor.castShadow = true; machineGroup.add(motor);
+    const cantilever = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.48, 0.16, 0.22), uprightMat);
+    cantilever.position.set(-0.12, 1.30, mastZ);
+    cantilever.castShadow = true; machineGroup.add(cantilever);
     const cableTrack = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W + 0.18, 0.075, 0.11), darkMetal);
-    cableTrack.position.set(0, 0.56, PAPER_Z0 - 0.78); machineGroup.add(cableTrack);
+    cableTrack.position.set(-0.12, 1.43, mastZ); machineGroup.add(cableTrack);
 
-    // Single Metal Crossbar (X-bar) + Attached Black Laser Printhead
+    // Sliding crossbar and laser head suspended from the single cantilever support.
     const carriageAssembly = new THREE.Group();
     carriageAssembly.position.set(0, 0.34, PAPER_Z0 - 0.65);
     machineGroup.add(carriageAssembly);
@@ -728,6 +737,9 @@
     );
     singleMetalBar.rotation.z = Math.PI / 2;
     carriageAssembly.add(singleMetalBar);
+    const armHanger = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.88, 0.18), darkMetal);
+    armHanger.position.set(mastX, -0.36, 0);
+    armHanger.castShadow = true; carriageAssembly.add(armHanger);
 
     const blackHead = new THREE.Mesh(
       new THREE.BoxGeometry(0.52, 0.23, 0.45),
