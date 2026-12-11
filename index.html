@@ -1781,7 +1781,7 @@ function startAseanRace(automatic){
  raceCountdownClock=setInterval(()=>{
   count--;if(countdown)countdown.textContent=count>0?String(count):"GO!";if(status)status.textContent=count>0?"🏁 စတင်ရန် "+count+" စက္ကန့်":"🚦 ပြိုင်ပွဲ စတင်ပါပြီ။";
   if(count<=0){clearInterval(raceCountdownClock);raceCountdownClock=null;raceRunning=true;raceSeconds=60;
-   document.querySelectorAll("#aseanRace .race-lane").forEach(l=>l.classList.add("running"));
+   // Race starts with all horses stationary; only a matching gift moves a horse.
    
    if(countdown)countdown.textContent="60";announceRace("ပြိုင်ပွဲ စတင်ပါပြီ။ လက်ဆောင်ပေးပြီး ကိုယ်အားပေးတဲ့မြင်းကို အရှိန်တင်လိုက်ပါ။");
    raceClock=setInterval(()=>{raceSeconds--;if(countdown)countdown.textContent=String(raceSeconds);if(status)status.textContent=raceSeconds<=10?"🔥 နောက်ဆုံး "+raceSeconds+" စက္ကန့်! အရှိန်မြှင့်လိုက်ပါ။":"🏇 ပြိုင်ပွဲ လုပ်ဆောင်နေသည်။ ကျန်ချိန် "+raceSeconds+" စက္ကန့်";if(raceSeconds<=0)finishAseanRace();},1000);
