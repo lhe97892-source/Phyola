@@ -1254,6 +1254,16 @@ html,body{min-height:100%;overscroll-behavior:none}
   filter:drop-shadow(0 2px 1px #fff8) drop-shadow(0 6px 4px #061321cc) saturate(1.3) contrast(1.12)!important;
 }
 
+
+/* LIVE audience hook: strong first-screen invitation without moving horses */
+#raceAudienceHook{position:relative;overflow:hidden;margin:8px 0 12px;padding:13px 12px;border:2px solid #ffe27a;border-radius:15px;text-align:center;background:linear-gradient(115deg,#14234b 0%,#51206e 48%,#8c351f 100%);box-shadow:0 0 18px #ffca4d66,inset 0 0 18px #ffffff12}
+#raceAudienceHook:before{content:"";position:absolute;inset:-60% auto -60% -35%;width:28%;transform:rotate(20deg);background:linear-gradient(90deg,transparent,#fff5,transparent);animation:raceHookShine 3.8s linear infinite}
+@keyframes raceHookShine{to{left:130%}}
+#raceAudienceHook strong{position:relative;display:block;color:#fff3a6;font-size:clamp(17px,4.4vw,24px);font-weight:1000;text-shadow:0 2px 8px #000}
+#raceAudienceHook p{position:relative;margin:5px 0 0;color:#fff;font-size:13px;font-weight:800;line-height:1.45}
+#raceAudienceHook .race-hook-example{color:#9fffe5;font-size:14px}
+#raceAudienceHook .race-hook-tip{display:inline-block;margin-top:7px;padding:5px 10px;border-radius:999px;background:#ffe27a;color:#2a1830;font-size:12px;font-weight:1000}
+#raceHookTicker{min-height:20px;transition:opacity .25s}
 </style>
 </head>
 <body>
@@ -1314,7 +1324,7 @@ html,body{min-height:100%;overscroll-behavior:none}
 <div id="laserHead"></div><div id="laserBeam"></div>
 <svg id="laserTrail" aria-hidden="true"><polyline id="laserTrailPath" points=""/></svg>
  <div id="laserLine"></div>
-<div class="small" style="margin-top:86px;position:relative;z-index:3">LASER ENGRAVER · REAL MACHINE STYLE</div>\n<div class="magic-caption">YOUR PHOTO · YOUR LASER MEMORY</div>
+<div class="small" style="margin-top:86px;position:relative;z-index:3">LASER ENGRAVER · REAL MACHINE STYLE</div>\n<div class="magic-caption">YOUR PHOTO · YOUR LASER MEMORY</d<div id="raceAudienceHook" aria-live="polite"><strong>🌍 ကိုယ့်နိုင်ငံမြင်းကို အနိုင်ရအောင် အားပေးပါ!</strong><p>နိုင်ငံအမည်ကို Comment ရေးပြီး Gift ပေးပါ။ သင်ရွေးထားတဲ့မြင်းတစ်ကောင်တည်း ရှေ့တိုးပါမယ်။</p><p class="race-hook-example">ဥပမာ — Myanmar 🇲🇲 + 🎁</p><span class="race-hook-tip" id="raceHookTicker">ပထမဆုံး Gift ပေးသူက ပြိုင်ပွဲကို အရှိန်တင်နိုင်ပါတယ်!</span></div>iv>
 <div id="woodPlaque" aria-label="Laser Drawing Area">
 
 <img id="laserPhoto" alt="Viewer portrait engraving"><div id="viewerLaserGallery" aria-live="polite"></div><div id="burnLayer" aria-hidden="true"></div></div><div id="laserSparks" aria-hidden="true"></div><div id="laserSmoke" aria-hidden="true"></div><div id="laserScanLine"></div>
@@ -1758,6 +1768,23 @@ function resetAseanRace(){
 
 
 let raceRunning=false,raceSeconds=60,raceClock=null,raceCountdownClock=null,raceAutoEnabled=true,raceNextRound=null,raceGiftTotal=0,raceCommentTotal=0;
+const raceHookPrompts=[
+ "ပထမဆုံး Gift ပေးသူက ပြိုင်ပွဲကို အရှိန်တင်နိုင်ပါတယ်!",
+ "သင့်နိုင်ငံမြင်းကို Comment ရေးပြီး ရွေးချယ်လိုက်ပါ!",
+ "မြင်းတစ်ကောင်ချင်းစီက Gift ရမှသာ ရှေ့တိုးပါမယ်!",
+ "ဘယ်နိုင်ငံက ပန်းဝင်မလဲ? ကိုယ့်မြင်းကို အားပေးလိုက်ပါ!"
+];
+let raceHookPromptIndex=0;
+setInterval(()=>{
+ const el=document.getElementById("raceHookTicker");
+ if(!el)return;
+ el.style.opacity="0";
+ setTimeout(()=>{
+  raceHookPromptIndex=(raceHookPromptIndex+1)%raceHookPrompts.length;
+  el.textContent=raceHookPrompts[raceHookPromptIndex];
+  el.style.opacity="1";
+ },220);
+},6500);
 function announceRace(text){if(typeof speakText==="function")speakText(text);}
 function finishAseanRace(forcedWinner){
  if(!raceRunning)return;raceRunning=false;if(raceClock){clearInterval(raceClock);raceClock=null;}
