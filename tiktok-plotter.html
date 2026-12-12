@@ -193,7 +193,34 @@
       <div class="gift-tile"><span class="gift-emoji">🌌</span><span class="gift-name">Universe</span></div>
     </div>
   </aside>
-  <div id="canvas-wrap"></div>
+  <div id="canvas-wrap">
+    <svg id="machine-fallback" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Laser engraving machine">
+      <defs>
+        <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#9a6236"/><stop offset="1" stop-color="#422516"/></linearGradient>
+        <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f4f7fa"/><stop offset=".45" stop-color="#8d9aa5"/><stop offset="1" stop-color="#35424d"/></linearGradient>
+        <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffef5"/><stop offset="1" stop-color="#d9d4c5"/></linearGradient>
+        <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+      </defs>
+      <ellipse cx="600" cy="690" rx="390" ry="40" fill="#233746" opacity=".25" filter="url(#shadow)"/>
+      <path d="M350 470 L315 720 L365 720 L415 470 M785 470 L835 720 L885 720 L850 470" fill="#37434c" stroke="#18232b" stroke-width="12"/>
+      <path d="M360 565 L820 565 M340 665 L860 665" stroke="#65737d" stroke-width="18"/>
+      <path d="M300 420 L900 420 L850 505 L350 505 Z" fill="url(#wood)" stroke="#392313" stroke-width="10"/>
+      <path d="M365 405 L835 405 L800 445 L400 445 Z" fill="#292f34" stroke="#111820" stroke-width="9"/>
+      <path d="M410 395 L790 395 L770 420 L430 420 Z" fill="url(#paper)" stroke="#b9b5aa" stroke-width="4"/>
+      <path d="M470 418 L730 418 L750 615 L450 615 Z" fill="url(#paper)" stroke="#c9c3b7" stroke-width="5"/>
+      <circle cx="600" cy="510" r="76" fill="none" stroke="#c8c1b3" stroke-width="4"/>
+      <path d="M555 555 Q570 490 600 485 Q630 490 645 555 M565 520 Q600 465 635 520" fill="none" stroke="#a7a092" stroke-width="7" opacity=".7"/>
+      <path d="M320 170 L880 170 L850 205 L350 205 Z" fill="url(#steel)" stroke="#26323b" stroke-width="9"/>
+      <path d="M360 190 L390 420 L425 420 L410 190 M790 190 L775 420 L810 420 L840 190" fill="url(#steel)" stroke="#26323b" stroke-width="8"/>
+      <path d="M395 220 L805 220" stroke="#303c46" stroke-width="20"/>
+      <path d="M560 202 L640 202 L650 290 L550 290 Z" fill="#222b32" stroke="#111820" stroke-width="8"/>
+      <path d="M575 285 L625 285 L615 335 L585 335 Z" fill="#515d67" stroke="#202a32" stroke-width="6"/>
+      <path d="M600 330 L600 405" stroke="#ff382d" stroke-width="5" opacity=".9"/>
+      <circle cx="600" cy="408" r="10" fill="#ff3328"/>
+      <path d="M340 170 L340 130 L860 130 L860 170" fill="none" stroke="#52616d" stroke-width="15"/>
+      <text x="600" y="765" text-anchor="middle" fill="#243747" font-size="27" font-weight="700">LASER ENGRAVING MACHINE</text>
+    </svg>
+  </div>
   <div class="draw-prompt">💬 ကော့မက်ရေးပြီး 🎁 လက်ဆောင်ပေးရင် သင့်ပုံကို ဆွဲပေးမယ်</div>
   <audio id="bgMusicPlayer" loop preload="auto"></audio>
 
