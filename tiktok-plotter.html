@@ -483,15 +483,17 @@
     const lookTarget = new THREE.Vector3(0, -0.38, 1.35);
 
     function applyCameraFraming() {
+      // Pull the camera back and aim lower so the entire wooden table,
+      // all four legs, cross-braces and feet remain inside the iPad/phone view.
       const aspect = window.innerWidth / window.innerHeight;
       if (aspect < 0.72) {
-        camera.fov = 52;
-        camera.position.set(0, 6.25, 7.65);
-        lookTarget.set(0, -0.35, 1.45);
+        camera.fov = 60;
+        camera.position.set(0, 7.25, 9.25);
+        lookTarget.set(0, -0.78, 1.25);
       } else {
-        camera.fov = 44;
-        camera.position.set(0, 5.25, 6.45);
-        lookTarget.set(0, -0.45, 1.35);
+        camera.fov = 52;
+        camera.position.set(0, 6.35, 8.35);
+        lookTarget.set(0, -0.82, 1.15);
       }
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
