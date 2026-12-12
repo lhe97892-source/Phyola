@@ -97,6 +97,7 @@
     }
 
     #btnAuto { display:none !important; }
+    .draw-prompt { display:none !important; }
     .badge {
       font-size: 11px;
       font-weight: 700;
@@ -167,6 +168,7 @@
     <span id="wsBadge" class="badge">Disconnected</span>
     <button class="b-hide" id="btnHideHud" title="Hide buttons while going live (Shortcut: H)">Hide HUD</button>
     <button class="b-snd" id="btnSound">Laser On</button>
+    <button class="b-vip" id="btnAiVoice" aria-pressed="true">AI Voice On</button>
     <button class="b-mus off" id="btnMusic">Music Off</button>
     <button class="b-vol" id="btnVolDown">Vol -</button>
     <span id="volLabel" class="vol-label">60%</span>
@@ -1388,6 +1390,44 @@
       return null;
     }
 
+    // Burmese LIVE welcome + comment reader (uses the device's available speech voices).
+    const btnAiVoice = document.getElementById("btnAiVoice");
+    let aiVoiceEnabled = true;
+    let speechQueue = [];
+    let speechBusy = false;
+    function speakLiveText(message) {
+      if (!aiVoiceEnabled || !("speechSynthesis" in window)) return;
+      const clean = String(message || "").replace(/https?:\\/\\/\\S+/g, "").trim();
+      if (!clean) return;
+      speechQueue.push(clean.slice(0, 240));
+      if (speechQueue.length > 8) speechQueue.shift();
+      if (speechBusy) return;
+      const speakNext = () => {
+        if (!aiVoiceEnabled || !speechQueue.length) { speechBusy = false; return; }
+        speechBusy = true;
+        const utterance = new SpeechSynthesisUtterance(speechQueue.shift());
+        utterance.lang = "my-MM";
+        utterance.rate = 0.92;
+        utterance.pitch = 1.03;
+        const voices = window.speechSynthesis.getVoices();
+        const burmeseVoice = voices.find(v => /^my(-|_)/i.test(v.lang));
+        if (burmeseVoice) utterance.voice = burmeseVoice;
+        utterance.onend = utterance.onerror = () => { speechBusy = false; speakNext(); };
+        window.speechSynthesis.speak(utterance);
+      };
+      speakNext();
+    }
+    btnAiVoice.addEventListener("click", () => {
+      aiVoiceEnabled = !aiVoiceEnabled;
+      btnAiVoice.textContent = aiVoiceEnabled ? "AI Voice On" : "AI Voice Off";
+      btnAiVoice.setAttribute("aria-pressed", String(aiVoiceEnabled));
+      if (!aiVoiceEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        speechQueue = [];
+        speechBusy = false;
+      }
+    });
+
     const wsBadge = document.getElementById("wsBadge");
     const recentCommenters = new Map();
     const joinedViewerIds = new Set();
@@ -1450,6 +1490,7 @@
               diamonds: 0,
               source: "viewer-join"
             });
+            speakLiveText("မင်္ဂလာပါ " + viewerName + " ရေ။ StreamHub Mya LIVE မှ ကြိုဆိုပါတယ်။");
             wsBadge.textContent = "Viewer ဝင်လာသည် — @" + viewerName + " ပုံဆွဲနေသည်";
             wsBadge.classList.add("ok");
             return;
@@ -1465,6 +1506,7 @@
           const accountName = String(eventUser.uniqueId || eventUser.username || eventUser.nickname || eventUser.user || d.uniqueId || d.nickname || "").replace(/^@+/, "").trim();
           const accountKey = accountName.toLowerCase();
           if (kind.includes("comment") || kind.includes("chat") || kind === "comment" || kind === "chat") {
+            const commentText = String(payload.comment || payload.text || payload.content || d.comment || d.text || "").trim();
             if (accountKey) {
               recentCommenters.set(accountKey, {
                 name: "@" + accountName,
@@ -1472,6 +1514,7 @@
                 at: Date.now()
               });
             }
+            if (commentText) speakLiveText(accountName + " ပြောပါတယ်။ " + commentText);
             return;
           }
           const giftItem = extractGiftPayload(d);
