@@ -214,7 +214,7 @@
     let idlePortraitIndex = 0;
     let pausedIdleJob = null;
     let idleStartTimer = null;
-    let idleEnabled = false;
+    let idleEnabled = true;
 
     // HUD Hide / Show Controller
     const btnHideHud = document.getElementById("btnHideHud");
@@ -1655,8 +1655,11 @@
     }
 
     connectWS(currentTarget);
-    // Start with a blank sheet. No viewer means absolutely no drawing.
+    // Start an automatic sample engraving while waiting for viewers.
+    // When a viewer joins, their portrait is queued ahead of the sample.
     resetAll();
+    idleEnabled = true;
+    setTimeout(() => startNextIdlePortrait(), 1500);
     requestAnimationFrame(animate);
   </script>
 </body>
