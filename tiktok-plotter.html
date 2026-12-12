@@ -237,6 +237,104 @@
   <div class="draw-prompt">💬 ကော့မက်ရေးပြီး 🎁 လက်ဆောင်ပေးရင် သင့်ပုံကို ဆွဲပေးမယ်</div>
   <audio id="bgMusicPlayer" loop preload="auto"></audio>
 
+  <script>
+    // Touch-safe fallback controls. These remain available if Safari cannot load Three.js.
+    window.__plotterModuleReady = false;
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const badge = $("wsBadge");
+      let volume = 0.6;
+      let socket = null;
+      let musicUrl = null;
+      let voiceOn = true;
+      const audio = $("bgMusicPlayer");
+      const input = $("mediaFileInput");
+      const showStatus = (msg, ok = false) => {
+        if (!badge) return;
+        badge.textContent = msg;
+        badge.classList.toggle("ok", ok);
+      };
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest("button");
+        if (!button || window.__plotterModuleReady) return;
+        const id = button.id;
+        if (!id) return;
+        if (id === "btnHideHud") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          document.body.classList.add("hud-hidden");
+        } else if (id === "btnShowHud") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          document.body.classList.remove("hud-hidden");
+        } else if (id === "btnVolDown" || id === "btnVolUp") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          volume = Math.max(0, Math.min(1, volume + (id === "btnVolUp" ? 0.1 : -0.1)));
+          audio.volume = volume;
+          $("volLabel").textContent = Math.round(volume * 100) + "%";
+        } else if (id === "btnPickMedia" || (id === "btnMusic" && !audio.src)) {
+          event.preventDefault(); event.stopImmediatePropagation(); input.click();
+        } else if (id === "btnMusic") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          if (audio.paused) audio.play().catch(() => showStatus("Music ဖွင့်မရပါ"));
+          else audio.pause();
+          button.textContent = audio.paused ? "Music Off" : "Music On";
+        } else if (id === "btnSound") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          button.textContent = button.textContent === "Laser On" ? "Laser Muted" : "Laser On";
+          showStatus("3D စနစ် မတက်သေးပါ — Laser အသံခလုတ်ကို ပြောင်းထားသည်");
+        } else if (id === "btnAiVoice") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          voiceOn = !voiceOn;
+          button.textContent = voiceOn ? "AI Voice On" : "AI Voice Off";
+          button.setAttribute("aria-pressed", String(voiceOn));
+          if (!voiceOn && window.speechSynthesis) window.speechSynthesis.cancel();
+          if (voiceOn && window.speechSynthesis) {
+            const u = new SpeechSynthesisUtterance("မင်္ဂလာပါ StreamHub Mya");
+            u.lang = "my-MM"; speechSynthesis.speak(u);
+          }
+        } else if (id === "btnReset" || id === "btnAuto") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          showStatus("3D စနစ် မတက်သေးပါ — စာမျက်နှာကို ပြန်ဖွင့်ပါ");
+        } else if (id === "btnConnectLive") {
+          event.preventDefault(); event.stopImmediatePropagation();
+          const raw = $("liveLinkInput").value.trim();
+          const match = raw.match(/tiktok\.com\/@([A-Za-z0-9._]+)/i);
+          const username = (match ? match[1] : raw.replace(/^@+/, "").split(/[/?#]/)[0]).trim();
+          if (!username) { showStatus("TikTok username ထည့်ပါ"); return; }
+          button.disabled = true; showStatus("Connecting @" + username + "...");
+          try {
+            const response = await fetch("/connect", {
+              method: "POST", credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.error || "HTTP " + response.status);
+            showStatus("Bridge ချိတ်ပြီးပါပြီ — 3D စနစ် မတက်သေးပါ", true);
+            if (socket) socket.close();
+            socket = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+            socket.onmessage = (e) => {
+              try {
+                const d = JSON.parse(e.data);
+                if (d.type === "status") showStatus(d.connected ? "TikTok LIVE Connected" : "Waiting for LIVE", !!d.connected);
+              } catch (_) {}
+            };
+            socket.onerror = () => showStatus("WebSocket ချိတ်မရပါ");
+          } catch (error) {
+            showStatus("Connect failed: " + error.message);
+          } finally { button.disabled = false; }
+        }
+      }, true);
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (musicUrl) URL.revokeObjectURL(musicUrl);
+        musicUrl = URL.createObjectURL(file);
+        audio.src = musicUrl; audio.loop = true; audio.volume = volume;
+        audio.play().then(() => $("btnMusic").textContent = "Music On")
+          .catch(() => showStatus("ရွေးထားသော သီချင်းကို ဖွင့်မရပါ"));
+      });
+    })();
+  </script>
   <script type="module">
     import * as THREE from "three";
 
@@ -1746,6 +1844,7 @@
     idleEnabled = true;
     setTimeout(() => startNextIdlePortrait(), 1500);
     requestAnimationFrame(animate);
+    window.__plotterModuleReady = true;
   </script>
 </body>
 </html>
