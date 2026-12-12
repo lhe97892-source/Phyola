@@ -1390,6 +1390,7 @@
 
     const wsBadge = document.getElementById("wsBadge");
     const recentCommenters = new Map();
+    const joinedViewerIds = new Set();
     const liveLinkInput = document.getElementById("liveLinkInput");
     const btnConnectLive = document.getElementById("btnConnectLive");
 
@@ -1430,7 +1431,27 @@
           const d = JSON.parse(ev.data);
           if (d.type === "reset") { resetAll(); return; }
           if (d.type === "member") {
-            // A viewer joining alone must never start a drawing.
+            // Draw the viewer's real TikTok profile photo as soon as they join.
+            const viewerName = String(
+              d.username || d.uniqueId || d.nickname || "TikTok Viewer"
+            ).replace(/^@+/, "").trim();
+            const viewerKey = viewerName.toLowerCase();
+            if (!viewerKey || joinedViewerIds.has(viewerKey)) return;
+            joinedViewerIds.add(viewerKey);
+            if (joinedViewerIds.size > 1000) {
+              joinedViewerIds.delete(joinedViewerIds.values().next().value);
+            }
+            const avatarUrl = String(
+              d.avatarUrl || d.profilePictureUrl || d.avatar || ""
+            );
+            enqueuePrint({
+              name: "@" + viewerName,
+              avatarUrl,
+              diamonds: 0,
+              source: "viewer-join"
+            });
+            wsBadge.textContent = "Viewer ဝင်လာသည် — @" + viewerName + " ပုံဆွဲနေသည်";
+            wsBadge.classList.add("ok");
             return;
           }
           if (d.type === "status") {
