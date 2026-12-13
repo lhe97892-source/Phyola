@@ -827,18 +827,28 @@ connection.on(WebcastEvent.SOCIAL, (event) => {
 connection.on(WebcastEvent.CHAT, (event) => {
   console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
 
+  const user = event?.user || event?.data?.user || event?.commenter || {};
   const commentText = String(
-    event?.comment || event?.content || ''
+    event?.comment || event?.content || event?.text ||
+    event?.data?.comment || event?.data?.content || ''
   ).trim();
 
-  if (!commentText) return;
+  if (!commentText) {
+    console.log('TIKTOK CHAT EVENT IGNORED: no comment text field found');
+    return;
+  }
 
+  const username = String(
+    user?.uniqueId || user?.unique_id || user?.displayId ||
+    user?.username || user?.userId || 'Viewer'
+  ).replace(/^@/, '').trim();
+
+  console.log('TIKTOK COMMENT FORWARDING:', username, commentText.slice(0, 160));
   broadcast({
     type: 'comment',
-    username: event?.user?.uniqueId ||
-      event?.user?.displayId || 'Viewer',
-    nickname: event?.user?.nickname || 'Viewer',
-    avatarUrl: getAvatarUrl(event?.user || {}, event),
+    username,
+    nickname: user?.nickname || username || 'Viewer',
+    avatarUrl: getAvatarUrl(user, event),
     text: commentText,
     timestamp: Date.now()
   });
