@@ -405,6 +405,18 @@ app.get('/', (_req, res) => {
     '<!doctype html><html lang="my"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamHub Mya</title><body style="font-family:system-ui;background:#10131b;color:white;padding:30px;text-align:center"><h2>🌙 StreamHub Mya</h2><p>အကောင့်ဝင်ရန် အောက်ကခလုတ်ကို နှိပ်ပါ</p><a href="/login" style="display:inline-block;padding:14px 24px;background:#647cff;color:white;border-radius:10px;text-decoration:none;font-weight:bold">Login ဝင်ရန်</a></body></html>'
   );
 });
+
+app.get(['/dog-motion', '/dog-motion/'], requireLogin, async (_req, res) => {
+  try {
+    const page = await fetch('https://raw.githubusercontent.com/lhe97892-source/stream-hub/main/dog-motion.html');
+    if (!page.ok) throw new Error('Dog page could not be loaded');
+    res.type('html').send(await page.text());
+  } catch (error) {
+    console.error('Dog page error:', error);
+    res.status(502).send('ခွေး AI စာမျက်နှာ ဖွင့်မရပါ။ ခဏနေ ပြန်ကြိုးစားပါ။');
+  }
+});
+
 app.get('/bridge', requireLogin, (_req, res) => {
   res.type('html').send(dashboard);
 });
