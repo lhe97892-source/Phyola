@@ -425,6 +425,10 @@ app.get(['/laser', '/laser/'], requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'laser-live.html'));
 });
 
+app.get(['/dog-live', '/dog-live/'], requireLogin, (_req, res) => {
+  res.sendFile(join(__dirname, 'dog-live.html'));
+});
+
 app.get(['/tiktok-plotter', '/tiktok-plotter/'], requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'tiktok-plotter.html'));
 });
