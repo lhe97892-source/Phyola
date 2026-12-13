@@ -150,7 +150,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const canvas=document.getElementById('dog3d');
 const status=document.getElementById('status'), mood=document.getElementById('dogMood');
-let mixer=null, actions={}, active=null, model=null, ready=false;
+let mixer=null, actions={}, active=null, model=null, ready=false, fallbackMotion=false, motionMode='Idle', motionClock=0, baseY=0, baseScale=1;
 const scene=new THREE.Scene();
 scene.background=null;
 const camera=new THREE.PerspectiveCamera(32,1,0.01,100);
@@ -173,7 +173,7 @@ function playClip(name){
  if(active)active.fadeOut(.22);
  active=next;
 }
-window.dog3dPlay=(name)=>{if(!ready)return;const aliases={Bark:'Bark',Excited:'Trot',Greeting:'Sit',Idle:'Idle'};playClip(aliases[name]||name||'Idle')};
+window.dog3dPlay=(name)=>{const aliases={Bark:'Bark',Excited:'Trot',Greeting:'Sit',Idle:'Idle'};motionMode=aliases[name]||name||'Idle';if(ready)playClip(motionMode)};
 const loader=new GLTFLoader();
 function installModel(gltf,animated){
  model=gltf.scene;
@@ -181,17 +181,18 @@ function installModel(gltf,animated){
  const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
  model.position.sub(center);model.position.y-=box.min.y-center.y;
  const scale=1.65/Math.max(size.x,size.y,size.z);model.scale.setScalar(scale);
- scene.add(model);
+ scene.add(model);baseY=model.position.y;baseScale=model.scale.x;
  if(animated&&gltf.animations&&gltf.animations.length){
+   fallbackMotion=false;
    mixer=new THREE.AnimationMixer(model);
    for(const clip of gltf.animations)actions[clip.name]=mixer.clipAction(clip);
    ready=true;playClip(actions.Idle?'Idle':gltf.animations[0].name);
    mood.textContent='Animation ပါသော 3D ခွေးလေး အဆင်သင့်ပါပြီ။';
    status.textContent='Rigged 3D dog loaded · '+gltf.animations.map(c=>c.name).join(' / ');
  }else{
-   ready=false;
-   mood.textContent='3D ခွေးပုံ အဆင်သင့်ပါပြီ။ ဒီအရန်မော်ဒယ်မှာ မျက်နှာနဲ့ ခြေလက် Animation မပါသေးပါ။';
-   status.textContent='အရန် 3D မော်ဒယ် ဖွင့်ပြီးပါပြီ။ Animation မော်ဒယ် URL ကို မရနိုင်သေးပါ။';
+   ready=false;fallbackMotion=true;motionMode='Idle';
+   mood.textContent='3D ခွေးပုံ အဆင်သင့်ပါပြီ။ အရန်မော်ဒယ်ကိုယ်ထည် လှုပ်ရှားမှု ဖွင့်ထားသည်။';
+   status.textContent='အရန် 3D မော်ဒယ် ဖွင့်ပြီးပါပြီ။ ကိုယ်ထည်လှုပ်ရှားမှု အသုံးပြုနေသည်။';
  }
 }
 loader.load('https://vinish-models.pages.dev/dogs/siberian-husky.glb',gltf=>installModel(gltf,true),xhr=>{
@@ -206,7 +207,7 @@ loader.load('https://vinish-models.pages.dev/dogs/siberian-husky.glb',gltf=>inst
  );
 });
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);controls.update();renderer.render(scene,camera)}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);motionClock+=dt;if(mixer)mixer.update(dt);if(model&&fallbackMotion){const t=motionClock;const speed=motionMode==='Trot'||motionMode==='Run'?7:motionMode==='Bark'?5:motionMode==='Sit'?1.5:1.8;const amount=motionMode==='Idle'?.012:motionMode==='Sit'?.018:.035;model.position.y=baseY+Math.abs(Math.sin(t*speed))*(motionMode==='Idle'?.008:amount);model.rotation.y=Math.sin(t*(motionMode==='Idle'?.55:2.2))*(motionMode==='Idle'?.045:.13);model.rotation.z=Math.sin(t*speed*.5)*(motionMode==='Idle'?.012:.035);const breathe=1+Math.sin(t*2.1)*.008;model.scale.setScalar(baseScale*breathe)}controls.update();renderer.render(scene,camera)}
 frame();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize()});
 </script>
