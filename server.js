@@ -377,7 +377,8 @@ async function auth(mode){
    message.textContent=data.error || 'မအောင်မြင်ပါ';
    return;
   }
-  location.href='/studio/'+(tiktokUsername?'?tiktok='+encodeURIComponent(tiktokUsername):'');
+  const nextPath=new URLSearchParams(location.search).get('next');
+  location.href=nextPath==='/dog-motion' ? '/dog-motion' : '/studio/'+(tiktokUsername?'?tiktok='+encodeURIComponent(tiktokUsername):'');
  }catch(error){
   message.textContent='အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပါ';
  }
@@ -406,7 +407,17 @@ app.get('/', (_req, res) => {
   );
 });
 
-app.get(['/dog-motion', '/dog-motion/'], requireLogin, async (_req, res) => {
+app.get(['/dog-motion', '/dog-motion/'], async (req, res) => {
+  const cookieHeader = req.headers.cookie || '';
+  const token = cookieHeader.split(';').map(part => part.trim())
+    .find(part => part.startsWith('streamhub_session='))
+    ?.slice('streamhub_session='.length);
+  try {
+    if (!token || !process.env.SESSION_SECRET) throw new Error('Login required');
+    jwt.verify(token, process.env.SESSION_SECRET);
+  } catch {
+    return res.redirect('/login?next=%2Fdog-motion');
+  }
   try {
     const page = await fetch('https://raw.githubusercontent.com/lhe97892-source/stream-hub/main/dog-motion.html');
     if (!page.ok) throw new Error('Dog page could not be loaded');
