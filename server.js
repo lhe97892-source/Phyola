@@ -419,7 +419,7 @@ app.get(['/dog-motion', '/dog-motion/'], async (req, res) => {
     return res.redirect('/login?next=%2Fdog-motion');
   }
   try {
-    const page = await fetch('https://raw.githubusercontent.com/lhe97892-source/stream-hub/main/dog-motion.html');
+    const page = await fetch('https://raw.githubusercontent.com/lhe97892-source/stream-hub/main/dog-motion-app.html');
     if (!page.ok) throw new Error('Dog page could not be loaded');
     res.type('html').send(await page.text());
   } catch (error) {
