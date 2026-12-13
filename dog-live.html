@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d18">
 <title>StreamHub Mya · AI Dog LIVE</title>
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090d18;color:#f7f8ff;font-family:system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
@@ -59,21 +58,18 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 @keyframes blink{0%,42%,46%,100%{transform:scaleY(0)}44%{transform:scaleY(1)}}
 @keyframes earLeft{0%,100%{transform:rotate(0)}45%{transform:rotate(-2deg)}}
 @keyframes earRight{0%,100%{transform:rotate(0)}55%{transform:rotate(2deg)}}
-.dog-mouth{display:none}
+.dog-mouth{display:block;left:47%;top:55%;width:7%;height:2.8%;min-width:18px;opacity:0;transform:scaleY(.12);background:#2b171b;border-radius:45% 45% 55% 55%;box-shadow:0 1px 2px #0009;z-index:12}.dog-mouth:after{content:"";position:absolute;left:24%;right:24%;bottom:-48%;height:70%;background:#e87996;border-radius:0 0 50% 50%;opacity:0}.dog-wrap.talking .dog-mouth{opacity:.92;animation:dogLip .19s ease-in-out infinite alternate}.dog-wrap.talking .dog-mouth:after{opacity:1;animation:dogTongue .2s ease-in-out infinite alternate}
 
 @keyframes dogLip{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
 @keyframes dogTongue{from{transform:scaleY(.15)}to{transform:scaleY(.75)}}
 
-.dog3d{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:#ffffff;--progress-bar-height:2px;}
-.dog-wrap{overflow:visible}
+.dog-wrap{overflow:visible}.dog{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;animation:dogLife 5.2s ease-in-out infinite;will-change:transform}.dog-wrap.talking .dog{animation:talkBob .5s ease-in-out infinite}
 </style></head>
 <body><main>
 <div class="top"><div><h1>🐕 StreamHub Mya · AI Dog LIVE</h1><div class="sub">ဓာတ်ပုံအစစ်ပုံစံ အမွေးရှည်အဖြူရောင်ခွေး</div></div><span class="pill" id="liveState">DEMO / Offline</span></div>
 <section class="stage"><div class="scene"></div><div class="window"></div><div class="floor"></div><div class="bed"></div>
 <div class="toplabel"><span class="pill">🐾 AI DOG SHOW</span><span class="pill" id="viewerCount">👁 0 viewers · live data only</span></div>
-<div class="dog-wrap" id="dogWrap"><model-viewer id="dog3d" class="dog3d" src="https://vinish-models.pages.dev/dogs/siberian-husky.glb" alt="လှုပ်ရှားနိုင်သော အဖြူမီးခိုးရောင် အမွေးထူခွေး 3D" camera-controls touch-action="pan-y" camera-orbit="0deg 75deg 2.5m" camera-target="0m 0.32m 0m" field-of-view="30deg" autoplay animation-name="Idle" loop interaction-prompt="none" shadow-intensity="0.8"></model-viewer>
-<img id="dog" class="dog" src="/dog-bedroom.gif" alt="ခွေးပုံ အစားထိုး" style="display:none" loading="eager" onerror="this.style.display='none'">
-<div id="dogLoadError" style="display:none;position:absolute;inset:auto 0 0;background:#7a1420;color:white;padding:8px;text-align:center;border-radius:8px">3D ခွေးမော်ဒယ် မတင်နိုင်ပါ။ ချိတ်ဆက်မှုကို စစ်ပါ။</div></div></div>
+<div class="dog-wrap" id="dogWrap"><img id="dog" class="dog" src="/dog-bedroom.gif" alt="အမွေးရှည် အဖြူရောင်ခွေး" loading="eager"><div class="dog-mouth" aria-hidden="true"></div></div></div>
 <div class="caption"><div id="dogName">ရွှေဝါ 🐕</div><div id="dogMood">မင်္ဂလာပါ။ ကျွန်တော်က StreamHub ရဲ့ AI ခွေးလေးပါ။</div></div>
 </section>
 <section class="controls">
@@ -90,9 +86,7 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const dog3d=$('dog3d');let currentDogClip='Idle';
-function setDogAnimation(name){if(!dog3d||!dog3d.loaded)return;const clips=dog3d.availableAnimations||[];const target=clips.includes(name)?name:(clips.includes('Idle')?'Idle':clips[0]);if(!target||target===currentDogClip)return;currentDogClip=target;dog3d.animationName=target;dog3d.loop=true;dog3d.play();}
-if(dog3d){dog3d.addEventListener('load',()=>{const clips=dog3d.availableAnimations||[];currentDogClip='';setDogAnimation(clips.includes('Idle')?'Idle':clips[0]);$('dogMood').textContent='3D ခွေးလေး အသင့်ဖြစ်ပါပြီ။';});dog3d.addEventListener('error',()=>{$('dogLoadError').style.display='block';$('dog').style.display='block';dog3d.style.display='none';$('status').textContent='3D မော်ဒယ် မတင်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပါ။';});}
+function setDogAnimation(name){/* ဓာတ်ပုံပေါ်တွင် CSS လှုပ်ရှားမှုကို အသုံးပြုသည် */}
 let ws=null,muted=false,queue=[],busy=false,demoTimer=null,viewerSet=new Set(),connected=false;
 const breeds={golden:{name:'ရွှေဝါ',kind:'ခွေး'},samoyed:{name:'နှင်းဖြူ',kind:'ခွေး'},shiba:{name:'ချီချီ',kind:'ခွေး'},cat:{name:'မီးမီး',kind:'ကြောင်'},rabbit:{name:'ဖြူဖြူ',kind:'ယုန်'},parrot:{name:'စိမ်းစိမ်း',kind:'ကြက်တူရွေး'},lion:{name:'ဘုရင်',kind:'ခြင်္သေ့'},fox:{name:'နီနီ',kind:'မြေခွေး'}};
 function setDog(){const b=breeds[$('breed').value];$('name').value=$('breed').value==='samoyed'?'နှင်းဖြူ':b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='ဟယ်လို… ကျွန်တော်က '+b.kind+' ချစ်စရာလေးပါနော်။ ဝုတ် ဝုတ်!'}
