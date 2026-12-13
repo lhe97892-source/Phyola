@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d18">
 <title>StreamHub Mya · 3D AI Dog LIVE</title>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090d18;color:#f7f8ff;font-family:system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
@@ -18,8 +18,8 @@ h1{font-size:20px;margin:0;color:#b8c9ff}.sub{font-size:12px;color:#9ba8c4}
 .floor{position:absolute;bottom:0;left:0;right:0;height:28%;background:repeating-linear-gradient(90deg,#79543d 0 3px,#93694c 4px 85px);box-shadow:inset 0 20px 35px #4b2b1c55}.bed{position:absolute;left:5%;right:5%;bottom:13%;height:27%;border-radius:22px 22px 12px 12px;background:linear-gradient(180deg,#f8f4ef 0 18%,#b9c8d8 19% 70%,#7f94aa 71%);box-shadow:0 18px 22px #33251d88;z-index:1}.bed:before{content:"";position:absolute;left:-2%;right:-2%;top:-12%;height:24%;border-radius:18px;background:#f7f4ee;box-shadow:0 5px 12px #0002}
 .dog-wrap{position:absolute;left:2%;right:2%;bottom:22%;height:64%;display:flex;align-items:flex-end;justify-content:center;z-index:5;pointer-events:none;animation:idle 2.6s ease-in-out infinite}
 .dog{display:block;flex:none;width:100%;max-width:none;height:100%;min-height:0;object-fit:contain;object-position:center bottom;border-radius:18px;filter:drop-shadow(0 14px 12px #0008);transform-origin:50% 88%;animation:dogLife 5.2s ease-in-out infinite;will-change:transform}.dog-wrap.excited .dog{animation:excited .38s ease-in-out 5}.dog-wrap.greeting .dog{animation:greet 1.1s ease-in-out 2}.dog-wrap.talking .dog{animation:talkBob .32s ease-in-out infinite}
-model-viewer.dog3d{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:#9fb7ff;filter:drop-shadow(0 16px 14px #0008);transform-origin:50% 85%;animation:dogLife 5.2s ease-in-out infinite}
-.dog-wrap.excited model-viewer{animation:excited .38s ease-in-out 5}.dog-wrap.greeting model-viewer{animation:greet 1.1s ease-in-out 2}.dog-wrap.talking model-viewer{animation:talkBob .5s ease-in-out infinite}
+.dog3d-canvas{display:block;width:100%;height:100%;background:transparent;filter:drop-shadow(0 16px 14px #0008);touch-action:pan-y}
+.dog-wrap.excited .dog3d-canvas{animation:excited .38s ease-in-out 5}.dog-wrap.greeting .dog3d-canvas{animation:greet 1.1s ease-in-out 2}.dog-wrap.talking .dog3d-canvas{animation:talkBob .5s ease-in-out infinite}
 .model-hint{position:absolute;z-index:10;left:50%;bottom:6%;transform:translateX(-50%);font-size:10px;color:#eaf0ff;background:#07111dbb;padding:5px 9px;border-radius:20px;white-space:nowrap}
 .dog-mouth{position:absolute;left:34%;top:48%;width:8%;height:2.2%;min-width:15px;border-radius:50% 50% 45% 45%;background:#281a1b;opacity:0;transform:scaleY(.18);transform-origin:center top;z-index:8;pointer-events:none;box-shadow:0 1px 2px #0008}
 .dog-mouth:after{content:"";position:absolute;left:25%;right:25%;bottom:-45%;height:65%;border-radius:0 0 50% 50%;background:#ed7894;opacity:0}
@@ -73,11 +73,11 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 <div class="top"><div><h1>🐕 StreamHub Mya · AI Dog LIVE</h1><div class="sub">ဓာတ်ပုံအစစ်ပုံစံ အမွေးရှည်အဖြူရောင်ခွေး</div></div><span class="pill" id="liveState">DEMO / Offline</span></div>
 <section class="stage"><div class="scene"></div><div class="window"></div><div class="floor"></div><div class="bed"></div>
 <div class="toplabel"><span class="pill">🐾 AI DOG SHOW</span><span class="pill" id="viewerCount">👁 0 viewers · live data only</span></div>
-<div class="dog-wrap" id="dogWrap"><model-viewer id="dog3d" class="dog3d" src="https://cdn.mint.gg/owned-artifacts/2bf23fb90e7ca0ab65fff04221f97dfc3ab9f081d426e1554bfb375770f0834f" alt="အမွေးရှည် အဖြူရောင် Samoyed 3D ခွေး" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1200" rotation-per-second="10deg" interaction-prompt="none" shadow-intensity="1.2" exposure="1.05" camera-orbit="0deg 72deg 3.4m" min-camera-orbit="auto auto 2.4m" max-camera-orbit="auto auto 5m" loading="eager" reveal="auto"></model-viewer><div class="model-hint">လက်ချောင်းနဲ့ ဆွဲပြီး 3D ခွေးကို လှည့်ကြည့်နိုင်ပါတယ်</div></div></div>
+<div class="dog-wrap" id="dogWrap"><canvas id="dog3d" class="dog3d-canvas" aria-label="Rigged animated Siberian Husky 3D dog"></canvas><div class="model-hint">လက်ချောင်းနဲ့ ဆွဲပြီး 3D ခွေးကို လှည့်ကြည့်နိုင်ပါတယ်</div></div></div>
 <div class="caption"><div id="dogName">ရွှေဝါ 🐕</div><div id="dogMood">မင်္ဂလာပါ။ ကျွန်တော်က StreamHub ရဲ့ AI ခွေးလေးပါ။</div></div>
 </section>
 <section class="controls">
-<div class="grid"><div><label>တိရစ္ဆာန်အမျိုးအစား</label><select id="breed"><option value="samoyed" selected>ခွေး · အဖြူရောင် Samoyed 3D</option></select></div><div><label>တိရစ္ဆာန်နာမည်</label><input id="name" value="နှင်းဖြူ" maxlength="24"></div></div>
+<div class="grid"><div><label>တိရစ္ဆာန်အမျိုးအစား</label><select id="breed"><option value="husky" selected>ခွေး · အမွေးထူ Siberian Husky 3D (Animation ပါ)</option></select></div><div><label>တိရစ္ဆာန်နာမည်</label><input id="name" value="နှင်းဖြူ" maxlength="24"></div></div>
 <div class="grid"><button id="demo">▶ Demo စတင်</button><button class="alt" id="stop">■ ရပ်ရန်</button></div><div class="grid"><button class="alt" id="pet">🐾 ခွေးကို ချစ်ပေးမယ်</button><button class="alt" id="feedDog">🦴 အစာကျွေးမယ်</button></div>
 <label><input type="checkbox" id="autoReply" checked style="width:auto"> Comment တိုင်းကို AI အသံနဲ့ ပြန်ဖြေမယ်</label><br>
 <label><input type="checkbox" id="readComment" checked style="width:auto"> Comment ကို အရင်ဖတ်မယ်</label>
@@ -86,14 +86,14 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 <div class="status" id="status">Bridge ချိတ်ဆက်မှုကို စောင့်နေသည်။ TikTok LIVE မချိတ်ရသေးပါ။</div>
 </section>
 <section class="feedbox"><b>💬 LIVE မှတ်ချက်များ</b><div class="feed" id="feed"></div><p class="note">မှတ်ချက်အစစ်များသည် ချိတ်ဆက်ထားသော TikTok Bridge မှသာ ဝင်လာမည်။ Demo မှတ်ချက်များသည် စမ်းသပ်ရန်သာ ဖြစ်သည်။</p></section>
-<section class="controls"><b>🔗 TikTok LIVE ချိတ်ဆက်ရန်</b><label>LIVE Username (@ မပါဘဲ)</label><input id="username" placeholder="TikTok username"><button id="connect">TikTok LIVE ချိတ်မည်</button><button class="alt" id="disconnectLive">TikTok LIVE ဖြုတ်မည်</button><p class="note">Bridge အကောင့်ဝင်ထားပြီးသားဖြစ်ရမည်။ ယခုမျက်နှာပြင်တွင် CC0 လိုင်စင်ရှိသော 3D Samoyed မော်ဒယ်ကို တင်ထားသည်။ မော်ဒယ်မူရင်းသည် static mesh ဖြစ်ပြီး မျက်လုံး၊ ပါးစပ်၊ ခြေလက်တို့၏ သီးခြား skeletal animation မပါဝင်သေးပါ။ လှည့်ကြည့်ခြင်း၊ အလိုအလျောက်လှည့်ခြင်းနှင့် စကားပြောချိန် ကိုယ်လုံးအနည်းငယ်လှုပ်ခြင်းကို ထည့်ထားသည်။ အသံဖြင့်ပြန်ဖြေခြင်းသည် LIVE စင်ပေါ်တွင်သာ ကြားရမည်၊ TikTok chat ထဲသို့ စာပြန်ပို့ခြင်းမဟုတ်ပါ။</p></section>
+<section class="controls"><b>🔗 TikTok LIVE ချိတ်ဆက်ရန်</b><label>LIVE Username (@ မပါဘဲ)</label><input id="username" placeholder="TikTok username"><button id="connect">TikTok LIVE ချိတ်မည်</button><button class="alt" id="disconnectLive">TikTok LIVE ဖြုတ်မည်</button><p class="note">Bridge အကောင့်ဝင်ထားပြီးသားဖြစ်ရမည်။ ယခုမျက်နှာပြင်တွင် အရိုးစနစ်နှင့် Idle, Walk, Trot, Run, Sit, Bark animation ပါသော Siberian Husky 3D မော်ဒယ်ကို အသုံးပြုထားသည်။ မျက်နှာ/မေးရိုး၊ နား၊ အမြီးနှင့် ခြေလက်တို့တွင် rig ပါဝင်သည်။ မော်ဒယ်ခရက်ဒစ်: “Siberian Husky” by vinish.dev, CC BY 4.0 — https://vinish.dev/free-3d-models/dogs။ အသံဖြင့်ပြန်ဖြေခြင်းသည် LIVE စင်ပေါ်တွင်သာ ကြားရမည်၊ TikTok chat ထဲသို့ စာပြန်ပို့ခြင်းမဟုတ်ပါ။</p></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-function setDogAnimation(name){const mv=$('dog3d');if(!mv)return;mv.dataset.motion=name||'Idle';}
+function setDogAnimation(name){if(window.dog3dPlay)window.dog3dPlay(name||'Idle');}
 let ws=null,muted=false,queue=[],busy=false,demoTimer=null,viewerSet=new Set(),connected=false;
-const breeds={golden:{name:'ရွှေဝါ',kind:'ခွေး'},samoyed:{name:'နှင်းဖြူ',kind:'ခွေး'},shiba:{name:'ချီချီ',kind:'ခွေး'},cat:{name:'မီးမီး',kind:'ကြောင်'},rabbit:{name:'ဖြူဖြူ',kind:'ယုန်'},parrot:{name:'စိမ်းစိမ်း',kind:'ကြက်တူရွေး'},lion:{name:'ဘုရင်',kind:'ခြင်္သေ့'},fox:{name:'နီနီ',kind:'မြေခွေး'}};
-function setDog(){const b=breeds[$('breed').value];$('name').value=$('breed').value==='samoyed'?'နှင်းဖြူ':b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='ဟယ်လို… ကျွန်တော်က '+b.kind+' ချစ်စရာလေးပါနော်။ ဝုတ် ဝုတ်!'}
+const breeds={husky:{name:'နှင်းဖြူ',kind:'ခွေး'}};
+function setDog(){const b=breeds[$('breed').value];$('name').value=$('breed').value==='husky'?'နှင်းဖြူ':b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='ဟယ်လို… ကျွန်တော်က '+b.kind+' ချစ်စရာလေးပါနော်။ ဝုတ် ဝုတ်!'}
 function dogAction(kind,message){const wrap=$('dogWrap');wrap.classList.remove('excited','greeting');void wrap.offsetWidth;wrap.classList.add(kind);$('dogMood').textContent=message;setTimeout(()=>wrap.classList.remove(kind),2600)}
 $('pet').onclick=()=>{dogAction('excited','အရမ်းပျော်ပါတယ်။ ချစ်ပေးလို့ ကျေးဇူးတင်ပါတယ်နော်။');speak('ချစ်ပေးလို့ ကျေးဇူးတင်ပါတယ်နော်။')}
 $('feedDog').onclick=()=>{dogAction('greeting','အစာလေး ကျွေးလို့ ကျေးဇူးပါနော်။ ဝမ်းသာလိုက်တာ။');speak('အစာလေး ကျွေးလို့ ကျေးဇူးပါနော်။')}
@@ -125,7 +125,7 @@ function startLipSync(audio){
       wrap.style.setProperty('--tongue-opacity',energy>.38?Math.min(.85,energy).toFixed(2):'.12');
       lipFrame=requestAnimationFrame(tick);
     };
-    if(lipAudioContext.state==='suspended')lipAudioContext.resume().catch(()=>{});
+    if(lipAudioContext.state==='suspended')lipAudioContext.resume().catch(()=>{});setDogAnimation('Bark');
     lipFrame=requestAnimationFrame(tick);
   }catch(err){setDogAnimation('Bark');animateMouth(90000)}
 }
@@ -134,11 +134,8 @@ let mouthTimer=null;function animateMouth(ms=1800){const wrap=$('dogWrap');if(!w
 function handleComment(user,txt,avatarUrl=''){animateMouth(Math.max(1800,txt.length*110));const reply=$('autoReply').checked?answer(txt,user):'';addLine(user,txt,reply,avatarUrl);if($('readComment').checked)speak(user+' ရေးထားတာက '+txt);if(reply){$('dogMood').textContent=reply;speak(reply)}dogAction('excited',reply||'မှတ်ချက်လေးအတွက် ကျေးဇူးတင်ပါတယ်နော်။')}
 function socket(){if(ws&&ws.readyState<2)return;ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}if(d.type==='status'){connected=!!d.connected;$('liveState').textContent=connected?'● LIVE CONNECTED':'Offline';$('liveState').style.background=connected?'#146b43':'#07111dcc';$('status').textContent=connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ'}if(d.type==='comment')handleComment(d.nickname||d.username||'viewer',d.text||'',d.avatarUrl||'');if(d.type==='member'){const user=d.nickname||d.username||'မိတ်ဆွေ';if(d.username)viewerSet.add(d.username);$('viewerCount').textContent='👁 '+viewerSet.size+' viewers · joined events';const hi='မင်္ဂလာပါ '+user+' ရေ။ '+$('name').value+' က ကြိုဆိုပါတယ်နော်။';$('dogMood').textContent=hi;addLine(user,'👋 LIVE ထဲ ဝင်လာပါတယ်','',d.avatarUrl||'');speak(hi)}if(d.type==='like'){const user=d.nickname||d.username||'မိတ်ဆွေ';const n=Math.max(1,Number(d.likeCount)||1);$('dogMood').textContent='❤️ '+user+' ရေ၊ Like '+n+' ကြိမ်ပေးလို့ ကျေးဇူးပါနော်။';dogAction('excited','❤️ Like ပေးလို့ ကျေးဇူးပါနော်။');addLine(user,'❤️ Like ပေးလိုက်ပါတယ် · '+n+' ကြိမ်','',d.avatarUrl||'')}if(d.type==='social'){const user=d.nickname||d.username||'မိတ်ဆွေ';$('dogMood').textContent='🎉 '+user+' ရေ၊ Follow လုပ်ပေးလို့ ကျေးဇူးတင်ပါတယ်နော်။';addLine(user,'🎉 Follow / Social activity','',d.avatarUrl||'');speak('ကျေးဇူးတင်ပါတယ် '+user+' ရေ။ Follow လုပ်ပေးလို့ ဝမ်းသာပါတယ်နော်။')}if(d.type==='gift'){const user=d.nickname||d.username||'မိတ်ဆွေ';const gift=d.giftName||'လက်ဆောင်';const count=Math.max(1,Number(d.giftCount)||1);const thanks='ကျေးဇူးအများကြီးတင်ပါတယ် '+user+' ရေ။ '+gift+' '+count+' ခု လက်ခံရရှိပါတယ်နော်။ '+$('name').value+' က ပျော်နေပါပြီ။';$('dogMood').textContent=thanks;addLine(user,'🎁 '+gift+' × '+count+' လက်ဆောင်ပေးလိုက်ပါတယ်','',d.avatarUrl||'');dogAction('excited','🎁 လက်ဆောင်ပေးလို့ ကျေးဇူးအများကြီးတင်ပါတယ်နော်။');speak(thanks)}if(d.type==='error')$('status').textContent='Bridge error: '+d.message};ws.onclose=()=>{ws=null;if(connected)$('status').textContent='Bridge WebSocket ပြတ်တောက်သွားသည်။ ပြန်ချိတ်နေသည်…';setTimeout(socket,3000)};
 }
-const dog3d=$('dog3d');
-if(dog3d){
-  dog3d.addEventListener('load',()=>{$('dogMood').textContent='3D ခွေးလေး အဆင်သင့်ပါပြီ။ လက်ချောင်းနဲ့ ဆွဲပြီး လှည့်ကြည့်နိုင်ပါတယ်။';});
-  dog3d.addEventListener('error',()=>{$('dogMood').textContent='3D မော်ဒယ် မဖွင့်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ဖွင့်ပါ။';$('status').textContent='3D model loading error';});
-}
+// Three.js rigged dog: skeletal clips drive the jaw, ears, tail and legs.
+
 socket();
 $('connect').onclick=async()=>{const username=$('username').value.trim().replace(/^@/,'');if(!username){$('status').textContent='TikTok username ထည့်ပါ';return}try{const r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});const j=await r.json();if(!r.ok)throw Error(j.error||'Connect failed');$('status').textContent='ချိတ်ဆက်မှု စတင်နေသည်။ Bridge status ကို စောင့်နေပါ။';socket()}catch(e){$('status').textContent='ချိတ်မရပါ: '+e.message}};
 $('demo').onclick=()=>{if(demoTimer)return;const samples=[['mya_fan','မင်္ဂလာပါ ရွှေဝါ'],['doglover','နာမည်ဘယ်လိုခေါ်လဲ'],['happyday','အရမ်းချစ်ဖို့ကောင်းတယ်']];let i=0;demoTimer=setInterval(()=>{const s=samples[i++%samples.length];handleComment(s[0],s[1])},6500);$('status').textContent='DEMO စမ်းသပ်နေသည်။ ဤမှတ်ချက်များသည် TikTok မှ အစစ်မဟုတ်ပါ။'};
@@ -146,4 +143,57 @@ $('stop').onclick=()=>{clearInterval(demoTimer);demoTimer=null;queue=[];$('statu
 $('disconnectLive').onclick=async()=>{try{$('disconnectLive').disabled=true;const r=await fetch('/disconnect',{method:'POST'});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Disconnect failed');connected=false;viewerSet.clear();$('viewerCount').textContent='👁 0 viewers · live data only';$('liveState').textContent='DEMO / Offline';$('status').textContent='TikTok LIVE ချိတ်ဆက်မှု ဖြုတ်ပြီးပါပြီ။'}catch(e){$('status').textContent='ဖြုတ်မရပါ: '+e.message}finally{$('disconnectLive').disabled=false}};
 $('mute').onclick=()=>{muted=!muted;if(muted)queue=[];$('mute').textContent=muted?'🔇 အသံပိတ်ထား':'🔊 အသံဖွင့်'};
 $('test').onclick=async()=>{muted=false;$('mute').textContent='🔊 အသံဖွင့်';queue=[];const t='ဟယ်လို… '+$('name').value+' လို့ခေါ်ပါတယ်နော်။ လာလည်ပေးလို့ အရမ်းပျော်တယ်။ ဝုတ် ဝုတ်… ချစ်တယ်နော်။';queue.push(t);play()};
-</script></body></html>
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const canvas=document.getElementById('dog3d');
+const status=document.getElementById('status'), mood=document.getElementById('dogMood');
+let mixer=null, actions={}, active=null, model=null, ready=false;
+const scene=new THREE.Scene();
+scene.background=null;
+const camera=new THREE.PerspectiveCamera(32,1,0.01,100);
+camera.position.set(2.7,1.8,3.4);
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0x657080,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(3,5,4);scene.add(key);
+const fill=new THREE.DirectionalLight(0xdde8ff,1.1);fill.position.set(-4,2,-3);scene.add(fill);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.07;controls.target.set(0,.65,0);controls.minDistance=1.4;controls.maxDistance=7;controls.maxPolarAngle=Math.PI*.48;
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);resize();
+function playClip(name){
+ if(!mixer||!actions[name])return;
+ const next=actions[name];if(active===next)return;
+ next.reset().fadeIn(.22).play();
+ if(active)active.fadeOut(.22);
+ active=next;
+}
+window.dog3dPlay=(name)=>{if(!ready)return;const aliases={Bark:'Bark',Excited:'Trot',Greeting:'Sit',Idle:'Idle'};playClip(aliases[name]||name||'Idle')};
+const loader=new GLTFLoader();
+loader.load('https://vinish-models.pages.dev/dogs/siberian-husky.glb',gltf=>{
+ model=gltf.scene;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide}}});
+ const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
+ model.position.sub(center);model.position.y-=box.min.y-center.y;
+ const scale=1.65/Math.max(size.x,size.y,size.z);model.scale.setScalar(scale);
+ scene.add(model);
+ mixer=new THREE.AnimationMixer(model);
+ for(const clip of gltf.animations){actions[clip.name]=mixer.clipAction(clip)}
+ ready=true;playClip('Idle');
+ mood.textContent='3D ခွေးလေး အဆင်သင့်ပါပြီ။ မျက်နှာ၊ နား၊ အမြီးနဲ့ ခြေလက် လှုပ်ရှားမှု စတင်ပါပြီ။';
+ status.textContent='Rigged 3D ခွေးမော်ဒယ် ချိတ်ဆက်ပြီး · Idle / Walk / Trot / Run / Sit / Bark';
+},undefined,err=>{
+ console.error(err);mood.textContent='3D ခွေးမော်ဒယ် မဖွင့်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပါ။';
+ status.textContent='3D model load error — '+(err?.message||'unknown error');
+});
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);controls.update();renderer.render(scene,camera)}
+frame();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize()});
+</script>
+</body></html>
