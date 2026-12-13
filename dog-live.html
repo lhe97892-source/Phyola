@@ -34,6 +34,14 @@ label{font-size:13px;color:#cbd5e8}select,input,button{font:inherit;border-radiu
 select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;font-weight:700;margin:3px;cursor:pointer;touch-action:manipulation}.alt{background:#35435c}.good{color:#9fe8b1}.bad{color:#ffb3b3}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feed{height:180px;overflow:auto;display:flex;flex-direction:column;gap:8px}.item{background:#202c42;border-radius:10px;padding:9px;font-size:13px;overflow-wrap:anywhere}.who{color:#b5c8ff;font-weight:700}.reply{color:#a8efc3;margin-top:5px}.note{font-size:12px;line-height:1.5;color:#aab6ca}.status{padding:9px;border-radius:10px;background:#0b1322;font-size:13px;overflow-wrap:anywhere}
 @media(max-width:480px){body{padding-left:8px;padding-right:8px}.stage{width:100%;aspect-ratio:9/16;min-height:0;max-height:calc(100dvh - 105px);border-radius:18px}.dog-wrap{left:0;right:0;bottom:21%;height:66%}.dog{max-width:none;min-height:0}.grid{grid-template-columns:1fr 1fr}h1{font-size:18px}}
+
+/* Calm, steady portrait: freeze the GIF on its first frame and keep the body still. */
+.dog-wrap{animation:none!important;translate:0 0!important}
+.dog,.dog-wrap.excited .dog,.dog-wrap.greeting .dog,.dog-wrap.talking .dog{animation:none!important;transform:none!important}
+.dog-wrap.talking .dog{filter:drop-shadow(0 14px 12px #0008)}
+.dog-mouth{transition:opacity .12s ease}
+@keyframes dogLip{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
+@keyframes dogTongue{from{transform:scaleY(.15)}to{transform:scaleY(.75)}}
 </style></head>
 <body><main>
 <div class="top"><div><h1>🐕 StreamHub Mya · AI Dog LIVE</h1><div class="sub">ဓာတ်ပုံအစစ်ပုံစံ အမွေးရှည်အဖြူရောင်ခွေး</div></div><span class="pill" id="liveState">DEMO / Offline</span></div>
@@ -55,7 +63,14 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 <section class="controls"><b>🔗 TikTok LIVE ချိတ်ဆက်ရန်</b><label>LIVE Username (@ မပါဘဲ)</label><input id="username" placeholder="TikTok username"><button id="connect">TikTok LIVE ချိတ်မည်</button><button class="alt" id="disconnectLive">TikTok LIVE ဖြုတ်မည်</button><p class="note">Bridge အကောင့်ဝင်ထားပြီးသားဖြစ်ရမည်။ ခွေးပုံသည် Wikimedia Commons မှ CC0 အသုံးပြုခွင့်ရှိသော Samoyed ဓာတ်ပုံဖြစ်သည်။ အသက်ရှူသလို ကိုယ်လုံးလှုပ်ရှားမှု၊ စကားပြောချိန် ကိုယ်လုံးအနည်းငယ်လှုပ်ခြင်း၊ ပျော်ရွှင်ချိန် ယိမ်းခြင်းနှင့် ချစ်ပေး/အစာကျွေး စမ်းသပ်ခလုတ်များ ပါဝင်သည်။ ဓာတ်ပုံတစ်ပုံကို အခြေခံထားသဖြင့် ခြေထောက်၊ မျက်နှာနှင့် အမြီးကို သီးခြားအဆစ်လို လှုပ်ရှားစေသော ဗီဒီယိုအစစ် မဟုတ်သေးပါ။ အသံဖြင့်ပြန်ဖြေခြင်းသည် LIVE စင်ပေါ်တွင်သာ ကြားရမည်၊ TikTok chat ထဲသို့ စာပြန်ပို့ခြင်းမဟုတ်ပါ။</p></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);let ws=null,muted=false,queue=[],busy=false,demoTimer=null,viewerSet=new Set(),connected=false;
+const $=id=>document.getElementById(id);
+function freezeDogFrame(){
+ const img=$('dog'); if(!img||img.dataset.frozen)return;
+ if(!img.complete||!img.naturalWidth){img.addEventListener('load',freezeDogFrame,{once:true});return}
+ try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);img.dataset.frozen='1';img.src=c.toDataURL('image/png')}catch(e){console.warn('Could not freeze dog frame',e)}
+}
+freezeDogFrame();
+let ws=null,muted=false,queue=[],busy=false,demoTimer=null,viewerSet=new Set(),connected=false;
 const breeds={golden:{name:'ရွှေဝါ',kind:'ခွေး'},samoyed:{name:'နှင်းဖြူ',kind:'ခွေး'},shiba:{name:'ချီချီ',kind:'ခွေး'},cat:{name:'မီးမီး',kind:'ကြောင်'},rabbit:{name:'ဖြူဖြူ',kind:'ယုန်'},parrot:{name:'စိမ်းစိမ်း',kind:'ကြက်တူရွေး'},lion:{name:'ဘုရင်',kind:'ခြင်္သေ့'},fox:{name:'နီနီ',kind:'မြေခွေး'}};
 function setDog(){const b=breeds[$('breed').value];$('name').value=$('breed').value==='samoyed'?'နှင်းဖြူ':b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='ဟယ်လို… ကျွန်တော်က '+b.kind+' ချစ်စရာလေးပါနော်။ ဝုတ် ဝုတ်!'}
 function dogAction(kind,message){const wrap=$('dogWrap');wrap.classList.remove('excited','greeting','talking');void wrap.offsetWidth;wrap.classList.add(kind);$('dogMood').textContent=message;setTimeout(()=>wrap.classList.remove(kind),2600)}
