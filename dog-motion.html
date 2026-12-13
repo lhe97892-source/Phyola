@@ -1,1 +1,347 @@
 
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Real Dog - StreamHub Mya</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #18232b;
+  font-family: sans-serif;
+}
+#stage {
+  width: 100vw;
+  height: 100vh;
+}
+.panel {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px;
+  z-index: 5;
+}
+button, input {
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 15px;
+}
+button {
+  background: #168bdb;
+  color: white;
+}
+input {
+  width: 190px;
+}
+#status {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  color: white;
+  z-index: 5;
+}
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+<div id="status">🐕 ခွေးမော်ဒယ် ဖွင့်နေသည်...</div>
+
+<div class="panel">
+  <input id="words" placeholder="ခွေးကို ပြောစေချင်တဲ့ စကား">
+  <button onclick="speakDog()">🗣️ စကားပြော</button>
+  <button onclick="stopDog()">ရပ်ရန်</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const stage = document.getElementById('stage');
+const status = document.getElementById('status');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9dc5d5);
+
+const camera = new THREE.PerspectiveCamera(
+  35, innerWidth / innerHeight, 0.1, 100
+);
+camera.position.set(0, 1.5, 4.5);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x52606b, 2));
+
+const light = new THREE.DirectionalLight(0xffffff, 3);
+light.position.set(3, 5, 4);
+light.castShadow = true;
+scene.add(light);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 30),
+  new THREE.MeshStandardMaterial({color: 0x71866b})
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.01;
+floor.receiveShadow = true;
+scene.add(floor);
+
+let dog;
+let mixer;
+let jawBone;
+let headBone;
+let tailBones = [];
+let earBones = [];
+let blinkMorphs = [];
+let mouthMorphs = [];
+let animatedBones = [];
+
+let speaking = false;
+let speechEnd = 0;
+let clock = new THREE.Clock();
+
+function findBones(root) {
+  root.traverse(obj => {
+    if (!obj.isBone) return;
+
+    const n = obj.name.toLowerCase();
+
+    if (/jaw|mandible|mouth/.test(n)) {
+      jawBone = obj;
+    }
+
+    if (/head|neck/.test(n) && !headBone) {
+      headBone = obj;
+    }
+
+    if (/tail/.test(n)) {
+      tailBones.push(obj);
+    }
+
+    if (/ear/.test(n)) {
+      earBones.push(obj);
+    }
+  });
+}
+
+function findMorphs(root) {
+  root.traverse(obj => {
+    if (!obj.isMesh || !obj.morphTargetDictionary) return;
+
+    const dict = obj.morphTargetDictionary;
+
+    for (const [name, index] of Object.entries(dict)) {
+      const n = name.toLowerCase();
+
+      if (/blink|eye.?close|eyelid/.test(n)) {
+        blinkMorphs.push({
+          mesh: obj,
+          index
+        });
+      }
+
+      if (/jaw.?open|mouth.?open|viseme.?aa|mouth.?open/.test(n)) {
+        mouthMorphs.push({
+          mesh: obj,
+          index
+        });
+      }
+    }
+  });
+}
+
+function loadDog() {
+  const loader = new GLTFLoader();
+
+  loader.load(
+    './border-collie.glb',
+
+    gltf => {
+      dog = gltf.scene;
+      scene.add(dog);
+
+      dog.traverse(obj => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+
+      const box = new THREE.Box3().setFromObject(dog);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+
+      const maxSize = Math.max(size.x, size.y, size.z);
+      dog.scale.setScalar(1.8 / maxSize);
+
+      dog.position.x = -center.x * dog.scale.x;
+      dog.position.y = -box.min.y * dog.scale.y;
+      dog.position.z = -center.z * dog.scale.z;
+
+      camera.position.set(0, size.y * 0.45, 3.8);
+      camera.lookAt(0, size.y * 0.4, 0);
+
+      mixer = new THREE.AnimationMixer(dog);
+
+      gltf.animations.forEach(clip => {
+        mixer.clipAction(clip).play();
+      });
+
+      findBones(dog);
+      findMorphs(dog);
+
+      status.textContent =
+        '🐕 ခွေးရောက်ပါပြီ။ သဘာဝလှုပ်ရှားမှု စတင်ပါပြီ။';
+
+      console.log('Bones:', dog);
+      console.log('Animations:', gltf.animations);
+      console.log('Jaw:', jawBone);
+      console.log('Tail:', tailBones);
+      console.log('Blink morphs:', blinkMorphs);
+      console.log('Mouth morphs:', mouthMorphs);
+    },
+
+    undefined,
+
+    error => {
+      status.textContent =
+        'ဖိုင်မတွေ့ပါ။ border-collie.glb ကို စစ်ဆေးပါ။';
+      console.error(error);
+    }
+  );
+}
+
+loadDog();
+
+function animateDog(t) {
+  if (!dog) return;
+
+  const breath = Math.sin(t * 2) * 0.008;
+  dog.position.y += breath;
+
+  if (headBone) {
+    headBone.rotation.z =
+      Math.sin(t * 0.8) * 0.025;
+  }
+
+  tailBones.forEach((bone, i) => {
+    bone.rotation.y =
+      Math.sin(t * 3 + i * 0.2) * 0.3;
+  });
+
+  earBones.forEach((bone, i) => {
+    bone.rotation.z =
+      Math.sin(t * 2.2 + i) * 0.035;
+  });
+
+  // Natural blinking
+  const blink = Math.pow(
+    Math.max(0, Math.sin(t * 0.75) - 0.96) / 0.04,
+    1
+  );
+
+  blinkMorphs.forEach(m => {
+    m.mesh.morphTargetInfluences[m.index] = blink;
+  });
+
+  // Mouth movement while speaking
+  const mouth = speaking
+    ? (0.15 + Math.abs(Math.sin(t * 13)) * 0.75)
+    : 0;
+
+  mouthMorphs.forEach(m => {
+    m.mesh.morphTargetInfluences[m.index] = mouth;
+  });
+
+  if (jawBone) {
+    jawBone.rotation.x = speaking
+      ? Math.abs(Math.sin(t * 12)) * 0.25
+      : 0;
+  }
+}
+
+function loop() {
+  requestAnimationFrame(loop);
+
+  const delta = clock.getDelta();
+  const t = clock.elapsedTime;
+
+  if (mixer) mixer.update(delta);
+
+  if (speaking && Date.now() > speechEnd) {
+    speaking = false;
+  }
+
+  animateDog(t);
+  renderer.render(scene, camera);
+}
+
+loop();
+
+window.speakDog = function() {
+  const text = document.getElementById('words').value.trim();
+
+  if (!text) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'my-MM';
+  utterance.rate = 0.9;
+  utterance.pitch = 1.0;
+
+  utterance.onstart = () => {
+    speaking = true;
+    speechEnd = Date.now() + 60000;
+  };
+
+  utterance.onend = () => {
+    speaking = false;
+  };
+
+  utterance.onerror = () => {
+    speaking = false;
+  };
+
+  speechSynthesis.speak(utterance);
+};
+
+window.stopDog = function() {
+  speechSynthesis.cancel();
+  speaking = false;
+};
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
+
