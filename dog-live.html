@@ -175,21 +175,35 @@ function playClip(name){
 }
 window.dog3dPlay=(name)=>{if(!ready)return;const aliases={Bark:'Bark',Excited:'Trot',Greeting:'Sit',Idle:'Idle'};playClip(aliases[name]||name||'Idle')};
 const loader=new GLTFLoader();
-loader.load('https://vinish-models.pages.dev/dogs/siberian-husky.glb',gltf=>{
+function installModel(gltf,animated){
  model=gltf.scene;
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide}}});
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.side=THREE.DoubleSide}});
  const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
  model.position.sub(center);model.position.y-=box.min.y-center.y;
  const scale=1.65/Math.max(size.x,size.y,size.z);model.scale.setScalar(scale);
  scene.add(model);
- mixer=new THREE.AnimationMixer(model);
- for(const clip of gltf.animations){actions[clip.name]=mixer.clipAction(clip)}
- ready=true;playClip('Idle');
- mood.textContent='3D ခွေးလေး အဆင်သင့်ပါပြီ။ မျက်နှာ၊ နား၊ အမြီးနဲ့ ခြေလက် လှုပ်ရှားမှု စတင်ပါပြီ။';
- status.textContent='Rigged 3D ခွေးမော်ဒယ် ချိတ်ဆက်ပြီး · Idle / Walk / Trot / Run / Sit / Bark';
-},undefined,err=>{
- console.error(err);mood.textContent='3D ခွေးမော်ဒယ် မဖွင့်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပါ။';
- status.textContent='3D model load error — '+(err?.message||'unknown error');
+ if(animated&&gltf.animations&&gltf.animations.length){
+   mixer=new THREE.AnimationMixer(model);
+   for(const clip of gltf.animations)actions[clip.name]=mixer.clipAction(clip);
+   ready=true;playClip(actions.Idle?'Idle':gltf.animations[0].name);
+   mood.textContent='Animation ပါသော 3D ခွေးလေး အဆင်သင့်ပါပြီ။';
+   status.textContent='Rigged 3D dog loaded · '+gltf.animations.map(c=>c.name).join(' / ');
+ }else{
+   ready=false;
+   mood.textContent='3D ခွေးပုံ အဆင်သင့်ပါပြီ။ ဒီအရန်မော်ဒယ်မှာ မျက်နှာနဲ့ ခြေလက် Animation မပါသေးပါ။';
+   status.textContent='အရန် 3D မော်ဒယ် ဖွင့်ပြီးပါပြီ။ Animation မော်ဒယ် URL ကို မရနိုင်သေးပါ။';
+ }
+}
+loader.load('https://vinish-models.pages.dev/dogs/siberian-husky.glb',gltf=>installModel(gltf,true),xhr=>{
+ if(xhr.total)status.textContent='Animation ခွေးမော်ဒယ် ဒေါင်းလုဒ်လုပ်နေသည်… '+Math.round(xhr.loaded/xhr.total*100)+'%';
+},err=>{
+ console.error('Animated dog model failed:',err);
+ status.textContent='Animation မော်ဒယ် မရပါ။ အရန် 3D ခွေးပုံကို ဖွင့်နေသည်…';
+ loader.load('https://cdn.mint.gg/owned-artifacts/2bf23fb90e7ca0ab65fff04221f97dfc3ab9f081d426e1554bfb375770f0834f',
+  gltf=>installModel(gltf,false),
+  undefined,
+  fallbackErr=>{console.error('Fallback dog model failed:',fallbackErr);mood.textContent='3D ခွေးပုံနှစ်ခုလုံး မဖွင့်နိုင်ပါ။';status.textContent='Model loading failed: '+(fallbackErr?.message||err?.message||'network/CORS error')+' · iPad Safari မှာ page ကို refresh လုပ်ပါ။'}
+ );
 });
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);controls.update();renderer.render(scene,camera)}
