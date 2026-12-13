@@ -150,7 +150,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const canvas=document.getElementById('dog3d');
 const status=document.getElementById('status'), mood=document.getElementById('dogMood');
-let mixer=null, actions={}, active=null, model=null, ready=false, fallbackMotion=false, motionMode='Idle', motionClock=0, baseY=0, baseScale=1;
+let mixer=null, actions={}, active=null, model=null, ready=false, fallbackMotion=false, motionMode='Idle', motionClock=0, baseY=0, baseScale=1, jawBone=null, jawBase=null, blinkTargets=[], blinkClock=0, blinkAmount=0, blinkNext=2.4, speechEnergy=0;
 const scene=new THREE.Scene();
 scene.background=null;
 const camera=new THREE.PerspectiveCamera(32,1,0.01,100);
@@ -173,11 +173,11 @@ function playClip(name){
  if(active)active.fadeOut(.22);
  active=next;
 }
-window.dog3dPlay=(name)=>{const aliases={Bark:'Bark',Excited:'Trot',Greeting:'Sit',Idle:'Idle'};motionMode=aliases[name]||name||'Idle';if(ready)playClip(motionMode)};
+window.dog3dPlay=(name)=>{const aliases={Bark:'Bark',Excited:'Trot',Greeting:'Sit',Idle:'Idle'};motionMode=aliases[name]||name||'Idle';speechEnergy=motionMode==='Bark'?0.7:0;if(ready){const found=Object.keys(actions).find(k=>k.toLowerCase()===motionMode.toLowerCase());if(found)playClip(found)}};
 const loader=new GLTFLoader();
 function installModel(gltf,animated){
  model=gltf.scene;
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.side=THREE.DoubleSide}});
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.side=THREE.DoubleSide;if(o.morphTargetDictionary&&o.morphTargetInfluences){for(const [n,i] of Object.entries(o.morphTargetDictionary)){if(/blink|eye.?close|eyelid|close.?eye/i.test(n))blinkTargets.push({mesh:o,index:i})}}}if(o.isBone&&/^(jaw|jawbone|bone.?jaw)$/i.test(o.name)){jawBone=o;jawBase=o.rotation.clone()}});
  const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
  model.position.sub(center);model.position.y-=box.min.y-center.y;
  const scale=1.65/Math.max(size.x,size.y,size.z);model.scale.setScalar(scale);
@@ -186,7 +186,7 @@ function installModel(gltf,animated){
    fallbackMotion=false;
    mixer=new THREE.AnimationMixer(model);
    for(const clip of gltf.animations)actions[clip.name]=mixer.clipAction(clip);
-   ready=true;playClip(actions.Idle?'Idle':gltf.animations[0].name);
+   ready=true;const idleName=Object.keys(actions).find(k=>k.toLowerCase()==='idle')||gltf.animations[0].name;playClip(idleName);
    mood.textContent='Animation ပါသော 3D ခွေးလေး အဆင်သင့်ပါပြီ။';
    status.textContent='Rigged 3D dog loaded · '+gltf.animations.map(c=>c.name).join(' / ');
  }else{
@@ -207,7 +207,7 @@ loader.load('https://vinish-models.pages.dev/dogs/siberian-husky.glb',gltf=>inst
  );
 });
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);motionClock+=dt;if(mixer)mixer.update(dt);if(model&&fallbackMotion){const t=motionClock;const speed=motionMode==='Trot'||motionMode==='Run'?7:motionMode==='Bark'?5:motionMode==='Sit'?1.5:1.8;const amount=motionMode==='Idle'?.012:motionMode==='Sit'?.018:.035;model.position.y=baseY+Math.abs(Math.sin(t*speed))*(motionMode==='Idle'?.008:amount);model.rotation.y=Math.sin(t*(motionMode==='Idle'?.55:2.2))*(motionMode==='Idle'?.045:.13);model.rotation.z=Math.sin(t*speed*.5)*(motionMode==='Idle'?.012:.035);const breathe=1+Math.sin(t*2.1)*.008;model.scale.setScalar(baseScale*breathe)}controls.update();renderer.render(scene,camera)}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);motionClock+=dt;if(mixer)mixer.update(dt);if(model&&ready){blinkClock+=dt;if(blinkClock>blinkNext){blinkAmount=1;blinkClock=0;blinkNext=2.2+Math.random()*2.8}if(blinkAmount>0){blinkAmount=Math.max(0,blinkAmount-dt*9)}for(const t of blinkTargets)t.mesh.morphTargetInfluences[t.index]=blinkAmount;if(jawBone&&motionMode==='Bark'){jawBone.rotation.x=jawBase.x+Math.sin(motionClock*18)*.28*speechEnergy}else if(jawBone){jawBone.rotation.x=THREE.MathUtils.damp(jawBone.rotation.x,jawBase.x,.22,dt)}}if(model&&fallbackMotion){const t=motionClock;const speed=motionMode==='Trot'||motionMode==='Run'?7:motionMode==='Bark'?5:motionMode==='Sit'?1.5:1.8;const amount=motionMode==='Idle'?.012:motionMode==='Sit'?.018:.035;model.position.y=baseY+Math.abs(Math.sin(t*speed))*(motionMode==='Idle'?.008:amount);model.rotation.y=Math.sin(t*(motionMode==='Idle'?.55:2.2))*(motionMode==='Idle'?.045:.13);model.rotation.z=Math.sin(t*speed*.5)*(motionMode==='Idle'?.012:.035);const breathe=1+Math.sin(t*2.1)*.008;model.scale.setScalar(baseScale*breathe)}controls.update();renderer.render(scene,camera)}
 frame();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize()});
 </script>
