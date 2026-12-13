@@ -94,7 +94,7 @@ function setDogAnimation(name){if(window.dog3dPlay)window.dog3dPlay(name||'Idle'
 let ws=null,muted=false,queue=[],busy=false,demoTimer=null,viewerSet=new Set(),connected=false;
 const breeds={husky:{name:'နှင်းဖြူ',kind:'ခွေး'}};
 function setDog(){const b=breeds[$('breed').value];$('name').value=$('breed').value==='husky'?'နှင်းဖြူ':b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='ဟယ်လို… ကျွန်တော်က '+b.kind+' ချစ်စရာလေးပါနော်။ ဝုတ် ဝုတ်!'}
-function dogAction(kind,message){const wrap=$('dogWrap');wrap.classList.remove('excited','greeting');void wrap.offsetWidth;wrap.classList.add(kind);$('dogMood').textContent=message;setTimeout(()=>wrap.classList.remove(kind),2600)}
+function dogAction(kind,message){const wrap=$('dogWrap');wrap.classList.remove('excited','greeting');void wrap.offsetWidth;wrap.classList.add(kind);setDogAnimation(kind==='excited'?'Trot':'Sit');$('dogMood').textContent=message;setTimeout(()=>{wrap.classList.remove(kind);setDogAnimation('Idle')},2600)}
 $('pet').onclick=()=>{dogAction('excited','အရမ်းပျော်ပါတယ်။ ချစ်ပေးလို့ ကျေးဇူးတင်ပါတယ်နော်။');speak('ချစ်ပေးလို့ ကျေးဇူးတင်ပါတယ်နော်။')}
 $('feedDog').onclick=()=>{dogAction('greeting','အစာလေး ကျွေးလို့ ကျေးဇူးပါနော်။ ဝမ်းသာလိုက်တာ။');speak('အစာလေး ကျွေးလို့ ကျေးဇူးပါနော်။')}
 $('breed').onchange=setDog;$('name').oninput=()=>{const b=breeds[$('breed').value];$('dogName').textContent=$('name').value+' · '+b.kind};
