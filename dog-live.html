@@ -35,10 +35,6 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feed{height:180px;overflow:auto;display:flex;flex-direction:column;gap:8px}.item{background:#202c42;border-radius:10px;padding:9px;font-size:13px;overflow-wrap:anywhere}.who{color:#b5c8ff;font-weight:700}.reply{color:#a8efc3;margin-top:5px}.note{font-size:12px;line-height:1.5;color:#aab6ca}.status{padding:9px;border-radius:10px;background:#0b1322;font-size:13px;overflow-wrap:anywhere}
 @media(max-width:480px){body{padding-left:8px;padding-right:8px}.stage{width:100%;aspect-ratio:9/16;min-height:0;max-height:calc(100dvh - 105px);border-radius:18px}.dog-wrap{left:0;right:0;bottom:21%;height:66%}.dog{max-width:none;min-height:0}.grid{grid-template-columns:1fr 1fr}h1{font-size:18px}}
 
-/* Calm, steady portrait: freeze the GIF on its first frame and keep the body still. */
-.dog-wrap{animation:none!important;translate:0 0!important}
-.dog,.dog-wrap.excited .dog,.dog-wrap.greeting .dog,.dog-wrap.talking .dog{animation:none!important;transform:none!important}
-.dog-wrap.talking .dog{filter:drop-shadow(0 14px 12px #0008)}
 
 /* Face animation aligned to the supplied Samoyed photo (439 x 390). */
 .face-motion{position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:439/390;overflow:visible;pointer-events:none;z-index:9}
@@ -48,9 +44,9 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 .face-motion .ear-left,.face-motion .ear-right{transform-box:fill-box;transform-origin:center bottom}
 .dog-wrap.talking .face-motion .mouth-inner{animation:realMouth .23s ease-in-out infinite alternate}
 .dog-wrap.talking .face-motion .tongue{animation:realTongue .23s ease-in-out infinite alternate}
-.dog-wrap.talking .face-motion .lid{animation:blink 4.1s ease-in-out infinite}
-.dog-wrap.talking .face-motion .ear-left{animation:earLeft 1.8s ease-in-out infinite}
-.dog-wrap.talking .face-motion .ear-right{animation:earRight 2.1s ease-in-out infinite}
+.dog-wrap .face-motion .lid{animation:blink 4.1s ease-in-out infinite}
+.dog-wrap .face-motion .ear-left{animation:earLeft 1.8s ease-in-out infinite}
+.dog-wrap .face-motion .ear-right{animation:earRight 2.1s ease-in-out infinite}
 @keyframes realMouth{from{transform:scaleY(.12)}to{transform:scaleY(1.08)}}
 @keyframes realTongue{from{transform:scaleY(.12);opacity:.15}to{transform:scaleY(1);opacity:1}}
 @keyframes blink{0%,42%,46%,100%{transform:scaleY(0)}44%{transform:scaleY(1)}}
@@ -90,12 +86,6 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 </main>
 <script>
 const $=id=>document.getElementById(id);
-function freezeDogFrame(){
- const img=$('dog'); if(!img||img.dataset.frozen)return;
- if(!img.complete||!img.naturalWidth){img.addEventListener('load',freezeDogFrame,{once:true});return}
- try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);img.dataset.frozen='1';img.src=c.toDataURL('image/png')}catch(e){console.warn('Could not freeze dog frame',e)}
-}
-freezeDogFrame();
 let ws=null,muted=false,queue=[],busy=false,demoTimer=null,viewerSet=new Set(),connected=false;
 const breeds={golden:{name:'ရွှေဝါ',kind:'ခွေး'},samoyed:{name:'နှင်းဖြူ',kind:'ခွေး'},shiba:{name:'ချီချီ',kind:'ခွေး'},cat:{name:'မီးမီး',kind:'ကြောင်'},rabbit:{name:'ဖြူဖြူ',kind:'ယုန်'},parrot:{name:'စိမ်းစိမ်း',kind:'ကြက်တူရွေး'},lion:{name:'ဘုရင်',kind:'ခြင်္သေ့'},fox:{name:'နီနီ',kind:'မြေခွေး'}};
 function setDog(){const b=breeds[$('breed').value];$('name').value=$('breed').value==='samoyed'?'နှင်းဖြူ':b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='ဟယ်လို… ကျွန်တော်က '+b.kind+' ချစ်စရာလေးပါနော်။ ဝုတ် ဝုတ်!'}
