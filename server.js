@@ -425,8 +425,9 @@ app.get(['/laser', '/laser/'], requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'laser-live.html'));
 });
 
-app.get('/dog-bedroom.gif', requireLogin, (_req, res) => {
-  res.sendFile(join(__dirname, 'dog-bedroom.gif'));
+app.get('/dog-bedroom.gif', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.type('gif').sendFile(join(__dirname, 'dog-bedroom.gif'));
 });
 
 app.get(['/dog-live', '/dog-live/'], requireLogin, (_req, res) => {
