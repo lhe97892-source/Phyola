@@ -44,8 +44,10 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 .face-motion .ear-left,.face-motion .ear-right{transform-box:fill-box;transform-origin:center bottom}
 .face-motion .mouth-inner{transform:scaleY(var(--jaw,.12));transform-origin:50% 50%;transition:transform 65ms linear}
 .face-motion .tongue{transform:scaleY(var(--tongue,.1));transform-origin:50% 0%;opacity:var(--tongue-opacity,.18);transition:transform 75ms linear,opacity 90ms linear}
-.dog-wrap.talking .face-motion .mouth-inner{opacity:1!important}
-.dog-wrap.talking .face-motion .tongue{opacity:var(--tongue-opacity,.4)!important}
+.dog-wrap.talking .face-motion .mouth-inner{opacity:1!important;animation:dogSvgJaw .20s ease-in-out infinite alternate!important}
+.dog-wrap.talking .face-motion .tongue{opacity:1!important;animation:dogSvgTongue .20s ease-in-out infinite alternate!important}
+@keyframes dogSvgJaw{from{transform:scaleY(.12)}to{transform:scaleY(1.75)}}
+@keyframes dogSvgTongue{from{transform:scaleY(.08);opacity:.15}to{transform:scaleY(1.15);opacity:1}}
 .dog-wrap.talking{animation:talkBody 1.7s ease-in-out infinite}
 @keyframes talkBody{0%,100%{translate:0 0}50%{translate:0 -1.5px}}
 .dog-wrap .face-motion .lid{animation:blink 4.1s ease-in-out infinite}
