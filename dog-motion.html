@@ -1,453 +1,247 @@
-
 <!DOCTYPE html>
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18232b">
 <title>StreamHub Mya - Real AI Dog</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #18232b;
-  color: white;
-  font-family: Arial, sans-serif;
-  overflow: hidden;
-}
-
-#stage {
-  width: 100vw;
-  height: 100dvh;
-}
-
-#status {
-  position: fixed;
-  top: 15px;
-  left: 12px;
-  right: 12px;
-  z-index: 5;
-  background: #17232ddd;
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-#controls {
-  position: fixed;
-  bottom: 20px;
-  left: 10px;
-  right: 10px;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  z-index: 10;
-}
-
-button, input {
-  border: none;
-  border-radius: 12px;
-  padding: 13px;
-  font-size: 15px;
-}
-
-button {
-  color: white;
-  background: #087dcc;
-}
-
-input {
-  width: min(65%, 260px);
-  background: white;
-  color: #111;
-}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18232b;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#stage{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+#stage canvas{display:block;width:100%;height:100%}
+#status{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;z-index:5;padding:11px 13px;border-radius:12px;background:rgba(15,27,35,.82);font-size:13px;line-height:1.5;backdrop-filter:blur(8px);max-height:22vh;overflow:auto}
+#controls{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:10;display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+input,button{font:inherit;border:0;border-radius:12px;min-height:46px;padding:11px 13px}
+input{flex:1 1 190px;max-width:420px;min-width:0;background:#fff;color:#111;font-size:16px}
+button{background:#087dcc;color:#fff;font-weight:600;cursor:pointer}
+button:active{transform:scale(.97)}
+#stop{background:#45545e}
+@media(min-width:700px){#controls{bottom:24px}#status{max-width:720px;left:20px;right:auto}}
 </style>
-
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 </head>
-
 <body>
 <div id="stage"></div>
-<div id="status">🐕 AI Dog စတင်ဖွင့်နေသည်...</div>
-
+<div id="status">🐕 AI ခွေးကို ဖွင့်နေပါတယ်...</div>
 <div id="controls">
-  <input id="words" placeholder="ခွေးပြောမယ့် စကားရေးပါ">
-  <button id="speak">🗣️ ပြောမယ်</button>
-  <button id="stop">⏹ ရပ်မယ်</button>
+  <input id="words" type="text" autocomplete="off" placeholder="ခွေးပြောမယ့် စကားရေးပါ">
+  <button id="speak" type="button">🗣️ ပြောမယ်</button>
+  <button id="stop" type="button">⏹ ရပ်မယ်</button>
 </div>
-
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const status = document.getElementById('status');
+const statusEl = document.getElementById('status');
 const stage = document.getElementById('stage');
-
-const MODEL_URL =
-  'https://lhe97892-source.github.io/Phyola/border-collie.glb';
+const MODEL_URL = 'https://raw.githubusercontent.com/lhe97892-source/Phyola/main/border-collie.glb';
 
 let dog = null;
 let mixer = null;
 let speaking = false;
-let blinkMeshes = [];
-let mouthMeshes = [];
 let jawBones = [];
 let tailBones = [];
 let headBones = [];
-let originalRotations = new Map();
-let lastBlink = 0;
-let blinkStart = -1;
+let blinkTargets = [];
+let mouthTargets = [];
+const originalQuaternions = new Map();
+let nextBlinkAt = 2.5;
+let blinkStartedAt = -1;
+let dogBaseY = 0;
+let modelAnimations = 0;
 
 const clock = new THREE.Clock();
-
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x91b6c5);
+scene.background = new THREE.Color(0x9bbac7);
 
-const camera = new THREE.PerspectiveCamera(
-  35,
-  innerWidth / innerHeight,
-  0.01,
-  1000
-);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  alpha: false
-});
-
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.01, 100);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
 renderer.shadowMap.enabled = true;
-
 stage.appendChild(renderer.domElement);
 
-// Lighting
-scene.add(new THREE.HemisphereLight(
-  0xffffff, 0x64705a, 2
-));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x64705a, 2.0));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.7);
+keyLight.position.set(3, 6, 5);
+keyLight.castShadow = true;
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xffffff, 0.8);
+fillLight.position.set(-4, 3, -3);
+scene.add(fillLight);
 
-const sun = new THREE.DirectionalLight(0xffffff, 3);
-sun.position.set(3, 6, 5);
-sun.castShadow = true;
-scene.add(sun);
-
-// Ground
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(100, 100),
-  new THREE.MeshStandardMaterial({
-    color: 0x718c68,
-    roughness: 1
-  })
+  new THREE.PlaneGeometry(100,100),
+  new THREE.MeshStandardMaterial({color:0x718c68, roughness:1})
 );
-
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.02;
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -0.025;
 ground.receiveShadow = true;
 scene.add(ground);
 
-function setStatus(message) {
-  status.textContent = message;
-}
+function setStatus(message){ statusEl.textContent = message; }
 
-// Find rig and facial controls
-function inspectModel(root) {
+function inspectModel(root){
   root.traverse(obj => {
-
-    if (obj.isBone) {
-      const name = obj.name.toLowerCase();
-
-      originalRotations.set(obj, obj.quaternion.clone());
-
-      if (/tail/.test(name)) {
-        tailBones.push(obj);
-      }
-
-      if (/head/.test(name)) {
-        headBones.push(obj);
-      }
-
-      if (/jaw|mandible/.test(name)) {
-        jawBones.push(obj);
-      }
+    if(obj.isBone){
+      const n = obj.name.toLowerCase().replace(/[ ._-]/g,'');
+      originalQuaternions.set(obj, obj.quaternion.clone());
+      if(/tail|ponytail/.test(n)) tailBones.push(obj);
+      if(/head|neck1|neckbase/.test(n)) headBones.push(obj);
+      if(/jaw|mandible|lowerjaw/.test(n)) jawBones.push(obj);
     }
-
-    if (obj.isMesh) {
+    if(obj.isMesh){
       obj.castShadow = true;
       obj.receiveShadow = true;
-
-      if (obj.morphTargetDictionary &&
-          obj.morphTargetInfluences) {
-
-        for (const [name, index] of
-          Object.entries(obj.morphTargetDictionary)) {
-
-          const n = name.toLowerCase();
-
-          if (/blink|eye.?close|eyelid/.test(n)) {
-            blinkMeshes.push({ mesh: obj, index });
-          }
-
-          if (/jaw.?open|mouth.?open|viseme|mouthopen/.test(n)) {
-            mouthMeshes.push({ mesh: obj, index });
-          }
+      const dict = obj.morphTargetDictionary;
+      const influences = obj.morphTargetInfluences;
+      if(dict && influences){
+        for(const [name,index] of Object.entries(dict)){
+          const n = name.toLowerCase().replace(/[ ._-]/g,'');
+          if(/blink|eyeclose|eyelid|closeeye/.test(n)) blinkTargets.push({mesh:obj,index});
+          if(/jawopen|mouthopen|viseme|openmouth|aah|phoneme/.test(n)) mouthTargets.push({mesh:obj,index});
         }
       }
     }
   });
 }
 
-// Load model
-async function loadDog() {
-  try {
-    setStatus('🐕 မော်ဒယ်ဖိုင်ကို စစ်ဆေးနေသည်...');
-
-    const response = await fetch(MODEL_URL);
-
-    if (!response.ok) {
-      throw new Error(
-        'GLB HTTP ' + response.status +
-        ' - ' + MODEL_URL
-      );
-    }
-
+async function loadDog(){
+  try{
+    setStatus('🐕 GitHub Raw မှ ခွေးမော်ဒယ်ကို ဖတ်နေပါတယ်...');
     const loader = new GLTFLoader();
-
     const gltf = await loader.loadAsync(MODEL_URL);
-
     dog = gltf.scene;
     scene.add(dog);
-
     inspectModel(dog);
 
-    // Fit model to camera
-    const box = new THREE.Box3().setFromObject(dog);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
+    dog.updateWorldMatrix(true,true);
+    const bounds = new THREE.Box3().setFromObject(dog);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const largest = Math.max(size.x,size.y,size.z);
+    if(!Number.isFinite(largest) || largest <= 0) throw new Error('3D ဖိုင်အရွယ်အစား မမှန်ပါ');
 
-    const maxDimension = Math.max(
-      size.x, size.y, size.z
-    );
-
-    if (maxDimension <= 0) {
-      throw new Error('Model has invalid dimensions');
-    }
-
-    const scale = 2.0 / maxDimension;
+    const scale = 2.0/largest;
     dog.scale.setScalar(scale);
+    dog.position.set(-center.x*scale, -bounds.min.y*scale, -center.z*scale);
+    dog.updateWorldMatrix(true,true);
 
-    dog.position.set(
-      -center.x * scale,
-      -box.min.y * scale,
-      -center.z * scale
-    );
+    const fitted = size.clone().multiplyScalar(scale);
+    const targetY = Math.max(0.35, fitted.y*0.43);
+    const distance = Math.max(3.2, (fitted.y/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.25);
+    camera.position.set(0, Math.max(0.6,fitted.y*0.58), distance);
+    camera.lookAt(0,targetY,0);
+    dogBaseY = dog.position.y;
 
-    const scaledSize = size.clone().multiplyScalar(scale);
-
-    camera.position.set(
-      0,
-      scaledSize.y * 0.55,
-      Math.max(3.5, scaledSize.z * 3.5)
-    );
-
-    camera.lookAt(
-      0,
-      scaledSize.y * 0.43,
-      0
-    );
-
-    // Play embedded animations
     mixer = new THREE.AnimationMixer(dog);
+    modelAnimations = gltf.animations.length;
+    for(const clip of gltf.animations) mixer.clipAction(clip).play();
 
-    for (const clip of gltf.animations) {
-      const action = mixer.clipAction(clip);
-      action.play();
-    }
-
-    setStatus(
-      '🐕 ခွေးမော်ဒယ် အောင်မြင်စွာဖွင့်ပြီးပါပြီ။ ' +
-      'Animations: ' + gltf.animations.length +
-      ' | Tail: ' + tailBones.length +
-      ' | Jaw: ' + jawBones.length +
-      ' | Mouth: ' + mouthMeshes.length
-    );
-
-    console.log('Dog loaded:', gltf);
-    console.log('Animations:', gltf.animations);
-    console.log('Tail bones:', tailBones);
-    console.log('Jaw bones:', jawBones);
-    console.log('Mouth morphs:', mouthMeshes);
-    console.log('Blink morphs:', blinkMeshes);
-
-  } catch (error) {
-    console.error(error);
-
-    setStatus(
-      '❌ မော်ဒယ်ဖွင့်မရပါ။ ' +
-      error.message
-    );
+    const facialInfo = 'မျက်တောင် ' + blinkTargets.length + ' | ပါးစပ် ' + mouthTargets.length + ' | အမြီးအရိုး ' + tailBones.length;
+    setStatus('✅ ခွေးပုံ ပေါ်လာပါပြီ။ အလိုအလျောက် အသက်ရှူ/ခေါင်း/အမြီး လှုပ်ရှားမှု ဖွင့်ထားပါတယ်။ ' + facialInfo + '။ အသံပြောရန် အောက်ကနေ စာရေးပါ။');
+    console.log('Loaded dog model', {animations:modelAnimations,tailBones:tailBones.length,headBones:headBones.length,jawBones:jawBones.length,blinkTargets:blinkTargets.length,mouthTargets:mouthTargets.length});
+  }catch(error){
+    console.error('Dog model load failed:',error);
+    setStatus('❌ ခွေးဖိုင်ဖွင့်မရပါ။ ' + (error && error.message ? error.message : String(error)) + '။ Raw GLB လိပ်စာကို စစ်ပါ။');
   }
 }
 
-function animateFace(time) {
+function applyBoneMotion(bone, axis, amount){
+  const original = originalQuaternions.get(bone);
+  if(!original) return;
+  const offset = new THREE.Quaternion().setFromAxisAngle(axis,amount);
+  bone.quaternion.copy(original).multiply(offset);
+}
 
-  if (!dog) return;
+function animateDog(time){
+  if(!dog) return;
 
-  // Tail movement
-  tailBones.forEach((bone, i) => {
-    const original = originalRotations.get(bone);
-    if (!original) return;
+  // Gentle body breathing without accumulating position drift.
+  dog.position.y = dogBaseY + Math.sin(time*2.1)*0.008;
 
-    bone.quaternion.copy(original);
-
-    const movement =
-      Math.sin(time * 3 + i * 0.3) * 0.16;
-
-    bone.rotation.y += movement;
+  tailBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(0,1,0),Math.sin(time*2.7+i*0.35)*0.17);
+  });
+  headBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*0.75+i*0.2)*0.018);
   });
 
-  // Small natural head movement
-  headBones.forEach((bone, i) => {
-    const original = originalRotations.get(bone);
-    if (!original) return;
-
-    bone.quaternion.copy(original);
-    bone.rotation.z +=
-      Math.sin(time * 0.8 + i) * 0.018;
-  });
-
-  // Natural blinking
-  if (time - lastBlink > 3 + Math.random() * 2) {
-    lastBlink = time;
-    blinkStart = time;
+  if(time >= nextBlinkAt){
+    blinkStartedAt = time;
+    nextBlinkAt = time + 2.8 + Math.random()*2.2;
   }
-
   let blink = 0;
-
-  if (blinkStart >= 0) {
-    const elapsed = time - blinkStart;
-
-    if (elapsed < 0.16) {
-      blink = Math.sin(elapsed / 0.16 * Math.PI);
-    } else {
-      blinkStart = -1;
-    }
+  if(blinkStartedAt >= 0){
+    const elapsed = time-blinkStartedAt;
+    if(elapsed < 0.18) blink = Math.sin((elapsed/0.18)*Math.PI);
+    else blinkStartedAt = -1;
   }
+  for(const target of blinkTargets) target.mesh.morphTargetInfluences[target.index] = blink;
 
-  blinkMeshes.forEach(item => {
-    item.mesh.morphTargetInfluences[item.index] = blink;
-  });
-
-  // Mouth movement while talking
-  const mouthAmount = speaking
-    ? 0.15 + Math.abs(Math.sin(time * 12)) * 0.75
-    : 0;
-
-  mouthMeshes.forEach(item => {
-    item.mesh.morphTargetInfluences[item.index] =
-      mouthAmount;
-  });
-
-  jawBones.forEach(bone => {
-    const original = originalRotations.get(bone);
-    if (!original) return;
-
-    bone.quaternion.copy(original);
-
-    if (speaking) {
-      bone.rotation.x +=
-        Math.abs(Math.sin(time * 12)) * 0.18;
-    }
-  });
+  const mouth = speaking ? 0.12 + Math.abs(Math.sin(time*11.5))*0.72 : 0;
+  for(const target of mouthTargets) target.mesh.morphTargetInfluences[target.index] = mouth;
+  for(const bone of jawBones){
+    const angle = speaking ? Math.abs(Math.sin(time*11.5))*0.16 : 0;
+    applyBoneMotion(bone,new THREE.Vector3(1,0,0),angle);
+  }
 }
 
-// Speech
-function speakDog() {
-  const text = document.getElementById('words').value.trim();
+function speakDog(){
+  const words = document.getElementById('words').value.trim();
+  if(!words){ setStatus('စကားအရင်ရေးပေးပါ။'); return; }
+  if(!('speechSynthesis' in window)){ setStatus('ဒီ Browser မှာ အသံဖတ်စနစ် မရနိုင်ပါ။'); return; }
 
-  if (!text) {
-    setStatus('စကားအရင်ရေးပေးပါ။');
-    return;
-  }
-
-  if (!('speechSynthesis' in window)) {
-    setStatus('ဒီ Browser မှာ Speech မရနိုင်ပါ။');
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-
-  utterance.lang = 'my-MM';
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(words);
+  const voices = window.speechSynthesis.getVoices();
+  const burmeseVoice = voices.find(v => /^my([-_]|$)/i.test(v.lang) || /burmese|myanmar/i.test(v.name));
+  if(burmeseVoice){ utterance.voice = burmeseVoice; utterance.lang = burmeseVoice.lang; }
+  else { utterance.lang = 'my-MM'; }
   utterance.rate = 0.9;
-  utterance.pitch = 1;
-
-  utterance.onstart = () => {
-    speaking = true;
-    setStatus('🗣️ ခွေးစကားပြောနေသည်...');
-  };
-
-  utterance.onend = () => {
-    speaking = false;
-    setStatus('🐕 စကားပြောပြီးပါပြီ။');
-  };
-
-  utterance.onerror = () => {
-    speaking = false;
-    setStatus('အသံဖွင့်ရာတွင် အမှားရှိနေသည်။');
-  };
-
-  speechSynthesis.speak(utterance);
+  utterance.pitch = 1.0;
+  utterance.onstart = () => { speaking = true; setStatus(burmeseVoice ? '🗣️ မြန်မာအသံနဲ့ ပြောနေပါတယ်...' : '🗣️ အသံပြောနေပါတယ်။ ဒီ iPad မှာ မြန်မာအသံမရှိရင် အခြားအသံကို သုံးနိုင်ပါတယ်။'); };
+  utterance.onend = () => { speaking = false; setStatus('🐕 စကားပြောပြီးပါပြီ။'); };
+  utterance.onerror = (event) => { speaking = false; setStatus('အသံဖွင့်မရပါ: ' + (event.error || 'unknown')); };
+  window.speechSynthesis.speak(utterance);
 }
 
-function stopDog() {
-  speechSynthesis.cancel();
+function stopDog(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
   speaking = false;
-  setStatus('🐕 အသံရပ်ထားသည်။');
+  setStatus('🐕 အသံရပ်ထားပါတယ်။');
 }
+document.getElementById('speak').addEventListener('click',speakDog);
+document.getElementById('stop').addEventListener('click',stopDog);
+document.getElementById('words').addEventListener('keydown',e=>{if(e.key==='Enter') speakDog();});
 
-document.getElementById('speak').addEventListener(
-  'click', speakDog
-);
-
-document.getElementById('stop').addEventListener(
-  'click', stopDog
-);
-
-// Render loop
-function animate() {
+function animate(){
   requestAnimationFrame(animate);
-
-  const delta = Math.min(clock.getDelta(), 0.05);
+  const delta = Math.min(clock.getDelta(),0.05);
   const time = clock.elapsedTime;
-
-  if (mixer) mixer.update(delta);
-
-  animateFace(time);
-
-  renderer.render(scene, camera);
+  if(mixer) mixer.update(delta);
+  animateDog(time);
+  renderer.render(scene,camera);
 }
-
 animate();
 
-window.addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+window.addEventListener('resize',()=>{
+  camera.aspect = innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth,innerHeight);
+});
+window.addEventListener('orientationchange',()=>{
+  setTimeout(()=>{
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  },250);
 });
 
 loadDog();
