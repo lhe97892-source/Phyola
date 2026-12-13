@@ -11,15 +11,15 @@ body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
 main{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 2px}
 h1{font-size:20px;margin:0;color:#b8c9ff}.sub{font-size:12px;color:#9ba8c4}
 .stage{position:relative;aspect-ratio:9/14;max-height:76dvh;min-height:440px;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#192b37,#344b4d 50%,#111c24);border:1px solid #5d7180;box-shadow:0 18px 50px #0008}
-.scene{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#8ba0a0 0,#52696b 36%,#253d43 75%,#111c24 100%)}
-.window{position:absolute;top:7%;left:7%;right:7%;height:30%;border:10px solid #26343b;border-radius:8px;background:linear-gradient(135deg,#aec4c0,#6e8a88 50%,#344f52);box-shadow:inset 0 0 35px #d8f0e544}
-.window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;background:#26343b}
-.floor{position:absolute;bottom:0;left:0;right:0;height:38%;background:repeating-linear-gradient(90deg,#674a35 0 2px,#806044 3px 80px);box-shadow:inset 0 20px 35px #1118}
-.dog-wrap{position:absolute;left:4%;right:4%;bottom:12%;height:62%;display:flex;align-items:end;justify-content:center;animation:idle 4s ease-in-out infinite}
-.dog{width:min(100%,520px);max-height:100%;object-fit:contain;filter:drop-shadow(0 16px 14px #0009);transform-origin:50% 90%;animation:breath 3.5s ease-in-out infinite}
+.scene{position:absolute;inset:0;background:linear-gradient(180deg,#c8dce9 0%,#e8e1d6 48%,#b58c70 49%,#805d49 100%)}
+.window{position:absolute;top:7%;left:18%;right:18%;height:29%;border:12px solid #765b4b;border-radius:8px;background:linear-gradient(145deg,#b9d9ee,#edf5f4 55%,#9ebdce)}
+.window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;background:#765b4b}
+.floor{position:absolute;bottom:0;left:0;right:0;height:28%;background:repeating-linear-gradient(90deg,#79543d 0 3px,#93694c 4px 85px);box-shadow:inset 0 20px 35px #4b2b1c55}.bed{position:absolute;left:5%;right:5%;bottom:13%;height:27%;border-radius:22px 22px 12px 12px;background:linear-gradient(180deg,#f8f4ef 0 18%,#b9c8d8 19% 70%,#7f94aa 71%);box-shadow:0 18px 22px #33251d88;z-index:1}.bed:before{content:"";position:absolute;left:-2%;right:-2%;top:-12%;height:24%;border-radius:18px;background:#f7f4ee;box-shadow:0 5px 12px #0002}
+.dog-wrap{position:absolute;left:18%;right:18%;bottom:26%;height:49%;display:flex;align-items:end;justify-content:center;z-index:2;animation:idle 2.6s ease-in-out infinite}
+.dog{width:min(100%,390px);height:100%;overflow:visible;filter:drop-shadow(0 12px 10px #0005);transform-origin:50% 90%;animation:breath 2.8s ease-in-out infinite}
 @keyframes breath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.012) translateY(-3px)}}
 @keyframes idle{0%,100%{translate:0 0}50%{translate:0 -2px}}
-.dog.wag{animation:wag .45s ease-in-out 5}@keyframes wag{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.dog.wag{animation:wag .45s ease-in-out 5}@keyframes wag{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}} .tail{transform-origin:255px 245px;animation:tailwag .32s ease-in-out infinite alternate}.paw{transform-origin:center;animation:pawmove 1.8s ease-in-out infinite alternate}@keyframes tailwag{from{transform:rotate(-22deg)}to{transform:rotate(25deg)}}@keyframes pawmove{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(4deg)}}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 .toplabel{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:3}
 .pill{background:#07111dcc;border:1px solid #ffffff2b;padding:7px 11px;border-radius:30px;font-size:12px}
 .live{color:#fff;background:#d92748}.caption{position:absolute;z-index:3;left:14px;right:14px;bottom:14px;padding:12px;border-radius:14px;background:#07111dbb;backdrop-filter:blur(8px)}
@@ -32,9 +32,9 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 </style></head>
 <body><main>
 <div class="top"><div><h1>🐕 StreamHub Mya · AI Dog LIVE</h1><div class="sub">Photorealistic-style virtual dog host</div></div><span class="pill" id="liveState">DEMO / Offline</span></div>
-<section class="stage"><div class="scene"></div><div class="window"></div><div class="floor"></div>
+<section class="stage"><div class="scene"></div><div class="window"></div><div class="floor"></div><div class="bed"></div>
 <div class="toplabel"><span class="pill">🐾 AI DOG SHOW</span><span class="pill" id="viewerCount">👁 0 viewers · live data only</span></div>
-<div class="dog-wrap"><img id="dog" class="dog" src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=90" alt="Golden retriever AI dog avatar" onerror="this.src='https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=900&q=85'"></div>
+<div class="dog-wrap"><svg id="dog" class="dog" viewBox="0 0 360 440" role="img" aria-label="အဖြူရောင်ခွေးလေး"><path class="tail" d="M252 245 Q315 205 300 160 Q292 137 278 151" fill="none" stroke="#eeeae4" stroke-width="25" stroke-linecap="round"/><ellipse cx="185" cy="290" rx="83" ry="105" fill="#f4f1eb" stroke="#d6d1c9" stroke-width="3"/><path d="M133 335 Q112 370 116 408 Q119 426 145 420 L160 360 M211 355 Q215 390 224 414 Q232 430 254 418 L242 340" fill="#f4f1eb" stroke="#d4cfc7" stroke-width="4"/><path d="M145 222 Q119 185 126 145 Q131 118 151 126 L174 158 M214 220 Q246 186 238 145 Q234 117 213 126 L193 159" fill="#f7f4ee" stroke="#d7d2ca" stroke-width="4"/><ellipse cx="183" cy="165" rx="77" ry="82" fill="#fff" stroke="#d7d2ca" stroke-width="3"/><path d="M120 121 Q88 87 105 67 Q128 54 151 112 M216 113 Q237 70 260 82 Q274 103 241 135" fill="#f1eee8" stroke="#d3cec5" stroke-width="4"/><ellipse cx="156" cy="161" rx="8" ry="11" fill="#302b29"/><ellipse cx="209" cy="161" rx="8" ry="11" fill="#302b29"/><ellipse cx="183" cy="191" rx="13" ry="9" fill="#292625"/><path d="M183 199 Q171 215 159 204 M183 199 Q196 215 208 204" fill="none" stroke="#8b6660" stroke-width="4" stroke-linecap="round"/><path class="paw" d="M126 239 Q98 245 91 280 Q88 300 108 304 Q127 304 143 278" fill="#fff" stroke="#d6d1c9" stroke-width="4"/><path class="paw" d="M225 239 Q253 245 260 280 Q263 300 243 304 Q224 304 208 278" fill="#fff" stroke="#d6d1c9" stroke-width="4"/></svg></div>
 <div class="caption"><div id="dogName">ရွှေဝါ 🐕</div><div id="dogMood">မင်္ဂလာပါ။ ကျွန်တော်က StreamHub ရဲ့ AI ခွေးလေးပါ။</div></div>
 </section>
 <section class="controls">
@@ -51,17 +51,8 @@ select,input{width:100%;margin:6px 0 12px}button{background:#536dff;border:0;fon
 </main>
 <script>
 const $=id=>document.getElementById(id);let ws=null,muted=false,queue=[],busy=false,demoTimer=null,viewerSet=new Set(),connected=false;
-const breeds={
-golden:{url:'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=90',name:'ရွှေဝါ',kind:'ခွေး'},
-samoyed:{url:'https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=900&q=85',name:'နှင်းဖြူ',kind:'ခွေး'},
-shiba:{url:'https://images.unsplash.com/photo-1560807707-8cc77767d783?auto=format&fit=crop&w=900&q=85',name:'ချီချီ',kind:'ခွေး'},
-cat:{url:'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=90',name:'မီးမီး',kind:'ကြောင်'},
-rabbit:{url:'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=900&q=90',name:'ဖြူဖြူ',kind:'ယုန်'},
-parrot:{url:'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=900&q=90',name:'စိမ်းစိမ်း',kind:'ကြက်တူရွေး'},
-lion:{url:'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=90',name:'ဘုရင်',kind:'ခြင်္သေ့'},
-fox:{url:'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=900&q=90',name:'နီနီ',kind:'မြေခွေး'}
-};
-function setDog(){const b=breeds[$('breed').value];$('dog').src=b.url;$('name').value=b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='မင်္ဂလာပါ။ ကျွန်တော်/ကျွန်မက '+b.kind+' AI အဖော်လေးပါ။'}
+const breeds={golden:{name:'ရွှေဝါ',kind:'ခွေး'},samoyed:{name:'နှင်းဖြူ',kind:'ခွေး'},shiba:{name:'ချီချီ',kind:'ခွေး'},cat:{name:'မီးမီး',kind:'ကြောင်'},rabbit:{name:'ဖြူဖြူ',kind:'ယုန်'},parrot:{name:'စိမ်းစိမ်း',kind:'ကြက်တူရွေး'},lion:{name:'ဘုရင်',kind:'ခြင်္သေ့'},fox:{name:'နီနီ',kind:'မြေခွေး'}};
+function setDog(){const b=breeds[$('breed').value];$('name').value=b.name;$('dogName').textContent=$('name').value+' · '+b.kind;$('dogMood').textContent='မင်္ဂလာပါ။ ကျွန်တော်/ကျွန်မက '+b.kind+' AI အဖော်လေးပါ။'}
 $('breed').onchange=setDog;$('name').oninput=()=>{const b=breeds[$('breed').value];$('dogName').textContent=$('name').value+' · '+b.kind};
 function addLine(user,msg,reply='',avatarUrl=''){const el=document.createElement('div');el.className='item';el.style.display='flex';el.style.alignItems='flex-start';el.style.gap='9px';if(avatarUrl&&/^https:\/\//i.test(avatarUrl)){const img=document.createElement('img');img.src=avatarUrl;img.alt='';img.width=38;img.height=38;img.referrerPolicy='no-referrer';img.style.cssText='width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none';img.onerror=()=>img.remove();el.append(img)}const content=document.createElement('div');content.style.minWidth='0';const who=document.createElement('div');who.className='who';who.textContent='@'+user;const body=document.createElement('div');body.textContent=msg;content.append(who,body);if(reply){const r=document.createElement('div');r.className='reply';r.textContent='🐾 '+reply;content.append(r)}el.append(content);$('feed').prepend(el);while($('feed').children.length>35)$('feed').lastElementChild.remove()}
 function answer(s){const t=s.toLowerCase(),b=breeds[$('breed').value];if(/မင်္ဂလာ|hello|hi|ဟိုင်း|hey/.test(t))return 'မင်္ဂလာပါ။ လာကြည့်ပေးလို့ ကျေးဇူးတင်ပါတယ်နော်။';if(/နာမည်|name/.test(t))return 'ကျွန်တော့်နာမည် '+$('name').value+' ပါနော်။';if(/ချစ်|cute|လှတယ်/.test(t))return 'ချစ်ပေးလို့ ကျေးဇူးတင်ပါတယ်နော်။';if(/ဘယ်သူ|who/.test(t))return 'ကျွန်တော် StreamHub Mya ရဲ့ AI '+b.kind+' လေးပါ။';return 'မင်္ဂလာပါ။ '+$('name').value+' က သင့်မှတ်ချက်လေးကို ဖတ်ပြီး ပြန်နှုတ်ဆက်ပါတယ်နော်။'};
