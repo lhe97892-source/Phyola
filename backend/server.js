@@ -62,8 +62,8 @@ async function extractWav(videoBytes) {
 
 function parseJson(text) {
   const cleaned = text
-    .replace(/^\`\`\`(?:json)?\\s*/i, '')
-    .replace(/\\s*\`\`\`$/, '')
+    .replace(/^\x60\x60\x60(?:json)?\s*/i, '')
+    .replace(/\s*\x60\x60\x60$/, '')
     .trim();
 
   const first = cleaned.indexOf('{');
