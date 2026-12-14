@@ -423,7 +423,7 @@ app.get(['/dog-motion', '/dog-motion/', '/dog-live', '/dog-live/'], async (req, 
     const page = await fetch('https://raw.githubusercontent.com/lhe97892-source/stream-hub/main/dog-motion-app.html');
     if (!page.ok) throw new Error('Dog page could not be loaded');
     const html = await page.text();
-    if (!/^\\s*<!doctype html>/i.test(html) || !html.includes('id="stage"')) {
+    if (!/^\s*<!doctype html>/i.test(html) || !html.includes('id="stage"')) {
       throw new Error('Dog page response is not a valid HTML app');
     }
     res.status(200);
