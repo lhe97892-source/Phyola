@@ -42,11 +42,10 @@ async function extractWav(videoBytes) {
 }
 
 function parseJson(text) {
-  const cleaned = text.replace(/^\\x60\\x60\\x60(?:json)?\\s*/i, '').replace(/\\s*\\x60\\x60\\x60$/, '').trim();
-  const first = cleaned.indexOf('{');
-  const last = cleaned.lastIndexOf('}');
+  const first = text.indexOf('{');
+  const last = text.lastIndexOf('}');
   if (first < 0 || last < first) throw new Error('AI မှ JSON စာသား မရရှိပါ။');
-  return JSON.parse(cleaned.slice(first, last + 1));
+  return JSON.parse(text.slice(first, last + 1));
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, apiKeyConfigured: Boolean(API_KEY) }));
