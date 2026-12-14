@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>မြန်မာ AI Video Dubber</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172338;--line:#2b3b54;--muted:#9aabc2;--blue:#3b82f6;--green:#10b981;--red:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#f8fafc;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:12px}
+main{max-width:620px;margin:auto;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 10px}
+p,.hint{color:var(--muted);font-size:13px;line-height:1.5}
+button,.pick{border:0;border-radius:10px;padding:12px 14px;background:#334155;color:white;font-weight:700;font-size:14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--blue)}.good{background:var(--green);color:#03251b}.warn{background:#d97706}.danger{background:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .fixed{flex:0 0 auto}
+input,select,textarea{width:100%;background:#0b1220;color:white;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;min-height:42px}
+input[type=range]{padding:0;min-height:28px}input[type=file]{display:block;width:100%;padding:9px;background:#0b1220}
+.stage{width:min(100%,360px);aspect-ratio:9/16;background:#020617;border-radius:12px;overflow:hidden;margin:10px auto;position:relative;border:1px solid var(--line)}
+#video{width:100%;height:100%;object-fit:cover;display:block;background:#020617}
+#subtitleCover{position:absolute;left:0;right:0;bottom:7%;height:15%;background:rgba(2,6,23,.94);display:none;pointer-events:none}
+#subtitleText{position:absolute;left:5%;right:5%;bottom:9%;text-align:center;font-weight:700;font-size:clamp(14px,4vw,22px);text-shadow:0 2px 4px #000;pointer-events:none}
+#status{background:#08111f;border:1px solid var(--line);padding:11px;border-radius:10px;color:#fbbf24;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.segment{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;margin-top:9px}
+.segment .times{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:7px}
+.segment textarea{min-height:66px}
+.small{font-size:12px;color:var(--muted)}
+label.toggle{display:flex;align-items:center;gap:7px;font-size:13px;color:#dbeafe}
+@media(max-width:390px){body{padding:8px}.card{padding:11px}.segment .times{grid-template-columns:1fr 1fr}.segment .times select{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<section class="card">
+ <div class="row"><div><h1>မြန်မာ AI Video Dubber</h1><div class="hint">တရုတ်ဗီဒီယိုအသံကို မြန်မာစကားသံ ပြောင်းရန်</div></div><span class="small fixed">9:16</span></div>
+ <label for="videoFile" class="hint" style="display:block;margin:12px 0 6px">ဗီဒီယိုဖိုင်ရွေးပါ (MP4 / MOV / WebM)</label>
+ <input id="videoFile" type="file" accept="video/*,.mp4,.mov,.m4v,.webm">
+ <div class="stage">
+  <video id="video" playsinline webkit-playsinline muted preload="metadata"></video>
+  <div id="subtitleCover"></div><div id="subtitleText"></div>
+ </div>
+ <div class="row"><button id="play" class="primary">ဖွင့်ကြည့်ရန်</button><button id="pause">ခဏရပ်ရန်</button><button id="reset" class="danger">အစမှပြန်စရန်</button></div>
+ <div class="small" style="margin-top:9px"><span id="time">0:00 / 0:00</span></div>
+ <input id="seek" type="range" min="0" max="1" step=".05" value="0">
+ <div class="row" style="margin-top:8px"><button id="translate" class="good">တရုတ်အသံ → မြန်မာဘာသာပြန်ရန်</button></div>
+ <div id="status" style="margin-top:10px">ဗီဒီယိုဖိုင်ကို ရွေးချယ်ပါ။ ဗီဒီယိုပုံရိပ်ကို အပေါ်မှာ မြင်ရပါမယ်။</div>
+</section>
+<section class="card">
+ <h2>ပုံရိပ်နှင့် စာတန်းချိန်ညှိခြင်း</h2>
+ <div class="row">
+  <label class="toggle"><input id="mirror" type="checkbox" style="width:auto;min-height:0"> Mirror</label>
+  <label class="toggle"><input id="cover" type="checkbox" checked style="width:auto;min-height:0"> မူရင်းစာတန်းဖုံးရန်</label>
+ </div>
+ <label class="small">စာတန်းဖုံးအကွက် အမြင့်</label><input id="coverHeight" type="range" min="5" max="35" value="15">
+ <select id="filter"><option value="none">မူရင်းအရောင်</option><option value="contrast(1.12) saturate(1.18)">ကြည်လင်တောက်ပ</option><option value="sepia(.16) brightness(1.04)">နွေးထွေး</option><option value="contrast(1.15) brightness(.96)">ရုပ်ရှင်</option></select>
+</section>
+<section class="card">
+ <h2>မြန်မာအသံနှင့် စာကြောင်းများ</h2>
+ <p>ဘာသာပြန်ပြီးနောက် စာကြောင်းတစ်ကြောင်းချင်း ပြင်ဆင်နိုင်ပါတယ်။ မြန်မာအသံထုတ်ရန် backend ချိတ်ဆက်ထားပါတယ်။</p>
+ <div class="row"><button id="makeAll" class="good">မြန်မာအသံအားလုံး ထုတ်ရန်</button><button id="add" class="fixed">+ စာကြောင်း</button></div>
+ <div id="segments"></div>
+</section>
+<section class="card">
+ <h2>ဗီဒီယို Export</h2>
+ <p>Browser က MediaRecorder ကို ပံ့ပိုးပါက 9:16 WebM ဖိုင်အဖြစ် ထုတ်နိုင်ပါတယ်။ iPad Safari တွင် MP4 မရနိုင်ပါက WebM သာရနိုင်ပါတယ်။</p>
+ <button id="export" class="warn" style="width:100%">Export စတင်ရန်</button>
+ <div id="exportStatus" class="small" style="margin-top:8px"></div>
+</section>
+</main>
+<script>
+(function(){
+const API='';
+const $=id=>document.getElementById(id);
+const video=$('video'),status=$('status');
+let videoUrl=null,segments=[],audioCtx=null,dest=null,playingIds=new Set(),audioBuffers=new Map(),recording=false;
+function say(s){status.textContent=s}
+function fmt(n){n=Number(n)||0;return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')}
+function updateTime(){$('time').textContent=fmt(video.currentTime)+' / '+fmt(video.duration);$('seek').value=video.currentTime||0}
+function ensureAudio(){if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('ဒီ browser တွင် AudioContext မရပါ');audioCtx=new C();dest=audioCtx.createMediaStreamDestination()}if(audioCtx.state!=='running')return audioCtx.resume();return Promise.resolve()}
+function setStage(){video.style.transform=$('mirror').checked?'scaleX(-1)':'none';video.style.filter=$('filter').value;$('subtitleCover').style.display=$('cover').checked?'block':'none';$('subtitleCover').style.height=$('coverHeight').value+'%'}
+$('videoFile').addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(videoUrl)URL.revokeObjectURL(videoUrl);
+ video.pause();video.removeAttribute('src');video.load();videoUrl=URL.createObjectURL(f);
+ video.src=videoUrl;video.muted=true;video.playsInline=true;
+ say('ဗီဒီယိုဖိုင်ကို ဖွင့်နေပါသည်… '+f.name);
+ video.onloadedmetadata=()=>{$('seek').max=video.duration||1;video.currentTime=0;updateTime();say('ဗီဒီယိုတင်ပြီးပါပြီ။ ပုံရိပ်ကို အပေါ်က 9:16 အကွက်မှာ မြင်ရပါမယ်။')};
+ video.onloadeddata=()=>{say('ဗီဒီယိုတင်ပြီးပါပြီ။ ဘာသာပြန်ရန် အပြာ/အစိမ်းရောင်ခလုတ်ကို နှိပ်ပါ။')};
+ video.onerror=()=>say('ဗီဒီယိုဖွင့်မရပါ။ Files ထဲမှ MP4 (H.264) သို့မဟုတ် MOV ဖိုင်ကို စမ်းကြည့်ပါ။');
+});
+video.addEventListener('timeupdate',()=>{updateTime();syncSubtitle();});
+video.addEventListener('ended',()=>{playingIds.clear()});
+$('play').onclick=async()=>{if(!video.src){say('အရင်ဆုံး ဗီဒီယိုဖိုင်ရွေးပါ။');return}try{await ensureAudio();await video.play()}catch(e){say('ဗီဒီယိုဖွင့်မရပါ: '+e.message)}};
+$('pause').onclick=()=>video.pause();
+$('reset').onclick=()=>{video.pause();video.currentTime=0;playingIds.clear();updateTime()};
+$('seek').oninput=()=>{video.currentTime=Number($('seek').value)||0;playingIds.clear();updateTime()};
+['mirror','cover','coverHeight','filter'].forEach(id=>$(id).addEventListener(id==='filter'?'change':'input',setStage));
+$('translate').onclick=async()=>{
+ if(!video.files && !$('videoFile').files[0]){say('ဘာသာပြန်ရန် ဗီဒီယိုဖိုင် အရင်ရွေးပါ။');return}
+ const f=$('videoFile').files[0];if(!f)return;
+ const b=$('translate');b.disabled=true;b.textContent='ဘာသာပြန်နေသည်…';say('ဗီဒီယိုအသံကို server သို့ ပို့ပြီး တရုတ်စကားပြောကို နားထောင်နေပါသည်…');
+ try{const fd=new FormData();fd.append('video',f);const r=await fetch(API+'/api/transcribe-translate',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);
+ segments=(d.segments||[]).map((s,i)=>({id:s.id||Date.now()+i,start:Number(s.start)||0,end:Number(s.end)||((Number(s.start)||0)+2),source:s.source||'',text:s.burmese||s.text||'',voice:s.voice||'Kore'}));
+ if(!segments.length)throw Error('ဘာသာပြန်စာကြောင်း မရရှိပါ။');render();say('ဘာသာပြန်ပြီးပါပြီ။ စာကြောင်း '+segments.length+' ကြောင်း ရရှိပါတယ်။ မြန်မာအသံအားလုံး ထုတ်နိုင်ပါပြီ။');
+ }catch(e){say('ဘာသာပြန်မအောင်မြင်ပါ: '+e.message)}finally{b.disabled=false;b.textContent='တရုတ်အသံ → မြန်မာဘာသာပြန်ရန်'}
+};
+function render(){const box=$('segments');box.innerHTML='';segments.forEach((s,i)=>{
+ const el=document.createElement('div');el.className='segment';
+ const times=document.createElement('div');times.className='times';
+ const start=document.createElement('input');start.type='number';start.step='.1';start.value=s.start;start.setAttribute('aria-label','စတင်ချိန်');
+ const end=document.createElement('input');end.type='number';end.step='.1';end.value=s.end;end.setAttribute('aria-label','ပြီးဆုံးချိန်');
+ const voice=document.createElement('select');['Kore','Aoede','Puck','Charon','Fenrir'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;voice.appendChild(o)});voice.value=s.voice;
+ start.onchange=()=>s.start=Math.max(0,Number(start.value)||0);end.onchange=()=>s.end=Math.max(s.start+.1,Number(end.value)||s.start+2);voice.onchange=()=>{s.voice=voice.value;audioBuffers.delete(s.id)};
+ times.append(start,end,voice);
+ const src=document.createElement('div');src.className='small';src.textContent=s.source?'မူရင်း: '+s.source:'';
+ const text=document.createElement('textarea');text.value=s.text;text.placeholder='မြန်မာဘာသာပြန်စာသား';text.oninput=()=>{s.text=text.value;audioBuffers.delete(s.id)};
+ const actions=document.createElement('div');actions.className='row';
+ const test=document.createElement('button');test.className='good';test.textContent='အသံထုတ် / နားထောင်';test.onclick=()=>makeVoice(s,true,test);
+ const del=document.createElement('button');del.className='danger fixed';del.textContent='ဖျက်ရန်';del.onclick=()=>{segments.splice(i,1);render()};
+ actions.append(test,del);el.append(times,src,text,actions);box.appendChild(el);
+})}
+async function pcmToBuffer(base64,mime){await ensureAudio();const bin=atob(base64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const rate=Number((mime.match(/rate=(\d+)/i)||[])[1])||24000;const count=Math.floor(bytes.length/2);const buf=audioCtx.createBuffer(1,count,rate),ch=buf.getChannelData(0),view=new DataView(bytes.buffer);for(let i=0;i<count;i++)ch[i]=view.getInt16(i*2,true)/32768;return buf}
+async function makeVoice(s,play,btn){if(!s.text.trim())throw Error('အသံထုတ်ရန် စာသားမရှိပါ');if(btn){btn.disabled=true;btn.textContent='အသံထုတ်နေသည်…'}try{await ensureAudio();let buf=audioBuffers.get(s.id);if(!buf){const r=await fetch(API+'/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:s.text,voiceName:s.voice})});const d=await r.json();if(!r.ok)throw Error(d.error||'TTS HTTP '+r.status);buf=await pcmToBuffer(d.audioBase64,d.mimeType||'audio/pcm;rate=24000');audioBuffers.set(s.id,buf)}if(play){const src=audioCtx.createBufferSource();src.buffer=buf;src.connect(audioCtx.destination);if(dest)src.connect(dest);src.start()}return buf}catch(e){say('မြန်မာအသံထုတ်မရပါ: '+e.message);throw e}finally{if(btn){btn.disabled=false;btn.textContent='အသံထုတ် / နားထောင်'}}}
+$('makeAll').onclick=async()=>{if(!segments.length){say('အရင်ဆုံး ဗီဒီယိုကို ဘာသာပြန်ပါ။');return}const b=$('makeAll');b.disabled=true;try{await ensureAudio();for(let i=0;i<segments.length;i++){say('မြန်မာအသံထုတ်နေသည်… '+(i+1)+' / '+segments.length);await makeVoice(segments[i],false)}say('မြန်မာအသံအားလုံး အသင့်ဖြစ်ပါပြီ။ ဗီဒီယိုဖွင့်ကြည့်နိုင်ပါပြီ။')}catch(e){}finally{b.disabled=false}};
+$('add').onclick=()=>{const last=segments.length?segments[segments.length-1].end:0;segments.push({id:Date.now(),start:last+.2,end:last+3,text:'မြန်မာစာသားထည့်ပါ…',source:'',voice:'Kore'});render()};
+function syncSubtitle(){const t=video.currentTime,s=segments.find(x=>t>=x.start&&t<=x.end);$('subtitleText').textContent=s?s.text:'';if(!s)return;if(!playingIds.has(s.id)){playingIds.add(s.id);const buf=audioBuffers.get(s.id);if(buf&&audioCtx){const src=audioCtx.createBufferSource();src.buffer=buf;src.connect(audioCtx.destination);if(dest)src.connect(dest);src.start()}}}
+$('export').onclick=async()=>{if(!video.src){$('exportStatus').textContent='ဗီဒီယိုဖိုင် အရင်ရွေးပါ။';return}if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$('exportStatus').textContent='ဒီ browser မှာ ဗီဒီယို Export မရနိုင်ပါ။ Safari အစား Chrome/desktop ကို စမ်းပါ။';return}
+ try{await ensureAudio();for(let i=0;i<segments.length;i++){if(!audioBuffers.has(segments[i].id))await makeVoice(segments[i],false)}
+ const c=document.createElement('canvas');c.width=540;c.height=960;const cx=c.getContext('2d');const stream=c.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const type=types.find(t=>MediaRecorder.isTypeSupported(t))||'';const rec=new MediaRecorder(stream,type?{mimeType:type}:undefined);const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:type||'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='myanmar-dubbed-video.webm';a.click();$('exportStatus').textContent='Export ပြီးပါပြီ။ Files ထဲတွင် သိမ်းပါ။'};
+ const draw=()=>{if(!recording)return;cx.fillStyle='#000';cx.fillRect(0,0,540,960);if(video.readyState>=2){const scale=Math.max(540/video.videoWidth,960/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;cx.save();if($('mirror').checked){cx.translate(540,0);cx.scale(-1,1)}cx.filter=$('filter').value;cx.drawImage(video,(540-w)/2,(960-h)/2,w,h);cx.restore()}if($('cover').checked){const hh=960*Number($('coverHeight').value)/100;cx.fillStyle='rgba(2,6,23,.94)';cx.fillRect(0,960-hh,540,hh)}const s=segments.find(x=>video.currentTime>=x.start&&video.currentTime<=x.end);if(s){cx.fillStyle='white';cx.font='bold 26px sans-serif';cx.textAlign='center';cx.fillText(s.text.slice(0,38),270,900)}requestAnimationFrame(draw)};
+ recording=true;rec.start(250);$('exportStatus').textContent='Export လုပ်နေသည်…';video.currentTime=0;playingIds.clear();video.onended=()=>{recording=false;rec.stop()};draw();await video.play();
+ }catch(e){recording=false;$('exportStatus').textContent='Export မအောင်မြင်ပါ: '+e.message}
+};
+setStage();render();updateTime();
+})();
+</script>
+</body>
+</html>
