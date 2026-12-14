@@ -196,11 +196,36 @@ function setDogSpeaking(active){
 
 function animateDog(time){
   if(!dog) return;
-  // The model's authored Idle/Bark clips animate its real skeleton.
-  // Avoid applying a second set of bone rotations over those clips.
-  if(!mixer && dog){
-    dog.position.y = dogBaseY + Math.sin(time*2.0)*0.006;
+  const breathe = Math.sin(time*2.8)*0.012;
+  dog.position.y = dogBaseY + Math.abs(Math.sin(time*2.1))*0.008;
+  dog.rotation.y = Math.sin(time*0.42)*0.035;
+  tailBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(0,1,0),Math.sin(time*7.2+i*0.7)*0.22);
+    applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*5.4+i*0.5)*0.10);
+  });
+  headBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*1.15+i*0.25)*0.035);
+    applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*1.7+i*0.2)*0.025);
+  });
+  earBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*2.4+i)*0.045);
+  });
+  bodyBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(1,0,0),breathe*(i===0?1:0.5));
+  });
+  if(!speaking) legBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*1.7+(i%2)*Math.PI)*0.025);
+  });
+  if(time>=nextBlinkAt && blinkStartedAt<0){
+    blinkStartedAt=time;
+    nextBlinkAt=time+2.4+Math.random()*3.2;
   }
+  const blink=blinkStartedAt>=0?Math.max(0,1-(time-blinkStartedAt)/0.13):0;
+  if(blinkStartedAt>=0 && time-blinkStartedAt>0.13) blinkStartedAt=-1;
+  blinkTargets.forEach(({mesh,index})=>{mesh.morphTargetInfluences[index]=blink;});
+  const mouth=speaking?(0.18+Math.abs(Math.sin(time*10.5))*0.62):0;
+  mouthTargets.forEach(({mesh,index})=>{mesh.morphTargetInfluences[index]=mouth;});
+  tongueTargets.forEach(({mesh,index})=>{mesh.morphTargetInfluences[index]=speaking?0.12+Math.max(0,Math.sin(time*3))*0.18:0;});
 }
 
 function speakDog(){
