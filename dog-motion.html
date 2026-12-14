@@ -45,6 +45,8 @@ let speaking = false;
 let jawBones = [];
 let tailBones = [];
 let headBones = [];
+let earBones = [];
+let tongueTargets = [];
 let blinkTargets = [];
 let mouthTargets = [];
 const originalQuaternions = new Map();
@@ -94,6 +96,7 @@ function inspectModel(root){
       originalQuaternions.set(obj, obj.quaternion.clone());
       if(/tail|ponytail/.test(n)) tailBones.push(obj);
       if(/head|neck1|neckbase/.test(n)) headBones.push(obj);
+      if(/ear|earl|earr|left耳|right耳/.test(n)) earBones.push(obj);
       if(/jaw|mandible|lowerjaw/.test(n)) jawBones.push(obj);
     }
     if(obj.isMesh){
@@ -106,6 +109,7 @@ function inspectModel(root){
           const n = name.toLowerCase().replace(/[ ._-]/g,'');
           if(/blink|eyeclose|eyelid|closeeye/.test(n)) blinkTargets.push({mesh:obj,index});
           if(/jawopen|mouthopen|viseme|openmouth|aah|phoneme/.test(n)) mouthTargets.push({mesh:obj,index});
+          if(/tongue|lick|tongueout/.test(n)) tongueTargets.push({mesh:obj,index});
         }
       }
     }
@@ -144,9 +148,9 @@ async function loadDog(){
     modelAnimations = gltf.animations.length;
     for(const clip of gltf.animations) mixer.clipAction(clip).play();
 
-    const facialInfo = 'မျက်တောင် ' + blinkTargets.length + ' | ပါးစပ် ' + mouthTargets.length + ' | အမြီးအရိုး ' + tailBones.length;
+    const facialInfo = 'မျက်တောင် ' + blinkTargets.length + ' | ပါးစပ် ' + mouthTargets.length + ' | နားရွက်အရိုး ' + earBones.length + ' | လျှာ ' + tongueTargets.length + ' | အမြီးအရိုး ' + tailBones.length;
     setStatus('✅ ခွေးပုံ ပေါ်လာပါပြီ။ အလိုအလျောက် အသက်ရှူ/ခေါင်း/အမြီး လှုပ်ရှားမှု ဖွင့်ထားပါတယ်။ ' + facialInfo + '။ အသံပြောရန် အောက်ကနေ စာရေးပါ။');
-    console.log('Loaded dog model', {animations:modelAnimations,tailBones:tailBones.length,headBones:headBones.length,jawBones:jawBones.length,blinkTargets:blinkTargets.length,mouthTargets:mouthTargets.length});
+    console.log('Loaded dog model', {animations:modelAnimations,tailBones:tailBones.length,headBones:headBones.length,earBones:earBones.length,jawBones:jawBones.length,blinkTargets:blinkTargets.length,mouthTargets:mouthTargets.length,tongueTargets:tongueTargets.length});
   }catch(error){
     console.error('Dog model load failed:',error);
     setStatus('❌ ခွေးဖိုင်ဖွင့်မရပါ။ ' + (error && error.message ? error.message : String(error)) + '။ Raw GLB လိပ်စာကို စစ်ပါ။');
@@ -172,6 +176,10 @@ function animateDog(time){
   headBones.forEach((bone,i)=>{
     applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*0.75+i*0.2)*0.018);
   });
+  // Small independent ear twitches; preserve each bone's rest pose.
+  earBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*1.35+i*1.7)*0.035 + (speaking ? Math.sin(time*5+i)*0.025 : 0));
+  });
 
   if(time >= nextBlinkAt){
     blinkStartedAt = time;
@@ -187,6 +195,8 @@ function animateDog(time){
 
   const mouth = speaking ? 0.12 + Math.abs(Math.sin(time*11.5))*0.72 : 0;
   for(const target of mouthTargets) target.mesh.morphTargetInfluences[target.index] = mouth;
+  const tongue = speaking ? Math.max(0,Math.sin(time*4.2))*0.35 : 0;
+  for(const target of tongueTargets) target.mesh.morphTargetInfluences[target.index] = tongue;
   for(const bone of jawBones){
     const angle = speaking ? Math.abs(Math.sin(time*11.5))*0.16 : 0;
     applyBoneMotion(bone,new THREE.Vector3(1,0,0),angle);
@@ -208,6 +218,8 @@ function speakDog(){
   utterance.pitch = 1.0;
   utterance.onstart = () => { speaking = true; setStatus(burmeseVoice ? '🗣️ မြန်မာအသံနဲ့ ပြောနေပါတယ်...' : '🗣️ အသံပြောနေပါတယ်။ ဒီ iPad မှာ မြန်မာအသံမရှိရင် အခြားအသံကို သုံးနိုင်ပါတယ်။'); };
   utterance.onend = () => { speaking = false; setStatus('🐕 စကားပြောပြီးပါပြီ။'); };
+  utterance.onpause = () => { speaking = false; };
+  utterance.onresume = () => { speaking = true; };
   utterance.onerror = (event) => { speaking = false; setStatus('အသံဖွင့်မရပါ: ' + (event.error || 'unknown')); };
   window.speechSynthesis.speak(utterance);
 }
