@@ -408,7 +408,7 @@ app.get('/', (_req, res) => {
   );
 });
 
-app.get(['/dog-motion', '/dog-motion/', '/dog-live', '/dog-live/'], async (req, res) => {
+app.get(['/dog-motion', '/dog-motion/'], async (req, res) => {
   const cookieHeader = req.headers.cookie || '';
   const token = cookieHeader.split(';').map(part => part.trim())
     .find(part => part.startsWith('streamhub_session='))
