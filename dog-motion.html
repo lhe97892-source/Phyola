@@ -46,6 +46,8 @@ let jawBones = [];
 let tailBones = [];
 let headBones = [];
 let earBones = [];
+let legBones = [];
+let bodyBones = [];
 let tongueTargets = [];
 let blinkTargets = [];
 let mouthTargets = [];
@@ -98,6 +100,8 @@ function inspectModel(root){
       if(/head|neck1|neckbase/.test(n)) headBones.push(obj);
       if(/ear|earl|earr|left耳|right耳/.test(n)) earBones.push(obj);
       if(/jaw|mandible|lowerjaw/.test(n)) jawBones.push(obj);
+      if(/(front|fore|hind|back|rear|upper|lower)?(left|right)?(thigh|shin|calf|paw|foot|toe|leg|ankle|wrist)/.test(n) || /(left|right)(front|fore|hind|back)?leg/.test(n)) legBones.push(obj);
+      if(/spine|chest|torso|ribcage|abdomen/.test(n)) bodyBones.push(obj);
     }
     if(obj.isMesh){
       obj.castShadow = true;
@@ -148,9 +152,9 @@ async function loadDog(){
     modelAnimations = gltf.animations.length;
     for(const clip of gltf.animations) mixer.clipAction(clip).play();
 
-    const facialInfo = 'မျက်တောင် ' + blinkTargets.length + ' | ပါးစပ် ' + mouthTargets.length + ' | နားရွက်အရိုး ' + earBones.length + ' | လျှာ ' + tongueTargets.length + ' | အမြီးအရိုး ' + tailBones.length;
+    const facialInfo = 'မျက်တောင် ' + blinkTargets.length + ' | ပါးစပ် ' + mouthTargets.length + ' | နားရွက်အရိုး ' + earBones.length + ' | လျှာ ' + tongueTargets.length + ' | ခြေထောက်အရိုး ' + legBones.length + ' | အမြီးအရိုး ' + tailBones.length;
     setStatus('✅ ခွေးပုံ ပေါ်လာပါပြီ။ အလိုအလျောက် အသက်ရှူ/ခေါင်း/အမြီး လှုပ်ရှားမှု ဖွင့်ထားပါတယ်။ ' + facialInfo + '။ အသံပြောရန် အောက်ကနေ စာရေးပါ။');
-    console.log('Loaded dog model', {animations:modelAnimations,tailBones:tailBones.length,headBones:headBones.length,earBones:earBones.length,jawBones:jawBones.length,blinkTargets:blinkTargets.length,mouthTargets:mouthTargets.length,tongueTargets:tongueTargets.length});
+    console.log('Loaded dog model', {animations:modelAnimations,tailBones:tailBones.length,headBones:headBones.length,earBones:earBones.length,legBones:legBones.length,bodyBones:bodyBones.length,jawBones:jawBones.length,blinkTargets:blinkTargets.length,mouthTargets:mouthTargets.length,tongueTargets:tongueTargets.length});
   }catch(error){
     console.error('Dog model load failed:',error);
     setStatus('❌ ခွေးဖိုင်ဖွင့်မရပါ။ ' + (error && error.message ? error.message : String(error)) + '။ Raw GLB လိပ်စာကို စစ်ပါ။');
@@ -169,12 +173,28 @@ function animateDog(time){
 
   // Gentle body breathing without accumulating position drift.
   dog.position.y = dogBaseY + Math.sin(time*2.1)*0.008;
+  // Slow, small body sway makes the idle pose feel alive without sliding the dog.
 
   tailBones.forEach((bone,i)=>{
     applyBoneMotion(bone,new THREE.Vector3(0,1,0),Math.sin(time*2.7+i*0.35)*0.17);
   });
   headBones.forEach((bone,i)=>{
     applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*0.75+i*0.2)*0.018);
+  });
+  // Gentle breathing motion in the chest/spine, using each bone's rest pose.
+  bodyBones.forEach((bone,i)=>{
+    applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*2.1+i*0.18)*0.012);
+  });
+  // Natural alternating four-leg idle stance and walk cycle.
+  // Walking is subtle and only enabled during the automatic roaming cycle.
+  const walkCycle = Math.sin(time*5.2);
+  const walkBlend = 0.5 + 0.5*Math.sin(time*0.32 - 1.1);
+  legBones.forEach((bone,i)=>{
+    const name = bone.name.toLowerCase();
+    const isLeft = /left|_l|\.l\b/.test(name);
+    const phase = walkCycle * (isLeft ? 1 : -1) + (i%2)*Math.PI;
+    const gait = Math.sin(phase) * 0.22 * walkBlend;
+    applyBoneMotion(bone,new THREE.Vector3(1,0,0),gait);
   });
   // Small independent ear twitches; preserve each bone's rest pose.
   earBones.forEach((bone,i)=>{
@@ -193,7 +213,7 @@ function animateDog(time){
   }
   for(const target of blinkTargets) target.mesh.morphTargetInfluences[target.index] = blink;
 
-  const mouth = speaking ? 0.12 + Math.abs(Math.sin(time*11.5))*0.72 : 0;
+  const mouth = speaking ? 0.12 + Math.abs(Math.sin(time*11.5))*0.72 : Math.max(0,Math.sin(time*0.7-1.5))*0.025;
   for(const target of mouthTargets) target.mesh.morphTargetInfluences[target.index] = mouth;
   const tongue = speaking ? Math.max(0,Math.sin(time*4.2))*0.35 : 0;
   for(const target of tongueTargets) target.mesh.morphTargetInfluences[target.index] = tongue;
