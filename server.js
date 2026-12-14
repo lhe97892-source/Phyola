@@ -408,7 +408,7 @@ app.get('/', (_req, res) => {
   );
 });
 
-app.get(['/dog-motion', '/dog-motion/'], async (req, res) => {
+app.get(['/dog-motion', '/dog-motion/', '/dog-live', '/dog-live/'], async (req, res) => {
   const cookieHeader = req.headers.cookie || '';
   const token = cookieHeader.split(';').map(part => part.trim())
     .find(part => part.startsWith('streamhub_session='))
@@ -422,7 +422,15 @@ app.get(['/dog-motion', '/dog-motion/'], async (req, res) => {
   try {
     const page = await fetch('https://raw.githubusercontent.com/lhe97892-source/stream-hub/main/dog-motion-app.html');
     if (!page.ok) throw new Error('Dog page could not be loaded');
-    res.type('html').send(await page.text());
+    const html = await page.text();
+    if (!/^\\s*<!doctype html>/i.test(html) || !html.includes('id="stage"')) {
+      throw new Error('Dog page response is not a valid HTML app');
+    }
+    res.status(200);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(html);
   } catch (error) {
     console.error('Dog page error:', error);
     res.status(502).send('ခွေး AI စာမျက်နှာ ဖွင့်မရပါ။ ခဏနေ ပြန်ကြိုးစားပါ။');
