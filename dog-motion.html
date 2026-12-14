@@ -26,6 +26,7 @@ button:active{transform:scale(.97)}
 <body>
 <div id="stage"></div>
 <div id="status">🐕 AI ခွေးကို ဖွင့်နေပါတယ်...</div>
+<div id="credit" style="position:fixed;bottom:calc(env(safe-area-inset-bottom) + 72px);left:8px;right:8px;text-align:center;font-size:10px;color:rgba(255,255,255,.72);z-index:4;pointer-events:none">3D model: Golden Retriever by vinish.dev · CC BY 4.0</div>
 <div id="controls">
   <input id="words" type="text" autocomplete="off" placeholder="ခွေးပြောမယ့် စကားရေးပါ">
   <button id="speak" type="button">🗣️ ပြောမယ်</button>
@@ -37,7 +38,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const statusEl = document.getElementById('status');
 const stage = document.getElementById('stage');
-const MODEL_URL = 'https://raw.githubusercontent.com/lhe97892-source/Phyola/main/border-collie.glb';
+const MODEL_URL = 'https://vinish-models.pages.dev/dogs/golden-retriever.glb';
 
 let dog = null;
 let mixer = null;
@@ -58,6 +59,7 @@ let nextBlinkAt = 2.5;
 let blinkStartedAt = -1;
 let dogBaseY = 0;
 let modelAnimations = 0;
+let useModelClips = false;
 
 const clock = new THREE.Clock();
 const scene = new THREE.Scene();
@@ -163,9 +165,10 @@ async function loadDog(){
       barkAction = mixer.clipAction(barkClip);
       barkAction.setLoop(THREE.LoopRepeat, Infinity);
     }
+    useModelClips = !!idleClip;
 
     const facialInfo = 'မျက်တောင် ' + blinkTargets.length + ' | ပါးစပ် ' + mouthTargets.length + ' | နားရွက်အရိုး ' + earBones.length + ' | လျှာ ' + tongueTargets.length + ' | ခြေထောက်အရိုး ' + legBones.length + ' | အမြီးအရိုး ' + tailBones.length;
-    setStatus('✅ ခွေးအစစ် 3D မော်ဒယ် ပေါ်လာပါပြီ။ Idle လှုပ်ရှားမှုနှင့် စကားပြောချိန် Bark လှုပ်ရှားမှု ဖွင့်ထားပါတယ်။ မျက်လုံးမှိတ်ခြင်းအတွက် မော်ဒယ်ထဲတွင် မျက်ခွံ animation မပါသေးပါ။');
+    setStatus('✅ Golden Retriever 3D မော်ဒယ် ပေါ်လာပါပြီ။ မော်ဒယ်ပါ Idle / Bark animation ကို အသုံးပြုနေပါတယ်။ စကားပြောချိန်တွင် ပါးစပ်နှင့် ကိုယ်လှုပ်ရှားမှု ပြောင်းလဲပါမယ်။');
     console.log('Loaded dog model', {animations:modelAnimations,tailBones:tailBones.length,headBones:headBones.length,earBones:earBones.length,legBones:legBones.length,bodyBones:bodyBones.length,jawBones:jawBones.length,blinkTargets:blinkTargets.length,mouthTargets:mouthTargets.length,tongueTargets:tongueTargets.length});
   }catch(error){
     console.error('Dog model load failed:',error);
@@ -199,23 +202,25 @@ function animateDog(time){
   const breathe = Math.sin(time*2.8)*0.012;
   dog.position.y = dogBaseY + Math.abs(Math.sin(time*2.1))*0.008;
   dog.rotation.y = Math.sin(time*0.42)*0.035;
-  tailBones.forEach((bone,i)=>{
-    applyBoneMotion(bone,new THREE.Vector3(0,1,0),Math.sin(time*7.2+i*0.7)*0.22);
-    applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*5.4+i*0.5)*0.10);
-  });
-  headBones.forEach((bone,i)=>{
-    applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*1.15+i*0.25)*0.035);
-    applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*1.7+i*0.2)*0.025);
-  });
-  earBones.forEach((bone,i)=>{
-    applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*2.4+i)*0.045);
-  });
-  bodyBones.forEach((bone,i)=>{
-    applyBoneMotion(bone,new THREE.Vector3(1,0,0),breathe*(i===0?1:0.5));
-  });
-  if(!speaking) legBones.forEach((bone,i)=>{
-    applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*1.7+(i%2)*Math.PI)*0.025);
-  });
+  if(!useModelClips){
+    tailBones.forEach((bone,i)=>{
+      applyBoneMotion(bone,new THREE.Vector3(0,1,0),Math.sin(time*7.2+i*0.7)*0.22);
+      applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*5.4+i*0.5)*0.10);
+    });
+    headBones.forEach((bone,i)=>{
+      applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*1.15+i*0.25)*0.035);
+      applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*1.7+i*0.2)*0.025);
+    });
+    earBones.forEach((bone,i)=>{
+      applyBoneMotion(bone,new THREE.Vector3(0,0,1),Math.sin(time*2.4+i)*0.045);
+    });
+    bodyBones.forEach((bone,i)=>{
+      applyBoneMotion(bone,new THREE.Vector3(1,0,0),breathe*(i===0?1:0.5));
+    });
+    if(!speaking) legBones.forEach((bone,i)=>{
+      applyBoneMotion(bone,new THREE.Vector3(1,0,0),Math.sin(time*1.7+(i%2)*Math.PI)*0.025);
+    });
+  }
   if(time>=nextBlinkAt && blinkStartedAt<0){
     blinkStartedAt=time;
     nextBlinkAt=time+2.4+Math.random()*3.2;
