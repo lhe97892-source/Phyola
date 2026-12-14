@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import multer from 'multer';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import ffmpegPath from 'ffmpeg-static';
@@ -13,6 +14,7 @@ const upload = multer({
   limits: { fileSize: 100 * 1024 * 1024 }
 });
 
+app.use(cors({ origin: true }));
 app.use(express.json({ limit: '2mb' }));
 
 const PORT = process.env.PORT || 3000;
