@@ -4,17 +4,151 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101426"><title>AI Video Dubber - မြန်မာအသံပြောင်းစက်</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25315a,#101426 55%);color:#f7f8ff;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Myanmar",system-ui,sans-serif;min-height:100vh;padding:22px 15px 40px}main{max-width:620px;margin:auto}header{text-align:center;padding:18px 4px 22px}h1{font-size:27px;margin:4px 0 8px}header p,.hint{color:#b8c2df;line-height:1.65}.panel{background:#1a2238;border:1px solid #34415f;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 12px 32px #0003}label{display:block;font-weight:650;margin:12px 0 8px}.drop{border:2px dashed #6578b2;border-radius:15px;padding:22px 14px;text-align:center;background:#202b46}input[type=file]{width:100%;margin-top:12px}select,button{font:inherit;border-radius:11px;padding:13px;width:100%;border:1px solid #53658e;background:#111a30;color:white}button{border:0;background:linear-gradient(100deg,#7a6cff,#398be8);font-weight:750;margin-top:14px}button:disabled{opacity:.55}#status{white-space:pre-wrap;line-height:1.6;color:#d7e1ff}.progress{height:8px;background:#303b58;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;width:0;height:100%;background:#79e1c2;transition:width .3s}.speaker{display:flex;align-items:center;gap:10px;margin:9px 0}.speaker span{min-width:90px}.speaker select{flex:1}.hidden{display:none}video{width:100%;border-radius:12px;margin-top:12px}a{color:#a9c9ff}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25315a,#101426 55%);color:#f7f8ff;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Myanmar",system-ui,sans-serif;min-height:100vh;padding:16px 13px 36px}main{max-width:650px;margin:auto}header{text-align:center;padding:16px 4px 18px}h1{font-size:26px;margin:4px 0 8px}header p,.hint{color:#b8c2df;line-height:1.65}.panel{background:#1a2238;border:1px solid #34415f;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 12px 32px #0003}label{display:block;font-weight:650;margin:12px 0 8px}.drop{border:2px dashed #6578b2;border-radius:15px;padding:18px 13px;text-align:center;background:#202b46}input[type=file]{width:100%;margin-top:12px}select,button{font:inherit;border-radius:11px;padding:13px;width:100%;border:1px solid #53658e;background:#111a30;color:white}button{border:0;background:linear-gradient(100deg,#7a6cff,#398be8);font-weight:750;margin-top:12px}button:disabled{opacity:.5}#status{white-space:pre-wrap;line-height:1.65;color:#d7e1ff}.progress{height:8px;background:#303b58;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;width:0;height:100%;background:#79e1c2;transition:width .25s}video{width:100%;border-radius:12px;margin-top:12px}.hidden{display:none}.notice{background:#263657;border-radius:12px;padding:12px;color:#d7e1ff;font-size:13px;line-height:1.6}a{display:block;color:#b9d4ff;margin-top:16px;font-weight:700;text-align:center}small{color:#9eacd0}.row{display:flex;gap:10px}.row>*{flex:1}
 </style></head>
 <body><main>
-<header><div style="font-size:38px">🎬</div><h1>AI Video Dubber</h1><p>တရုတ် · ထိုင်း · အင်္ဂလိပ် ဗီဒီယိုကို မြန်မာအသံဖြင့် ပြန်ပြောစေပါ</p></header>
-<section class="panel"><label>၁။ မူရင်းဗီဒီယို ရွေးပါ</label><div class="drop">📁 ဗီဒီယိုဖိုင်ကို ရွေးချယ်ပါ<input id="video" type="file" accept="video/*"></div><p class="hint">MP4, MOV စတဲ့ ဗီဒီယိုဖိုင်များ။ ဖိုင်အရွယ်အစား အများဆုံး 300MB။</p><video id="preview" class="hidden" controls playsinline></video></section>
-<section class="panel"><label>၂။ စကားပြောသူ အသံရွေးချယ်မှု</label><p class="hint">AI က စကားပြောသူတွေကို ခွဲသိပြီး အသံမတူအောင် သတ်မှတ်ပေးမယ်။ အောက်မှာ အသံကို ကိုယ်တိုင်ပြောင်းနိုင်ပါတယ်။</p><div id="speakers" class="hint">ဗီဒီယိုစစ်ဆေးပြီးနောက် speaker အသံတွေကို အလိုအလျောက် သတ်မှတ်ပါမယ်။</div><label>မူရင်းအသံ</label><select id="original"><option value="remove">မူရင်းစကားသံ ဖယ်ရှားမည်</option></select></section>
-<section class="panel"><label>၃။ မြန်မာအသံ ဗီဒီယိုဖန်တီးပါ</label><button id="start">✨ မြန်မာအသံဖြင့် ပြောင်းလဲမည်</button><div class="progress"><span id="bar"></span></div><p id="status">အသင့်ဖြစ်ပါပြီ။ ဗီဒီယိုရွေးပြီး စတင်နိုင်ပါတယ်။</p><a id="download" class="hidden" download="myanmar-dubbed.mp4">ပြုလုပ်ပြီးသော MP4 ကို သိမ်းရန်</a></section>
-<p class="hint" style="text-align:center;font-size:12px">သတိပြုရန် - အသံခွဲခြားခြင်း၊ ဘာသာပြန်ခြင်းနှင့် အသံထုတ်ခြင်းအတွက် server ပေါ်တွင် API key လိုအပ်သည်။ ဗီဒီယိုပုံရိပ်နှင့် မူရင်းလှုပ်ရှားမှုကို မပြောင်းဘဲ ထိန်းသိမ်းထားသည်။</p>
+<header><div style="font-size:38px">🎬</div><h1>AI Video Dubber</h1><p>iPad ထဲမှာပဲ စကားသံကို မြန်မာအသံပြောင်းပါ</p></header>
+<section class="panel">
+<label>၁။ မူရင်းဗီဒီယို ရွေးပါ</label><div class="drop">📁 ဗီဒီယိုဖိုင်ကို ရွေးချယ်ပါ<input id="video" type="file" accept="video/mp4,video/quicktime,video/*"></div>
+<p class="hint">ပထမဆုံးအသုံးပြုချိန်တွင် Whisper AI မော်ဒယ် ၇၅ MB ခန့် ဒေါင်းလုဒ်လုပ်ပါမည်။ iPad အတွက် ၃ မိနစ်အောက် ဗီဒီယိုတိုများဖြင့် စမ်းသပ်ပါ။</p>
+<video id="preview" class="hidden" controls playsinline></video>
+<label>၂။ ဗီဒီယိုထဲက မူရင်းဘာသာစကား</label>
+<select id="language"><option value="auto">အလိုအလျောက် ခွဲခြားမည်</option><option value="chinese">တရုတ်ဘာသာ</option><option value="thai">ထိုင်းဘာသာ</option><option value="english">အင်္ဂလိပ်ဘာသာ</option></select>
+<label>မြန်မာအသံ</label><select id="voice"><option value="female">အမျိုးသမီးအသံ - နီလာ</option><option value="male">အမျိုးသားအသံ - သီဟ</option><option value="alternate">စကားပြောသူအလိုက် အလှည့်ကျ</option></select>
+</section>
+<section class="panel">
+<label>၃။ မြန်မာအသံဖြင့် ပြောင်းလဲပါ</label><button id="start">✨ စတင်ပြောင်းလဲမည်</button>
+<div class="progress"><span id="bar"></span></div><p id="status">ဗီဒီယိုရွေးပြီး စတင်နိုင်ပါတယ်။ စကားသံကို iPad ထဲတွင် စစ်ဆေးပြီး ဘာသာပြန်ပါမည်။</p>
+<a id="download" class="hidden" download="myanmar-dubbed.mp4">⬇️ မြန်မာအသံ MP4 ကို သိမ်းရန်</a>
+</section>
+<div class="notice"><b>အခမဲ့အသုံးပြုမှုအကြောင်း</b><br>စကားသံမှ စာသားထုတ်ခြင်းနှင့် ဗီဒီယိုပေါင်းစပ်ခြင်းကို iPad Browser ထဲတွင် လုပ်ဆောင်ပါသည်။ ဘာသာပြန်ရန် MyMemory အခမဲ့ဝန်ဆောင်မှုနှင့် မြန်မာအသံထုတ်ရန် Microsoft Edge TTS ကို အင်တာနက်မှ ခေါ်သုံးပါသည်။ အခမဲ့ဝန်ဆောင်မှုများတွင် နေ့စဉ်ကန့်သတ်ချက်နှင့် အလုပ်လုပ်နိုင်မှု ပြောင်းလဲနိုင်ပါသည်။</div>
+<p class="hint" style="text-align:center;font-size:12px">မူရင်းဗီဒီယိုရုပ်ပုံကို မပြောင်းဘဲ မူရင်းအသံအစား မြန်မာအသံထည့်ပေးပါမည်။</p>
 </main>
-<script>
-const fileInput=document.getElementById('video'),preview=document.getElementById('preview'),start=document.getElementById('start'),statusEl=document.getElementById('status'),bar=document.getElementById('bar'),speakersEl=document.getElementById('speakers');
-fileInput.addEventListener('change',()=>{const f=fileInput.files[0];if(!f)return;preview.src=URL.createObjectURL(f);preview.classList.remove('hidden');document.getElementById('download').classList.add('hidden');statusEl.textContent='ဗီဒီယိုရွေးပြီးပါပြီ - '+f.name;});
-start.addEventListener('click',async()=>{const file=fileInput.files[0];if(!file){statusEl.textContent='ဗီဒီယိုဖိုင်ကို အရင်ရွေးပါ။';return;}start.disabled=true;bar.style.width='8%';statusEl.textContent='ဗီဒီယိုအသံကို စစ်ဆေးနေပါသည်...';const form=new FormData();form.append('video',file);try{bar.style.width='18%';const response=await fetch('/api/dub',{method:'POST',body:form});if(!response.ok){const e=await response.json().catch(()=>({}));throw new Error(e.error||'လုပ်ဆောင်မှု မအောင်မြင်ပါ');}bar.style.width='90%';const blob=await response.blob();const url=URL.createObjectURL(blob);const link=document.getElementById('download');link.href=url;link.classList.remove('hidden');link.textContent='⬇️ မြန်မာအသံ MP4 ကို သိမ်းရန်';statusEl.textContent='ပြီးပါပြီ။ အောက်က link ကိုနှိပ်ပြီး MP4 ကို သိမ်းနိုင်ပါတယ်။';bar.style.width='100%';}catch(e){statusEl.textContent='အမှား - '+e.message;bar.style.width='0%';}finally{start.disabled=false;}});
+<script type="module">
+const $=id=>document.getElementById(id);
+const input=$('video'), preview=$('preview'), start=$('start'), status=$('status'), bar=$('bar'), download=$('download');
+let selectedFile=null, outputUrl=null, transcriber=null, ffmpeg=null;
+input.addEventListener('change',()=>{
+ selectedFile=input.files?.[0]||null;
+ if(!selectedFile)return;
+ preview.src=URL.createObjectURL(selectedFile); preview.classList.remove('hidden');
+ download.classList.add('hidden'); status.textContent='ဗီဒီယိုရွေးပြီးပါပြီ။ '+selectedFile.name;
+});
+function progress(p,msg){bar.style.width=Math.max(0,Math.min(100,p))+'%';status.textContent=msg;}
+function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+async function loadWhisper(){
+ if(transcriber)return transcriber;
+ progress(8,'Whisper AI မော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်နေပါသည်။ ပထမဆုံးအကြိမ်တွင် အချိန်ယူနိုင်ပါသည်...');
+ const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+ env.allowLocalModels=false; env.useBrowserCache=true;
+ transcriber=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{device:'wasm',progress_callback:x=>{
+  if(x.status==='progress'&&x.total)progress(8+Math.round(22*x.loaded/x.total),'Whisper AI မော်ဒယ် ဒေါင်းလုဒ်လုပ်နေပါသည်... '+Math.round(100*x.loaded/x.total)+'%');
+ }});
+ return transcriber;
+}
+async function getAudio(file){
+ progress(32,'ဗီဒီယိုထဲက အသံကို iPad မှတ်ဉာဏ်ထဲ ဖတ်နေပါသည်...');
+ const AC=window.AudioContext||window.webkitAudioContext;
+ const ctx=new AC();
+ try{
+  const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
+  if(decoded.duration>180)throw new Error('iPad အတွက် ဗီဒီယိုအရှည် ၃ မိနစ်အောက်ဖြင့် စမ်းပါ။');
+  const length=Math.ceil(decoded.duration*16000);
+  const offline=new OfflineAudioContext(1,length,16000);
+  const source=offline.createBufferSource();source.buffer=decoded;
+  const gain=offline.createGain();gain.gain.value=1;
+  source.connect(gain);gain.connect(offline.destination);source.start(0);
+  const rendered=await offline.startRendering();
+  const data=rendered.getChannelData(0);
+  return {data,duration:decoded.duration};
+ }finally{await ctx.close().catch(()=>{});}
+}
+function splitText(text,max=420){
+ const out=[];let current='';
+ for(const sentence of text.match(/[^.!?。！？]+[.!?。！？]?/gu)||[text]){
+  const s=sentence.trim();if(!s)continue;
+  if((current+s).length>max&&current){out.push(current.trim());current='';}
+  if(s.length>max){for(let i=0;i<s.length;i+=max)out.push(s.slice(i,i+max));}
+  else current+=' '+s;
+ }
+ if(current.trim())out.push(current.trim());
+ return out;
+}
+async function translate(text,source){
+ const chunks=splitText(text,420), translated=[];
+ for(const part of chunks){
+  const url=new URL('https://api.mymemory.translated.net/get');
+  url.searchParams.set('q',part);url.searchParams.set('langpair',source+'|my');url.searchParams.set('mt','1');
+  const r=await fetch(url);if(!r.ok)throw new Error('ဘာသာပြန်ဝန်ဆောင်မှုကို ယခုချိန်တွင် ခေါ်မရပါ။');
+  const data=await r.json();
+  const result=data.responseData?.translatedText;
+  if(!result||data.responseStatus!==200||/INVALID SOURCE LANGUAGE|INVALID TARGET LANGUAGE|PLEASE SELECT TWO DIFFERENT LANGUAGES/i.test(result))throw new Error('ဒီဘာသာစကားမှ မြန်မာဘာသာသို့ အခမဲ့ဘာသာပြန်မှု မရနိုင်သေးပါ။');
+  translated.push(result);
+  await wait(350);
+ }
+ return translated.join(' ');
+}
+async function loadFFmpeg(){
+ if(ffmpeg)return ffmpeg;
+ progress(70,'ဗီဒီယို MP4 ပြုလုပ်ရန် FFmpeg ကို ဖွင့်နေပါသည်...');
+ const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+ const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+ ffmpeg=new FFmpeg();
+ ffmpeg.on('log',({message})=>{if(message.includes('frame='))status.textContent='ဗီဒီယိုပေါင်းစပ်နေပါသည်...';});
+ const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+ await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+ return ffmpeg;
+}
+function b64ToBytes(b64){const raw=atob(b64),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+start.addEventListener('click',async()=>{
+ if(!selectedFile){status.textContent='ဗီဒီယိုဖိုင်ကို အရင်ရွေးပါ။';return;}
+ if(selectedFile.size>120*1024*1024){status.textContent='iPad Safari အတွက် ဖိုင်အရွယ်အစား 120MB အောက်ဖြင့် စမ်းပါ။';return;}
+ start.disabled=true;download.classList.add('hidden');bar.style.width='1%';
+ try{
+  const model=await loadWhisper();
+  const {data,duration}=await getAudio(selectedFile);
+  const lang=$('language').value;
+  progress(34,'ဗီဒီယိုစကားသံကို iPad ထဲတွင် စာသားပြောင်းနေပါသည်။');
+  const opts={chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:'transcribe'};
+  if(lang!=='auto')opts.language=lang;
+  const transcript=await model(data,opts);
+  const pieces=(transcript.chunks||[]).filter(c=>c.text?.trim()&&Array.isArray(c.timestamp)&&Number.isFinite(c.timestamp[0]));
+  if(!pieces.length)throw new Error('စကားပြောသံ မတွေ့ပါ။ အသံပါတဲ့ ဗီဒီယိုတိုကို စမ်းကြည့်ပါ။');
+  progress(48,'စကားပြောစာသား '+pieces.length+' ပိုင်းကို မြန်မာဘာသာပြန်နေပါသည်။');
+  const source=lang==='auto'?'en':lang==='chinese'?'zh-CN':lang==='thai'?'th':'en';
+  const translated=[];
+  for(let i=0;i<pieces.length;i++){
+   const t=await translate(pieces[i].text,source);
+   translated.push({start:Math.max(0,pieces[i].timestamp[0]||0),text:t,voice:$('voice').value==='alternate'?(i%2?'male':'female'):$('voice').value});
+   progress(48+Math.round(12*(i+1)/pieces.length),'မြန်မာဘာသာပြန်နေပါသည်... '+(i+1)+'/'+pieces.length);
+  }
+  progress(62,'မြန်မာအသံဖိုင်များ ဖန်တီးနေပါသည်။');
+  const tts=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({segments:translated})});
+  const ttsData=await tts.json();if(!tts.ok)throw new Error(ttsData.error||'မြန်မာအသံထုတ်မရပါ။');
+  if(!ttsData.clips?.length)throw new Error('မြန်မာအသံမရရှိပါ။');
+  const engine=await loadFFmpeg();
+  progress(78,'မူရင်းဗီဒီယိုနှင့် မြန်မာအသံကို ပေါင်းစပ်နေပါသည်။');
+  const ext=(selectedFile.name.split('.').pop()||'mp4').toLowerCase();
+  await engine.writeFile('source.'+ext,new Uint8Array(await selectedFile.arrayBuffer()));
+  const inputs=['source.'+ext],filters=[],labels=[];
+  for(let i=0;i<ttsData.clips.length;i++){
+   const clip=ttsData.clips[i],name='voice'+i+'.mp3',label='a'+i;
+   await engine.writeFile(name,b64ToBytes(clip.audio));inputs.push(name);
+   const delay=Math.round(clip.start*1000);
+   filters.push('['+(i+1)+':a]adelay='+delay+'|'+delay+',aresample=48000['+label+']');labels.push('['+label+']');
+  }
+  filters.push(labels.join('')+'amix=inputs='+labels.length+':duration=longest:normalize=0,alimiter=limit=0.95[dub]');
+  const args=['-y','-i',inputs[0]];
+  for(let i=1;i<inputs.length;i++)args.push('-i',inputs[i]);
+  args.push('-filter_complex',filters.join(';'),'-map','0:v:0','-map','[dub]','-c:v','copy','-c:a','aac','-b:a','160k','-t',String(duration),'-movflags','+faststart','result.mp4');
+  const code=await engine.exec(args);if(code!==0)throw new Error('MP4 ပေါင်းစပ်ရာတွင် အမှားရှိနေပါသည်။');
+  const bytes=await engine.readFile('result.mp4');
+  if(outputUrl)URL.revokeObjectURL(outputUrl);
+  outputUrl=URL.createObjectURL(new Blob([bytes.buffer],{type:'video/mp4'}));
+  download.href=outputUrl;download.classList.remove('hidden');
+  progress(100,'ပြီးပါပြီ။ အောက်က MP4 link ကိုနှိပ်ပြီး iPad ထဲ သိမ်းနိုင်ပါပြီ။');
+ }catch(e){
+  console.error(e);progress(0,'မအောင်မြင်ပါ - '+(e.message||'အမှားတစ်ခု ဖြစ်နေပါသည်။')+'\nဗီဒီယိုတိုတစ်ခုဖြင့် ပြန်စမ်းပါ။');
+ }finally{start.disabled=false;}
+});
 </script></body></html>
