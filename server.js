@@ -448,6 +448,11 @@ app.get(['/laser', '/laser/'], requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'laser-live.html'));
 });
 
+app.get('/border-collie.glb', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.type('model/gltf-binary').sendFile(join(__dirname, 'border-collie.glb'));
+});
+
 app.get('/dog-bedroom.gif', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.type('gif').sendFile(join(__dirname, 'dog-bedroom.gif'));
