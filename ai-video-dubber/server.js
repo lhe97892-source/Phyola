@@ -45,6 +45,22 @@ async function synthesize(text, voice) {
 // Translate detected source languages into Burmese. Try Google first, then MyMemory
 // as a fallback because free public translation endpoints can be temporarily unavailable.
 async function translateOne(text) {
+  // A user-owned Google Apps Script endpoint avoids shared Render-IP rate limits.
+  const appsScriptUrl = process.env.GOOGLE_APPS_SCRIPT_URL;
+  if (appsScriptUrl) {
+    const response = await fetch(appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texts: [text] }),
+      signal: AbortSignal.timeout(60000)
+    });
+    if (!response.ok) throw new Error('ကိုယ်ပိုင် Google ဘာသာပြန်စနစ် HTTP ' + response.status);
+    const data = await response.json();
+    const translated = String(data?.translations?.[0] || '');
+    if (!translated) throw new Error(data?.error || 'ကိုယ်ပိုင် Google ဘာသာပြန်စနစ်မှ စာမရပါ။');
+    return { translated, language: String(data?.detectedLanguage || 'auto') };
+  }
+
   const providers = [
     async () => {
       const url = new URL('https://translate.googleapis.com/translate_a/single');
