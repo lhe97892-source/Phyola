@@ -13,7 +13,7 @@
 <p class="hint">ပထမဆုံးအသုံးပြုချိန်တွင် Whisper AI မော်ဒယ် ၇၅ MB ခန့် ဒေါင်းလုဒ်လုပ်ပါမည်။ iPad အတွက် ၃ မိနစ်အောက် ဗီဒီယိုတိုများဖြင့် စမ်းသပ်ပါ။</p>
 <video id="preview" class="hidden" controls playsinline></video>
 <label>၂။ ဗီဒီယိုထဲက မူရင်းဘာသာစကား</label>
-<select id="language"><option value="auto">အလိုအလျောက် ခွဲခြားမည်</option><option value="chinese">တရုတ်ဘာသာ</option><option value="thai">ထိုင်းဘာသာ</option><option value="english">အင်္ဂလိပ်ဘာသာ</option></select>
+<select id="language"><option value="thai" selected>ထိုင်းဘာသာ</option><option value="chinese">တရုတ်ဘာသာ</option><option value="english">အင်္ဂလိပ်ဘာသာ</option></select>
 <label>မြန်မာအသံ</label><select id="voice"><option value="female">အမျိုးသမီးအသံ - နီလာ</option><option value="male">အမျိုးသားအသံ - သီဟ</option><option value="alternate">စကားပြောသူအလိုက် အလှည့်ကျ</option></select>
 </section>
 <section class="panel">
@@ -115,7 +115,7 @@ start.addEventListener('click',async()=>{
   const pieces=(transcript.chunks||[]).filter(c=>c.text?.trim()&&Array.isArray(c.timestamp)&&Number.isFinite(c.timestamp[0]));
   if(!pieces.length)throw new Error('စကားပြောသံ မတွေ့ပါ။ အသံပါတဲ့ ဗီဒီယိုတိုကို စမ်းကြည့်ပါ။');
   progress(48,'စကားပြောစာသား '+pieces.length+' ပိုင်းကို မြန်မာဘာသာပြန်နေပါသည်။');
-  const source=lang==='auto'?'en':lang==='chinese'?'zh-CN':lang==='thai'?'th':'en';
+  const source=lang==='chinese'?'zh-CN':lang==='thai'?'th':'en';
   const translated=[];
   for(let i=0;i<pieces.length;i++){
    const t=await translate(pieces[i].text,source);
