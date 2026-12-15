@@ -50,18 +50,41 @@ app.post('/api/tts', async (req, res) => {
     return res.status(400).json({ error: 'အသံပြောင်းမည့် စာပိုဒ်များ မမှန်ကန်ပါ။' });
   }
   try {
-    const clips = [];
-    for (const segment of segments) {
-      const text = String(segment?.text || '').trim();
-      if (!text) continue;
-      if (text.length > 1200) return res.status(400).json({ error: 'စာပိုဒ်တစ်ခု အလွန်ရှည်နေပါသည်။' });
-      const voice = segment.voice === 'male' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-      clips.push({ start: Math.max(0, Number(segment.start) || 0), audio: await synthesize(text, voice) });
-    }
-    res.json({ clips });
+    const clips = new Array(segments.length);
+    let next = 0;
+    let failed = null;
+    // Synthesize a few clips at once so a long video does not wait
+    // for every Edge TTS connection in sequence.
+    const worker = async () => {
+      while (true) {
+        const index = next++;
+        if (index >= segments.length || failed) return;
+        const segment = segments[index];
+        const text = String(segment?.text || '').trim();
+        if (!text) {
+          clips[index] = null;
+          continue;
+        }
+        if (text.length > 1200) {
+          failed = new Error('စာပိုဒ်တစ်ခု အလွန်ရှည်နေပါသည်။');
+          return;
+        }
+        const voice = segment.voice === 'male' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
+        try {
+          const audio = await synthesize(text, voice);
+          clips[index] = { start: Math.max(0, Number(segment.start) || 0), audio };
+        } catch (error) {
+          failed = new Error('မြန်မာအသံဖန်တီးမှု အပိုင်း ' + (index + 1) + ' တွင် မအောင်မြင်ပါ။ ' + (error.message || 'TTS connection failed'));
+          return;
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, segments.length) }, () => worker()));
+    if (failed) throw failed;
+    res.json({ clips: clips.filter(Boolean) });
   } catch (error) {
     console.error('TTS error:', error);
-    res.status(502).json({ error: 'မြန်မာအသံထုတ်မရပါ။ ခဏနားပြီး ပြန်စမ်းပါ။ ' + (error.message || '') });
+    res.status(502).json({ error: 'မြန်မာအသံထုတ်မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်စမ်းပါ။ ' + (error.message || '') });
   }
 });
 
