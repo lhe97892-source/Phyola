@@ -5,14 +5,14 @@ import { spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pipeline } from 'node:stream/promises';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const upload = multer({ dest: tmpdir(), limits: { fileSize: 300 * 1024 * 1024 } });
+const upload = multer({ dest: tmpdir(), limits: { fileSize: 300 * 1024 * 1024, fieldSize: 30 * 1024 * 1024 } });
 app.use(express.json({ limit: '4mb' }));
 // Prevent Safari from retaining the previous API-driven page after deployments.
 app.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); res.setHeader('Pragma', 'no-cache'); res.setHeader('Expires', '0'); next(); });
@@ -85,6 +85,64 @@ app.post('/api/tts', async (req, res) => {
   } catch (error) {
     console.error('TTS error:', error);
     res.status(502).json({ error: 'မြန်မာအသံထုတ်မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်စမ်းပါ။ ' + (error.message || '') });
+  }
+});
+
+// Extract audio on the server so iPad Safari does not need to download/run FFmpeg WASM.
+app.post('/api/extract-audio', upload.single('video'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'ဗီဒီယိုဖိုင် မရရှိပါ။' });
+  const wavPath = req.file.path + '.wav';
+  try {
+    await run('ffmpeg', ['-y', '-i', req.file.path, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-f', 'wav', wavPath]);
+    res.download(wavPath, 'speech.wav', async () => {
+      await rm(req.file.path, { force: true });
+      await rm(wavPath, { force: true });
+    });
+  } catch (error) {
+    await rm(req.file.path, { force: true });
+    await rm(wavPath, { force: true });
+    res.status(422).json({ error: 'MP4 ထဲမှ အသံထုတ်မရပါ။ ' + (error.message || '') });
+  }
+});
+
+// Render the final MP4 on the server; no FFmpeg/WASM download on iPad.
+app.post('/api/render', upload.single('video'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'ဗီဒီယိုဖိုင် မရရှိပါ။' });
+  let dir;
+  try {
+    const clips = JSON.parse(req.body?.clips || '[]');
+    if (!Array.isArray(clips) || !clips.length || clips.length > 80) throw new Error('အသံအပိုင်းများ မမှန်ကန်ပါ။');
+    dir = await mkdtemp(join(tmpdir(), 'myanmar-dub-'));
+    const source = join(dir, 'source.mp4');
+    const output = join(dir, 'result.mp4');
+    await writeFile(source, await readFile(req.file.path));
+    const filters = [];
+    const labels = [];
+    const args = ['-y', '-i', source];
+    for (let i = 0; i < clips.length; i++) {
+      const clip = clips[i];
+      if (!clip?.audio) continue;
+      const audioPath = join(dir, 'voice' + i + '.mp3');
+      await writeFile(audioPath, Buffer.from(clip.audio, 'base64'));
+      args.push('-i', audioPath);
+      const label = 'a' + i;
+      const delay = Math.max(0, Math.round((Number(clip.start) || 0) * 1000));
+      filters.push('[' + (labels.length + 1) + ':a]adelay=' + delay + '|' + delay + ',aresample=48000[' + label + ']');
+      labels.push('[' + label + ']');
+    }
+    if (!labels.length) throw new Error('မြန်မာအသံဖိုင် မရှိပါ။');
+    filters.push(labels.join('') + 'amix=inputs=' + labels.length + ':duration=longest:normalize=0,alimiter=limit=0.95[dub]');
+    args.push('-filter_complex', filters.join(';'), '-map', '0:v:0', '-map', '[dub]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', output);
+    await run('ffmpeg', args);
+    res.download(output, 'myanmar-dubbed.mp4', async () => {
+      await rm(req.file.path, { force: true });
+      if (dir) await rm(dir, { recursive: true, force: true });
+    });
+  } catch (error) {
+    await rm(req.file.path, { force: true });
+    if (dir) await rm(dir, { recursive: true, force: true });
+    console.error('Render error:', error);
+    res.status(500).json({ error: 'MP4 ပြုလုပ်မရပါ။ ' + (error.message || '') });
   }
 });
 
