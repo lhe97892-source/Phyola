@@ -420,20 +420,11 @@ app.get(['/dog-motion', '/dog-motion/'], async (req, res) => {
     return res.redirect('/login?next=%2Fdog-motion');
   }
   try {
-    const page = await fetch('https://raw.githubusercontent.com/lhe97892-source/stream-hub/main/dog-motion-app.html');
-    if (!page.ok) throw new Error('Dog page could not be loaded');
-    const html = await page.text();
-    if (!/^\s*<!doctype html>/i.test(html) || !html.includes('id="stage"')) {
-      throw new Error('Dog page response is not a valid HTML app');
-    }
-    res.status(200);
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.send(html);
+    res.sendFile(join(__dirname, 'dog-motion.html'));
   } catch (error) {
     console.error('Dog page error:', error);
-    res.status(502).send('ခွေး AI စာမျက်နှာ ဖွင့်မရပါ။ ခဏနေ ပြန်ကြိုးစားပါ။');
+    res.status(500).send('ခွေး AI စာမျက်နှာ ဖွင့်မရပါ။');
   }
 });
 
