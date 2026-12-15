@@ -47,18 +47,16 @@ async function loadWhisper(){
  return transcriber;
 }
 async function getAudio(file){
- progress(25,'MP4 ထဲက အသံကို FFmpeg နဲ့ သီးခြားထုတ်နေပါသည်...');
- const engine=await loadFFmpeg();
- const ext=(file.name.split('.').pop()||'mp4').toLowerCase();
- await engine.writeFile('audio-source.'+ext,new Uint8Array(await file.arrayBuffer()));
- const code=await engine.exec(['-y','-i','audio-source.'+ext,'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le','-f','wav','speech.wav']);
- if(code!==0)throw new Error('MP4 အသံကို ထုတ်မရပါ။ အခြား MP4 ဗီဒီယိုတစ်ခုဖြင့် စမ်းပါ။');
- const wav=await engine.readFile('speech.wav');
+ progress(25,'ဗီဒီယိုအသံကို Server မှ WAV အဖြစ် ထုတ်ယူနေပါသည်...');
+ const form=new FormData();form.append('video',file,file.name);
+ const response=await fetch('/api/extract-audio',{method:'POST',body:form});
+ if(!response.ok){let message='အသံဖိုင်ထုတ်မရပါ။';try{const data=await response.json();message=data.error||message;}catch{}throw new Error(message);}
+ const wav=await response.arrayBuffer();
  progress(32,'ထုတ်ထားသော အသံကို Whisper အတွက် ဖတ်နေပါသည်...');
  const AC=window.AudioContext||window.webkitAudioContext;
  const ctx=new AC();
  try{
-  const decoded=await ctx.decodeAudioData(wav.buffer.slice(wav.byteOffset,wav.byteOffset+wav.byteLength));
+  const decoded=await ctx.decodeAudioData(wav);
   if(decoded.duration>180)throw new Error('iPad အတွက် ဗီဒီယိုအရှည် ၃ မိနစ်အောက်ဖြင့် စမ်းပါ။');
   return {data:decoded.getChannelData(0),duration:decoded.duration};
  }finally{await ctx.close().catch(()=>{});}
@@ -88,17 +86,7 @@ async function translate(text,source){
  }
  return translated.join(' ');
 }
-async function loadFFmpeg(){
- if(ffmpeg)return ffmpeg;
- progress(70,'ဗီဒီယို MP4 ပြုလုပ်ရန် FFmpeg ကို ဖွင့်နေပါသည်...');
- const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
- const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
- ffmpeg=new FFmpeg();
- ffmpeg.on('log',({message})=>{if(message.includes('frame='))status.textContent='ဗီဒီယိုပေါင်းစပ်နေပါသည်...';});
- const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
- await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
- return ffmpeg;
-}
+
 function b64ToBytes(b64){const raw=atob(b64),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
 start.addEventListener('click',async()=>{
  if(!selectedFile){status.textContent='ဗီဒီယိုဖိုင်ကို အရင်ရွေးပါ။';return;}
@@ -126,25 +114,13 @@ start.addEventListener('click',async()=>{
   const tts=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({segments:translated})});
   const ttsData=await tts.json();if(!tts.ok)throw new Error(ttsData.error||'မြန်မာအသံထုတ်မရပါ။');
   if(!ttsData.clips?.length)throw new Error('မြန်မာအသံမရရှိပါ။');
-  const engine=await loadFFmpeg();
-  progress(78,'မူရင်းဗီဒီယိုနှင့် မြန်မာအသံကို ပေါင်းစပ်နေပါသည်။');
-  const ext=(selectedFile.name.split('.').pop()||'mp4').toLowerCase();
-  await engine.writeFile('source.'+ext,new Uint8Array(await selectedFile.arrayBuffer()));
-  const inputs=['source.'+ext],filters=[],labels=[];
-  for(let i=0;i<ttsData.clips.length;i++){
-   const clip=ttsData.clips[i],name='voice'+i+'.mp3',label='a'+i;
-   await engine.writeFile(name,b64ToBytes(clip.audio));inputs.push(name);
-   const delay=Math.round(clip.start*1000);
-   filters.push('['+(i+1)+':a]adelay='+delay+'|'+delay+',aresample=48000['+label+']');labels.push('['+label+']');
-  }
-  filters.push(labels.join('')+'amix=inputs='+labels.length+':duration=longest:normalize=0,alimiter=limit=0.95[dub]');
-  const args=['-y','-i',inputs[0]];
-  for(let i=1;i<inputs.length;i++)args.push('-i',inputs[i]);
-  args.push('-filter_complex',filters.join(';'),'-map','0:v:0','-map','[dub]','-c:v','copy','-c:a','aac','-b:a','160k','-t',String(duration),'-movflags','+faststart','result.mp4');
-  const code=await engine.exec(args);if(code!==0)throw new Error('MP4 ပေါင်းစပ်ရာတွင် အမှားရှိနေပါသည်။');
-  const bytes=await engine.readFile('result.mp4');
+  progress(78,'မြန်မာအသံနှင့် မူရင်းဗီဒီယိုကို Server ပေါ်တွင် MP4 အဖြစ် ပေါင်းစပ်နေပါသည်။');
+  const form=new FormData();form.append('video',selectedFile,selectedFile.name);form.append('clips',JSON.stringify(ttsData.clips));
+  const rendered=await fetch('/api/render',{method:'POST',body:form});
+  if(!rendered.ok){let message='MP4 ပြုလုပ်မရပါ။';try{const data=await rendered.json();message=data.error||message;}catch{}throw new Error(message);}
+  const bytes=await rendered.arrayBuffer();
   if(outputUrl)URL.revokeObjectURL(outputUrl);
-  outputUrl=URL.createObjectURL(new Blob([bytes.buffer],{type:'video/mp4'}));
+  outputUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
   download.href=outputUrl;download.classList.remove('hidden');
   progress(100,'ပြီးပါပြီ။ အောက်က MP4 link ကိုနှိပ်ပြီး iPad ထဲ သိမ်းနိုင်ပါပြီ။');
  }catch(e){
