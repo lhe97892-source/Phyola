@@ -110,6 +110,23 @@ app.post('/api/translate', async (req, res) => {
     return res.status(400).json({ error: 'ဘာသာပြန်မည့်စာသားများ မမှန်ကန်ပါ။' });
   }
   try {
+    // Send the whole batch in one request to the user's own Google Apps Script.
+    if (process.env.GOOGLE_APPS_SCRIPT_URL) {
+      const cleanTexts = texts.map(value => String(value || '').trim());
+      if (cleanTexts.some(value => value.length > 450)) throw new Error('စာပိုဒ်တစ်ခု အလွန်ရှည်နေပါသည်။');
+      const response = await fetch(process.env.GOOGLE_APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texts: cleanTexts }),
+        signal: AbortSignal.timeout(60000)
+      });
+      if (!response.ok) throw new Error('ကိုယ်ပိုင် Google ဘာသာပြန်စနစ် HTTP ' + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data?.translations) || data.translations.length !== cleanTexts.length) {
+        throw new Error(data?.error || 'ကိုယ်ပိုင် Google ဘာသာပြန်စနစ်မှ ရလဒ်မပြည့်စုံပါ။');
+      }
+      return res.json({ translations: data.translations, detectedLanguage: data.detectedLanguage || 'auto' });
+    }
     const translations = [];
     let detectedLanguage = 'unknown';
     for (const value of texts) {
