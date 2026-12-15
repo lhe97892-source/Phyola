@@ -14,6 +14,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18232b;col
 #tiktokPanel{position:fixed;top:calc(env(safe-area-inset-top) + 58px);left:10px;right:10px;z-index:9;display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px;border-radius:13px;background:rgba(15,27,35,.88);backdrop-filter:blur(8px)}
 #tiktokPanel input{min-width:130px;max-width:none;flex:1 1 150px}#tiktokPanel button{min-height:44px;padding:10px 12px}#tiktokStatus{flex-basis:100%;font-size:12px;color:#d7e6ed;padding:0 4px}#commentReply{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 148px);z-index:8;background:rgba(12,24,32,.78);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;max-height:22vh;overflow:auto;display:none}
 #controls{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:10;display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+#hideUI{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:20;display:none;background:rgba(20,35,45,.82);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:46px;height:46px;padding:0;font-size:20px}
+body.ui-hidden #tiktokPanel,body.ui-hidden #controls,body.ui-hidden #credit,body.ui-hidden #status,body.ui-hidden #commentReply{display:none!important}body.ui-hidden #hideUI{display:block}
 input,button{font:inherit;border:0;border-radius:12px;min-height:46px;padding:11px 13px}
 input{flex:1 1 190px;max-width:420px;min-width:0;background:#fff;color:#111;font-size:16px}
 button{background:#087dcc;color:#fff;font-weight:600;cursor:pointer}
@@ -35,6 +37,7 @@ button:active{transform:scale(.97)}
   <div id="tiktokStatus">TikTok LIVE မချိတ်ဆက်ရသေးပါ</div>
 </div>
 <div id="commentReply" aria-live="polite"></div>
+<button id="hideUI" type="button" aria-label="ခလုတ်များ ပြန်ဖော်ရန်">☰</button>
 <div id="credit" style="position:fixed;bottom:calc(env(safe-area-inset-bottom) + 72px);left:8px;right:8px;text-align:center;font-size:10px;color:rgba(255,255,255,.72);z-index:4;pointer-events:none">3D model: Border Collie · local StreamHub asset</div>
 <div id="controls">
   <input id="words" type="text" autocomplete="off" placeholder="ခွေးပြောမယ့် စကားရေးပါ">
@@ -282,7 +285,8 @@ document.getElementById('tiktokConnect').addEventListener('click',connectTikTok)
 document.getElementById('tiktokDisconnect').addEventListener('click',disconnectTikTok);
 const commentReply=document.getElementById('commentReply');
 let commentQueue=[];let replying=false;let replyAudioContext=null;let seenComments=new Set();
-async function unlockReplyAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){if(!replyAudioContext)replyAudioContext=new Ctx();if(replyAudioContext.state==='suspended')await replyAudioContext.resume();}}catch(e){console.warn('Audio unlock failed',e)}}
+async function unlockReplyAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){if(!replyAudioContext)replyAudioContext=new Ctx();if(replyAudioContext.state==='suspended')await replyAudioContext.resume();const silent=replyAudioContext.createBuffer(1,1,replyAudioContext.sampleRate);const source=replyAudioContext.createBufferSource();source.buffer=silent;source.connect(replyAudioContext.destination);source.start(0);}}catch(e){console.warn('Audio unlock failed',e)}}
+async function playReplyAudio(bytes){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error('ဒီ Browser မှာ AudioContext မရပါ');if(!replyAudioContext)replyAudioContext=new Ctx();if(replyAudioContext.state==='suspended')await replyAudioContext.resume();const buffer=await replyAudioContext.decodeAudioData(bytes.slice(0));const source=replyAudioContext.createBufferSource();source.buffer=buffer;source.connect(replyAudioContext.destination);source.start(0);await new Promise(resolve=>{source.onended=resolve;setTimeout(resolve,Math.max(5000,buffer.duration*1000+1000));});}
 async function handleViewerComment(d){
  const message=String(d.text||'').trim();const who=String(d.nickname||d.username||'မိတ်ဆွေ').trim();if(!message)return;
  const key=String(d.username||who)+'|'+message+'|'+Math.floor((d.timestamp||Date.now())/5000);if(seenComments.has(key))return;seenComments.add(key);if(seenComments.size>200)seenComments=new Set([...seenComments].slice(-100));
@@ -293,12 +297,14 @@ async function processCommentQueue(){if(replying||!commentQueue.length)return;re
  const r=await fetch('/ai-reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:item.message,username:item.who,dogName:'နှင်းဖြူ'})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'AI အဖြေမရပါ');
  commentReply.textContent='💬 '+item.who+': '+item.message+'\n🐕 နှင်းဖြူ: '+data.reply;setDogSpeaking(true);
  const vr=await fetch('/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:data.reply,voice:'my-MM-NilarNeural'})});if(!vr.ok){const vd=await vr.json().catch(()=>({}));throw new Error(vd.error||'မြန်မာအသံမရပါ')}
- const blob=await vr.blob();const url=URL.createObjectURL(blob);const audio=new Audio(url);audio.playsInline=true;await audio.play();await new Promise(resolve=>{audio.onended=resolve;audio.onerror=resolve});URL.revokeObjectURL(url);setDogSpeaking(false);
+ const bytes=await vr.arrayBuffer();await playReplyAudio(bytes);setDogSpeaking(false);
  }catch(e){setDogSpeaking(false);commentReply.textContent='💬 '+item.who+': '+item.message+'\n⚠️ ပြန်မပြောနိုင်ပါ: '+e.message;}
  finally{replying=false;if(commentQueue.length)processCommentQueue();}
 }
 let liveWs;function connectLiveStatus(){try{liveWs=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');liveWs.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')tiktokStatus.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='error')tiktokStatus.textContent='TikTok ချိတ်ဆက်မှု အမှား: '+d.message;if(d.type==='comment')handleViewerComment(d);}catch{}};liveWs.onclose=()=>setTimeout(connectLiveStatus,3000);}catch{}}
 connectLiveStatus();
+document.getElementById('hideUI').addEventListener('click',()=>{document.body.classList.remove('ui-hidden');});
+const hideButton=document.createElement('button');hideButton.type='button';hideButton.textContent='🙈 ခလုတ်ဖျောက်';hideButton.style.cssText='position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:11;background:#45545e;padding:9px 12px;border-radius:10px;font-size:12px';hideButton.addEventListener('click',()=>document.body.classList.add('ui-hidden'));document.body.appendChild(hideButton);
 document.getElementById('speak').addEventListener('click',speakDog);
 document.getElementById('stop').addEventListener('click',stopDog);
 document.getElementById('words').addEventListener('keydown',e=>{if(e.key==='Enter') speakDog();});
