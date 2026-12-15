@@ -301,7 +301,23 @@ async function processCommentQueue(){if(replying||!commentQueue.length)return;re
  }catch(e){setDogSpeaking(false);commentReply.textContent='💬 '+item.who+': '+item.message+'\n⚠️ ပြန်မပြောနိုင်ပါ: '+e.message;}
  finally{replying=false;if(commentQueue.length)processCommentQueue();}
 }
-let liveWs;function connectLiveStatus(){try{liveWs=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');liveWs.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')tiktokStatus.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='error')tiktokStatus.textContent='TikTok ချိတ်ဆက်မှု အမှား: '+d.message;if(d.type==='comment')handleViewerComment(d);}catch{}};liveWs.onclose=()=>setTimeout(connectLiveStatus,3000);}catch{}}
+let liveWs;
+function connectLiveStatus(){
+ try{
+  liveWs=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');
+  liveWs.onopen=()=>{tiktokStatus.textContent='Server ချိတ်ဆက်ပြီးပါပြီ။ TikTok LIVE ချိတ်ပါ။';};
+  liveWs.onmessage=e=>{
+   try{
+    const d=JSON.parse(e.data);
+    if(d.type==='status')tiktokStatus.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';
+    if(d.type==='error')tiktokStatus.textContent='TikTok ချိတ်ဆက်မှု အမှား: '+d.message;
+    if(d.type==='comment')handleViewerComment(d);
+   }catch(err){console.error('LIVE message error',err);}
+  };
+  liveWs.onerror=()=>{tiktokStatus.textContent='Server ချိတ်ဆက်မှု မရပါ။ Login ပြန်ဝင်ပါ။';};
+  liveWs.onclose=()=>{tiktokStatus.textContent='Server ပြတ်သွားပါပြီ။ ပြန်ချိတ်နေပါတယ်…';setTimeout(connectLiveStatus,3000);};
+ }catch(e){tiktokStatus.textContent='WebSocket အမှား: '+e.message;}
+}
 connectLiveStatus();
 document.getElementById('hideUI').addEventListener('click',()=>{document.body.classList.remove('ui-hidden');});
 const hideButton=document.createElement('button');hideButton.type='button';hideButton.textContent='🙈 ခလုတ်ဖျောက်';hideButton.style.cssText='position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:11;background:#45545e;padding:9px 12px;border-radius:10px;font-size:12px';hideButton.addEventListener('click',()=>document.body.classList.add('ui-hidden'));document.body.appendChild(hideButton);
