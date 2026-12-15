@@ -14,7 +14,9 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 const upload = multer({ dest: tmpdir(), limits: { fileSize: 300 * 1024 * 1024 } });
 app.use(express.json({ limit: '4mb' }));
-app.use(express.static('public'));
+// Prevent Safari from retaining the previous API-driven page after deployments.
+app.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); res.setHeader('Pragma', 'no-cache'); res.setHeader('Expires', '0'); next(); });
+app.use(express.static('public', { etag: false, lastModified: false, maxAge: 0 }));
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'AI Video Dubber', mode: 'browser-local-transcription-and-export', apiKeyRequired: false }));
 
 function run(command, args) {
