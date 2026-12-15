@@ -854,35 +854,37 @@ connection.on(WebcastEvent.SOCIAL, (event) => {
   });
 });
 
-connection.on(WebcastEvent.CHAT, (event) => {
+const recentChatEvents = new Set();
+function forwardTikTokChat(event) {
   console.log('TIKTOK CHAT EVENT:', JSON.stringify(event));
-
-  const user = event?.user || event?.data?.user || event?.commenter || {};
+  const user = event?.user || event?.data?.user || event?.commenter || event?.data?.commenter || {};
   const commentText = String(
-    event?.comment || event?.content || event?.text ||
-    event?.data?.comment || event?.data?.content || ''
+    event?.comment ?? event?.content ?? event?.text ??
+    event?.message ?? event?.data?.comment ?? event?.data?.content ??
+    event?.data?.text ?? event?.data?.message ?? ''
   ).trim();
-
   if (!commentText) {
     console.log('TIKTOK CHAT EVENT IGNORED: no comment text field found');
     return;
   }
-
   const username = String(
     user?.uniqueId || user?.unique_id || user?.displayId ||
-    user?.username || user?.userId || 'Viewer'
+    user?.username || user?.userId || event?.uniqueId || 'Viewer'
   ).replace(/^@/, '').trim();
-
+  const key = username + '|' + commentText;
+  if (recentChatEvents.has(key)) return;
+  recentChatEvents.add(key);
+  if (recentChatEvents.size > 300) recentChatEvents.clear();
   console.log('TIKTOK COMMENT FORWARDING:', username, commentText.slice(0, 160));
   broadcast({
-    type: 'comment',
-    username,
+    type: 'comment', username,
     nickname: user?.nickname || username || 'Viewer',
     avatarUrl: getAvatarUrl(user, event),
-    text: commentText,
-    timestamp: Date.now()
+    text: commentText, timestamp: Date.now()
   });
-});
+}
+connection.on(WebcastEvent.CHAT, forwardTikTokChat);
+connection.on('chat', forwardTikTokChat);
     await connection.connect();
 
     broadcast({
