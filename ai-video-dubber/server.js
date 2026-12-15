@@ -13,7 +13,7 @@ import { randomUUID } from 'node:crypto';
 const app = express();
 const PORT = process.env.PORT || 10000;
 const upload = multer({ dest: tmpdir(), limits: { fileSize: 300 * 1024 * 1024, fieldSize: 30 * 1024 * 1024 } });
-app.use(express.json({ limit: '4mb' }));
+app.use(express.json({ limit: '20mb' }));
 // Prevent Safari from retaining the previous API-driven page after deployments.
 app.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); res.setHeader('Pragma', 'no-cache'); res.setHeader('Expires', '0'); next(); });
 app.use(express.static('public', { etag: false, lastModified: false, maxAge: 0 }));
@@ -41,6 +41,40 @@ async function synthesize(text, voice) {
     tts.close();
   }
 }
+
+// Translate detected source languages into Burmese without asking the user to choose a language.
+app.post('/api/translate', async (req, res) => {
+  const texts = req.body?.texts;
+  if (!Array.isArray(texts) || !texts.length || texts.length > 100) {
+    return res.status(400).json({ error: 'ဘာသာပြန်မည့်စာသားများ မမှန်ကန်ပါ။' });
+  }
+  try {
+    const translations = [];
+    let detectedLanguage = 'unknown';
+    for (const value of texts) {
+      const text = String(value || '').trim();
+      if (!text) { translations.push(''); continue; }
+      if (text.length > 450) throw new Error('စာပိုဒ်တစ်ခု အလွန်ရှည်နေပါသည်။');
+      const url = new URL('https://translate.googleapis.com/translate_a/single');
+      url.searchParams.set('client', 'gtx');
+      url.searchParams.set('sl', 'auto');
+      url.searchParams.set('tl', 'my');
+      url.searchParams.set('dt', 't');
+      url.searchParams.set('q', text);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('အလိုအလျောက်ဘာသာပြန်ဝန်ဆောင်မှုကို ခေါ်မရပါ။');
+      const data = await response.json();
+      const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
+      if (!translated) throw new Error('ဒီစာသားကို မြန်မာဘာသာပြန်မရပါ။');
+      translations.push(translated);
+      if (data?.[2]) detectedLanguage = String(data[2]);
+    }
+    res.json({ translations, detectedLanguage });
+  } catch (error) {
+    console.error('Translation error:', error);
+    res.status(502).json({ error: 'မြန်မာဘာသာပြန်မရပါ။ ခဏနားပြီး ပြန်စမ်းပါ။ ' + (error.message || '') });
+  }
+});
 
 // Speech recognition and translation run in the user's browser. This endpoint
 // only creates the Burmese voice clips; it does not receive the original video.
