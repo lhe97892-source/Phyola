@@ -11,6 +11,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18232b;col
 #stage{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
 #stage canvas{display:block;width:100%;height:100%}
 #status{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;z-index:5;padding:11px 13px;border-radius:12px;background:rgba(15,27,35,.82);font-size:13px;line-height:1.5;backdrop-filter:blur(8px);max-height:22vh;overflow:auto}
+#tiktokPanel{position:fixed;top:calc(env(safe-area-inset-top) + 58px);left:10px;right:10px;z-index:9;display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px;border-radius:13px;background:rgba(15,27,35,.88);backdrop-filter:blur(8px)}
+#tiktokPanel input{min-width:130px;max-width:none;flex:1 1 150px}#tiktokPanel button{min-height:44px;padding:10px 12px}#tiktokStatus{flex-basis:100%;font-size:12px;color:#d7e6ed;padding:0 4px}
 #controls{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:10;display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
 input,button{font:inherit;border:0;border-radius:12px;min-height:46px;padding:11px 13px}
 input{flex:1 1 190px;max-width:420px;min-width:0;background:#fff;color:#111;font-size:16px}
@@ -26,6 +28,12 @@ button:active{transform:scale(.97)}
 <body>
 <div id="stage"></div>
 <div id="status">🐕 AI ခွေးကို ဖွင့်နေပါတယ်...</div>
+<div id="tiktokPanel">
+  <input id="tiktokUsername" type="text" autocomplete="off" placeholder="TikTok username (@ မပါဘဲ)">
+  <button id="tiktokConnect" type="button">🔗 TikTok ချိတ်မယ်</button>
+  <button id="tiktokDisconnect" type="button" style="background:#45545e">ဖြုတ်မယ်</button>
+  <div id="tiktokStatus">TikTok LIVE မချိတ်ဆက်ရသေးပါ</div>
+</div>
 <div id="credit" style="position:fixed;bottom:calc(env(safe-area-inset-bottom) + 72px);left:8px;right:8px;text-align:center;font-size:10px;color:rgba(255,255,255,.72);z-index:4;pointer-events:none">3D model: Border Collie · local StreamHub asset</div>
 <div id="controls">
   <input id="words" type="text" autocomplete="off" placeholder="ခွေးပြောမယ့် စကားရေးပါ">
@@ -259,6 +267,19 @@ function stopDog(){
   setDogSpeaking(false);
   setStatus('🐕 အသံရပ်ထားပါတယ်။');
 }
+const tiktokStatus = document.getElementById('tiktokStatus');
+async function connectTikTok(){
+  const username=document.getElementById('tiktokUsername').value.trim().replace(/^@/,'');
+  if(!username){tiktokStatus.textContent='TikTok username ထည့်ပါ။';return;}
+  tiktokStatus.textContent='TikTok LIVE ချိတ်ဆက်နေပါတယ်…';
+  try{const res=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'ချိတ်ဆက်မရပါ');tiktokStatus.textContent='ချိတ်ဆက်ရန် တောင်းဆိုပြီးပါပြီ: @'+(data.username||username)+' · LIVE စတင်ထားပါ';}
+  catch(e){tiktokStatus.textContent='ချိတ်မရပါ: '+e.message;}
+}
+async function disconnectTikTok(){try{const res=await fetch('/disconnect',{method:'POST'});const data=await res.json().catch(()=>({}));tiktokStatus.textContent=res.ok?'TikTok ချိတ်ဆက်မှု ဖြုတ်ပြီးပါပြီ':(data.error||'ဖြုတ်မရပါ');}catch(e){tiktokStatus.textContent='ဖြုတ်မရပါ: '+e.message;}}
+document.getElementById('tiktokConnect').addEventListener('click',connectTikTok);
+document.getElementById('tiktokDisconnect').addEventListener('click',disconnectTikTok);
+let liveWs;function connectLiveStatus(){try{liveWs=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');liveWs.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='status')tiktokStatus.textContent=d.connected?'TikTok LIVE ချိတ်ဆက်ပြီး: @'+d.username:'TikTok LIVE မချိတ်ဆက်ရသေးပါ';if(d.type==='error')tiktokStatus.textContent='TikTok ချိတ်ဆက်မှု အမှား: '+d.message;}catch{}};liveWs.onclose=()=>setTimeout(connectLiveStatus,3000);}catch{}}
+connectLiveStatus();
 document.getElementById('speak').addEventListener('click',speakDog);
 document.getElementById('stop').addEventListener('click',stopDog);
 document.getElementById('words').addEventListener('keydown',e=>{if(e.key==='Enter') speakDog();});
