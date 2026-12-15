@@ -286,7 +286,33 @@ document.getElementById('tiktokDisconnect').addEventListener('click',disconnectT
 const commentReply=document.getElementById('commentReply');
 let commentQueue=[];let replying=false;let replyAudioContext=null;let seenComments=new Set();
 async function unlockReplyAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){if(!replyAudioContext)replyAudioContext=new Ctx();if(replyAudioContext.state==='suspended')await replyAudioContext.resume();const silent=replyAudioContext.createBuffer(1,1,replyAudioContext.sampleRate);const source=replyAudioContext.createBufferSource();source.buffer=silent;source.connect(replyAudioContext.destination);source.start(0);}}catch(e){console.warn('Audio unlock failed',e)}}
-async function playReplyAudio(bytes){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error('ဒီ Browser မှာ AudioContext မရပါ');if(!replyAudioContext)replyAudioContext=new Ctx();if(replyAudioContext.state==='suspended')await replyAudioContext.resume();const buffer=await replyAudioContext.decodeAudioData(bytes.slice(0));const source=replyAudioContext.createBufferSource();source.buffer=buffer;source.connect(replyAudioContext.destination);source.start(0);await new Promise(resolve=>{source.onended=resolve;setTimeout(resolve,Math.max(5000,buffer.duration*1000+1000));});}
+async function playReplyAudio(bytes){
+  const blob=new Blob([bytes],{type:'audio/mpeg'});
+  const url=URL.createObjectURL(blob);
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(Ctx){
+      if(!replyAudioContext)replyAudioContext=new Ctx();
+      if(replyAudioContext.state==='suspended')await replyAudioContext.resume();
+      try{
+        const buffer=await replyAudioContext.decodeAudioData(bytes.slice(0));
+        const source=replyAudioContext.createBufferSource();
+        source.buffer=buffer;source.connect(replyAudioContext.destination);
+        await new Promise((resolve,reject)=>{
+          source.onended=resolve;
+          try{source.start(0)}catch(e){reject(e)}
+          setTimeout(resolve,Math.max(5000,buffer.duration*1000+1200));
+        });
+        return;
+      }catch(decodeError){console.warn('WebAudio playback failed; trying HTML audio',decodeError)}
+    }
+    const audio=new Audio(url);
+    audio.preload='auto';
+    audio.playsInline=true;
+    await audio.play();
+    await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(new Error('အသံဖိုင်ဖွင့်မရပါ'));});
+  }finally{URL.revokeObjectURL(url)}
+}
 async function handleViewerComment(d){
  const message=String(d.text||'').trim();const who=String(d.nickname||d.username||'မိတ်ဆွေ').trim();if(!message)return;
  const key=String(d.username||who)+'|'+message+'|'+Math.floor((d.timestamp||Date.now())/5000);if(seenComments.has(key))return;seenComments.add(key);if(seenComments.size>200)seenComments=new Set([...seenComments].slice(-100));
