@@ -42,7 +42,52 @@ async function synthesize(text, voice) {
   }
 }
 
-// Translate detected source languages into Burmese without asking the user to choose a language.
+// Translate detected source languages into Burmese. Try Google first, then MyMemory
+// as a fallback because free public translation endpoints can be temporarily unavailable.
+async function translateOne(text) {
+  const providers = [
+    async () => {
+      const url = new URL('https://translate.googleapis.com/translate_a/single');
+      url.searchParams.set('client', 'gtx');
+      url.searchParams.set('sl', 'auto');
+      url.searchParams.set('tl', 'my');
+      url.searchParams.set('dt', 't');
+      url.searchParams.set('q', text);
+      const response = await fetch(url, { signal: AbortSignal.timeout(18000), headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (!response.ok) throw new Error('Google Translate HTTP ' + response.status);
+      const data = await response.json();
+      const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
+      if (!translated) throw new Error('Google Translate returned empty text');
+      return { translated, language: String(data?.[2] || 'unknown') };
+    },
+    async () => {
+      const url = new URL('https://api.mymemory.translated.net/get');
+      url.searchParams.set('q', text);
+      url.searchParams.set('langpair', 'autodetect|my');
+      const response = await fetch(url, { signal: AbortSignal.timeout(18000), headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (!response.ok) throw new Error('MyMemory HTTP ' + response.status);
+      const data = await response.json();
+      const translated = String(data?.responseData?.translatedText || '');
+      if (!translated || data?.responseStatus && Number(data.responseStatus) !== 200) {
+        throw new Error(data?.responseDetails || 'MyMemory returned empty text');
+      }
+      // MyMemory may return HTML entities in translated text.
+      const decoded = translated
+        .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+        .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+        .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+      return { translated: decoded, language: String(data?.responseData?.match || 'autodetect') };
+    }
+  ];
+  const errors = [];
+  for (const provider of providers) {
+    try { return await provider(); }
+    catch (error) { errors.push(error.message || String(error)); }
+  }
+  throw new Error('Google နှင့် MyMemory ဘာသာပြန်ဝန်ဆောင်မှု နှစ်ခုလုံး မရနိုင်ပါ။ ' + errors.join(' / '));
+}
+
 app.post('/api/translate', async (req, res) => {
   const texts = req.body?.texts;
   if (!Array.isArray(texts) || !texts.length || texts.length > 100) {
@@ -55,19 +100,9 @@ app.post('/api/translate', async (req, res) => {
       const text = String(value || '').trim();
       if (!text) { translations.push(''); continue; }
       if (text.length > 450) throw new Error('စာပိုဒ်တစ်ခု အလွန်ရှည်နေပါသည်။');
-      const url = new URL('https://translate.googleapis.com/translate_a/single');
-      url.searchParams.set('client', 'gtx');
-      url.searchParams.set('sl', 'auto');
-      url.searchParams.set('tl', 'my');
-      url.searchParams.set('dt', 't');
-      url.searchParams.set('q', text);
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('အလိုအလျောက်ဘာသာပြန်ဝန်ဆောင်မှုကို ခေါ်မရပါ။');
-      const data = await response.json();
-      const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
-      if (!translated) throw new Error('ဒီစာသားကို မြန်မာဘာသာပြန်မရပါ။');
-      translations.push(translated);
-      if (data?.[2]) detectedLanguage = String(data[2]);
+      const result = await translateOne(text);
+      translations.push(result.translated);
+      if (detectedLanguage === 'unknown' && result.language) detectedLanguage = result.language;
     }
     res.json({ translations, detectedLanguage });
   } catch (error) {
