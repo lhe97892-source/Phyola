@@ -26,7 +26,7 @@ button:active{transform:scale(.97)}
 <body>
 <div id="stage"></div>
 <div id="status">🐕 AI ခွေးကို ဖွင့်နေပါတယ်...</div>
-<div id="credit" style="position:fixed;bottom:calc(env(safe-area-inset-bottom) + 72px);left:8px;right:8px;text-align:center;font-size:10px;color:rgba(255,255,255,.72);z-index:4;pointer-events:none">3D model: Golden Retriever by vinish.dev · CC BY 4.0</div>
+<div id="credit" style="position:fixed;bottom:calc(env(safe-area-inset-bottom) + 72px);left:8px;right:8px;text-align:center;font-size:10px;color:rgba(255,255,255,.72);z-index:4;pointer-events:none">3D model: Border Collie · local StreamHub asset</div>
 <div id="controls">
   <input id="words" type="text" autocomplete="off" placeholder="ခွေးပြောမယ့် စကားရေးပါ">
   <button id="speak" type="button">🗣️ ပြောမယ်</button>
@@ -38,7 +38,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const statusEl = document.getElementById('status');
 const stage = document.getElementById('stage');
-const MODEL_URL = 'https://vinish-models.pages.dev/dogs/golden-retriever.glb';
+const MODEL_URL = '/border-collie.glb';
 
 let dog = null;
 let mixer = null;
@@ -126,7 +126,7 @@ function inspectModel(root){
 
 async function loadDog(){
   try{
-    setStatus('🐕 GitHub Raw မှ ခွေးမော်ဒယ်ကို ဖတ်နေပါတယ်...');
+    setStatus('🐕 StreamHub ထဲက 3D ခွေးမော်ဒယ်ကို ဖတ်နေပါတယ်...');
     const loader = new GLTFLoader();
     const gltf = await loader.loadAsync(MODEL_URL);
     dog = gltf.scene;
@@ -168,7 +168,7 @@ async function loadDog(){
     useModelClips = !!idleClip;
 
     const facialInfo = 'မျက်တောင် ' + blinkTargets.length + ' | ပါးစပ် ' + mouthTargets.length + ' | နားရွက်အရိုး ' + earBones.length + ' | လျှာ ' + tongueTargets.length + ' | ခြေထောက်အရိုး ' + legBones.length + ' | အမြီးအရိုး ' + tailBones.length;
-    setStatus('✅ Golden Retriever 3D မော်ဒယ် ပေါ်လာပါပြီ။ မော်ဒယ်ပါ Idle / Bark animation ကို အသုံးပြုနေပါတယ်။ စကားပြောချိန်တွင် ပါးစပ်နှင့် ကိုယ်လှုပ်ရှားမှု ပြောင်းလဲပါမယ်။');
+    setStatus('✅ Border Collie 3D မော်ဒယ် ပေါ်လာပါပြီ။ မော်ဒယ်ပါ Idle / Bark animation ကို အသုံးပြုနေပါတယ်။ စကားပြောချိန်တွင် ပါးစပ်နှင့် ကိုယ်လှုပ်ရှားမှု ပြောင်းလဲပါမယ်။');
     console.log('Loaded dog model', {animations:modelAnimations,tailBones:tailBones.length,headBones:headBones.length,earBones:earBones.length,legBones:legBones.length,bodyBones:bodyBones.length,jawBones:jawBones.length,blinkTargets:blinkTargets.length,mouthTargets:mouthTargets.length,tongueTargets:tongueTargets.length});
   }catch(error){
     console.error('Dog model load failed:',error);
