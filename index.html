@@ -1987,7 +1987,7 @@ function showLaser(name,avatar){
   if(beam){beam.style.height="0px";beam.style.opacity="0";}
   if(sparks)sparks.style.opacity="0";
   if(smoke)smoke.style.opacity="0";
-  head.style.left="32px";head.style.top="30px";
+  head.style.left="calc(50% - 39px)";head.style.top=(stage.getBoundingClientRect().height*0.32)+"px";
   card.classList.add("engraved");
   // The next portrait will be inserted at the top; older portraits naturally feed downward.
   gallery.style.transition="none";
