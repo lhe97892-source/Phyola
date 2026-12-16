@@ -1790,9 +1790,8 @@ function openSocket(){
    if(d.type==="error")status("Error: "+(d.message||""));
    if(d.type==="comment")showComment(d);
    if(d.type==="gift"){showGiftAlert(d);}
-   // Treat join, like, and gift activity as viewer activity too; some LIVE sessions
-   // do not emit a member-join packet for every viewer.
-   if(["viewer","member","join","like","social","follow","share"].includes(d.type))showViewer(d);
+   // Engrave only when TikTok reports an actual viewer/member join.
+   if(["viewer","member","join"].includes(String(d.type||"").toLowerCase()))showViewer(d);
   }catch(e){}
  };
  socket.onerror=()=>status("WebSocket Connection error.");
