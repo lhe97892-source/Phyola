@@ -291,12 +291,8 @@
         { name: "Lore", avatarUrl: "", diamonds: 299 },
         { name: "yu_919_", avatarUrl: "", diamonds: 10 }
       ];
-      const PRINT_SPOTS = [
-        { cx: 266, cy: 264, r: 132 },
-        { cx: 758, cy: 264, r: 132 },
-        { cx: 266, cy: 736, r: 132 },
-        { cx: 758, cy: 736, r: 132 }
-      ];
+      // ပုံတစ်ပုံလျှင် စက္ကူမျက်နှာပြင်အပြည့် တစ်ကြိမ်ဆွဲမည်
+      const PRINT_SPOTS = [{ cx: 512, cy: 512, r: 512 }];
 
       let threeReady = false;
       let spotIndex = 0;
@@ -649,6 +645,52 @@
         ctx.restore();
       }
 
+      function drawFullPaper(ctx, name, img, isVip, progress = 1) {
+        const W = 1024, H = 1024;
+        const p = Math.max(0, Math.min(1, progress));
+        const revealedH = Math.ceil(H * p);
+        ctx.save();
+        ctx.fillStyle = "#f2e7cc";
+        ctx.fillRect(0, 0, W, H);
+        if (revealedH > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, W, revealedH);
+          ctx.clip();
+          if (img) {
+            const scale = Math.max(W / img.width, H / img.height);
+            const sw = img.width * scale, sh = img.height * scale;
+            ctx.drawImage(img, (W - sw) / 2, (H - sh) / 2, sw, sh);
+          } else {
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, isVip ? "#ff512f" : "#5c6bc0");
+            grad.addColorStop(1, isVip ? "#f7971e" : "#263b80");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#fff";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "bold 360px sans-serif";
+            ctx.fillText((name[0] || "T").toUpperCase(), 512, 480);
+          }
+          if (isVip) {
+            ctx.fillStyle = "rgba(255,215,0,.88)";
+            ctx.fillRect(0, 0, W, 18);
+          }
+          if (p >= 1 && name) {
+            ctx.fillStyle = "rgba(0,0,0,.58)";
+            ctx.fillRect(0, H - 104, W, 104);
+            ctx.fillStyle = isVip ? "#ffe082" : "#fff";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "bold 46px sans-serif";
+            ctx.fillText(isVip ? "👑 " + name : name, W / 2, H - 52, W - 48);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
       function enqueuePrint(item) {
         soundEngine.unlock();
         queue.push(item);
@@ -866,12 +908,12 @@
               soundEngine.startLaser(activeJob.isVip);
             }
           } else if (activeJob.phase === "drawing") {
-            activeJob.progress += dt * 1.45;
+            activeJob.progress = Math.min(1, activeJob.progress + dt / 30);
             soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
 
             if (!threeReady) {
               fallbackCanvas.style.display = "block";
-              drawPortraitCard(fCtx, activeJob.spot.cx, activeJob.spot.cy, activeJob.spot.r, activeJob.name, activeJob.img, activeJob.isVip, Math.min(1, activeJob.progress), true);
+              drawFullPaper(fCtx, activeJob.name, activeJob.img, activeJob.isVip, activeJob.progress);
             }
             if (onJobProgress3D) onJobProgress3D(activeJob);
 
@@ -1110,47 +1152,15 @@
         return { x: (cx / 1024 - 0.5) * PAPER_W, z: PAPER_Z0 + (cy / 1024 - 0.5) * PAPER_D };
       }
 
-      function drawCard3D(ctx, cx, cy, r, name, img, isVip, p) {
-        ctx.save();
-        const circleFrac = Math.min(1, p / 0.42);
-        ctx.strokeStyle = isVip ? "#ffd700" : "#3a2b22";
-        ctx.lineWidth = isVip ? 10 : 6;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
-        ctx.stroke();
-
-        if (p > 0.32) {
-          ctx.save();
-          ctx.beginPath(); ctx.arc(cx, cy, r - 5, 0, Math.PI * 2); ctx.clip();
-          ctx.globalAlpha = Math.min(1, (p - 0.32) / 0.52);
-          if (img) ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
-          else {
-            ctx.fillStyle = isVip ? "#dd2476" : "#5c6bc0";
-            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-            ctx.fillStyle = "#fff"; ctx.font = "bold 58px sans-serif";
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
-          }
-          ctx.restore();
-        }
-        if (p > 0.78 && name) {
-          ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
-          ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
-          ctx.fillStyle = isVip ? "#b8860b" : "#241b14";
-          ctx.fillText(isVip ? `👑 ${name}` : name, cx, cy + r + 24);
-        }
-        ctx.restore();
-      }
-
       bridge.markThreeReady({
         onJobStart() { laserBeam.visible = true; },
         onJobProgress(job) {
           const p = Math.min(1, job.progress);
-          const angle = -Math.PI / 2 + Math.PI * 2 * p;
-          const pt3 = canvasTo3D(job.spot.cx + Math.cos(angle) * job.spot.r, job.spot.cy + Math.sin(angle) * job.spot.r);
-          blackHead.position.x = pt3.x;
-          carriageAssembly.position.z = pt3.z;
-          drawCard3D(sCtx, job.spot.cx, job.spot.cy, job.spot.r, job.name, job.img, job.isVip, p);
+          const row = Math.min(1023, Math.floor(p * 1024));
+          const scan = (row % 2 === 0) ? p * 2 % 1 : 1 - (p * 2 % 1);
+          blackHead.position.x = (scan - 0.5) * PAPER_W;
+          carriageAssembly.position.z = PAPER_Z0 + (row / 1024 - 0.5) * PAPER_D;
+          drawFullPaper(sCtx, job.name, job.img, job.isVip, p);
           sheetTex.needsUpdate = true;
         },
         onJobFinish(finishedJob, resetTopSheet) {
@@ -1160,7 +1170,7 @@
           prev.getContext("2d").drawImage(hangCanvas, 0, 0);
           hCtx.fillStyle = "#f2e7cc"; hCtx.fillRect(0, 0, 1024, 2048);
           hCtx.drawImage(prev, 0, 285);
-          drawCard3D(hCtx, 512, 150, 96, finishedJob.name, finishedJob.img, finishedJob.isVip, 1);
+          drawFullPaper(hCtx, finishedJob.name, finishedJob.img, finishedJob.isVip, 1);
           hangTex.needsUpdate = true;
           if (resetTopSheet) clearCream();
         },
