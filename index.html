@@ -1387,6 +1387,73 @@ header p{color:#ff4edb!important;font-size:20px;font-style:italic;text-shadow:0 
  .viewer-engrave-card img,.viewer-engrave-card .demo-avatar{width:min(70%,200px)!important;max-width:200px!important}
 }
 
+
+/* Real desktop CO2/diode engraver head and gantry, matched to reference photo */
+#laserStage{perspective:900px!important}
+#laserGantryBar{
+ position:absolute!important;z-index:8!important;
+ top:34%!important;left:15%!important;right:15%!important;height:24px!important;
+ border:2px solid #101923!important;border-radius:4px!important;
+ background:linear-gradient(180deg,#394b5b 0%,#111b26 20%,#050a10 55%,#263747 78%,#71808b 100%)!important;
+ box-shadow:0 5px 8px #000c,inset 0 2px 2px #ffffff55!important;
+}
+#laserGantryBar:before,#laserGantryBar:after{
+ content:"";position:absolute;top:-7px;width:14px;height:38px;border-radius:3px;
+ border:1px solid #c2cbd2;
+ background:linear-gradient(90deg,#263746,#e8edf0 28%,#627383 55%,#e8edf0 78%,#293c4c);
+ box-shadow:0 2px 5px #000b;
+}
+#laserGantryBar:before{left:3%}#laserGantryBar:after{right:3%}
+#laserRailLeft,#laserRailRight{
+ position:absolute!important;z-index:6!important;top:35%!important;bottom:6%!important;
+ width:13px!important;border:2px solid #dbe3e9!important;border-radius:5px!important;
+ background:linear-gradient(90deg,#263847 0%,#f1f5f7 24%,#708292 48%,#f5f8fa 72%,#273b4d 100%)!important;
+ box-shadow:2px 3px 7px #000b,inset 0 0 3px #fff!important;
+}
+#laserRailLeft{left:12%!important;transform:rotate(-5deg)!important}
+#laserRailRight{right:12%!important;transform:rotate(5deg)!important}
+#laserHead{
+ position:absolute!important;z-index:12!important;
+ top:32%!important;left:calc(50% - 39px)!important;
+ width:78px!important;height:60px!important;
+ border:2px solid #bbc7d0!important;border-radius:7px 7px 4px 4px!important;
+ background:linear-gradient(90deg,#0b1722 0%,#334858 12%,#101923 35%,#455b6b 52%,#101923 78%,#080f17 100%)!important;
+ box-shadow:0 8px 12px #000d,inset 0 2px 4px #ffffff55,0 0 9px #8abfff66!important;
+}
+#laserHead:before{
+ content:"";position:absolute!important;left:26px!important;top:55px!important;
+ width:22px!important;height:40px!important;border:2px solid #bcc8d0!important;
+ border-radius:0 0 5px 5px!important;
+ background:linear-gradient(90deg,#152536,#e1e9ee 22%,#536879 48%,#dbe5eb 72%,#1a2b3a)!important;
+ box-shadow:0 4px 8px #000b!important;
+}
+#laserHead:after{
+ content:"";position:absolute!important;left:33px!important;top:91px!important;
+ width:10px!important;height:10px!important;border-radius:50%!important;
+ background:#fff!important;box-shadow:0 0 5px 3px #fff,0 0 14px 7px #08eaff,0 0 28px 12px #8b38ff!important;
+}
+#laserBeam{
+ position:absolute!important;z-index:11!important;
+ top:calc(32% + 100px)!important;left:50%!important;
+ width:3px!important;height:70px!important;transform:translateX(-50%)!important;
+ background:linear-gradient(180deg,#a8faff,#fff,#ff4cff)!important;
+ box-shadow:0 0 8px 3px #16eaff,0 0 18px 6px #a333ff!important;
+}
+#laserWorkBed{
+ z-index:2!important;left:10%!important;right:10%!important;bottom:6%!important;height:22px!important;
+ border:2px solid #9eabb5!important;border-radius:3px!important;
+ background:repeating-linear-gradient(90deg,#1b2d3c 0 7px,#dce5eb 8px 11px,#627789 12px 17px)!important;
+ box-shadow:0 5px 10px #000d,inset 0 2px 4px #fff8!important;
+}
+#woodPlaque{z-index:4!important;margin-top:4px!important}
+#laserStage.laser-active #laserHead{filter:brightness(1.1)!important}
+#laserStage.laser-active #laserBeam{opacity:1!important}
+@media(max-width:700px){
+ #laserGantryBar{top:34%!important;left:13%!important;right:13%!important}
+ #laserHead{top:32%!important}
+ #laserRailLeft{left:10%!important}#laserRailRight{right:10%!important}
+}
+
 </style>
 </head>
 <body>
