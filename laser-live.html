@@ -418,7 +418,13 @@
               youtubePlayerWrap.style.display = "block";
               updateMusicButtonUI();
             },
-            onStateChange: updateMusicButtonUI
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.ENDED) {
+                event.target.seekTo(0, true);
+                event.target.playVideo();
+              }
+              updateMusicButtonUI();
+            }
           }
         });
       }
