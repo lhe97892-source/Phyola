@@ -1582,6 +1582,31 @@ header p{color:#ff4edb!important;font-size:20px;font-style:italic;text-shadow:0 
  #woodPlaque{left:16%!important;right:16%!important}
 }
 
+
+/* Final motion override: carriage and full gantry travel together like the reference engraver */
+#laserStage #laserHead{
+ position:absolute!important;z-index:22!important;
+ width:78px!important;height:60px!important;
+ top:32%!important;left:calc(50% - 39px)!important;
+ transition:none!important;animation:none!important;
+ will-change:left,top!important;
+}
+#laserStage #laserGantryBar{
+ position:absolute!important;z-index:18!important;
+ top:34%!important;left:13%!important;right:13%!important;height:24px!important;
+ will-change:top!important;transition:none!important;
+}
+#laserStage #laserBeam{
+ position:absolute!important;z-index:21!important;
+ pointer-events:none!important;will-change:left,top,width,height!important;
+}
+#laserStage #laserRailLeft,#laserStage #laserRailRight{
+ position:absolute!important;z-index:8!important;top:34%!important;bottom:5%!important;
+}
+#laserStage.laser-active #laserHead,
+#laserStage.laser-active #laserGantryBar{filter:brightness(1.15)!important}
+#laserStage.laser-active #laserBeam{opacity:1!important}
+
 </style>
 </head>
 <body>
@@ -1936,6 +1961,7 @@ function startIdleEngraving(){
  if(plaque)plaque.style.transform="translateY(0px)";
  const head=document.getElementById("laserHead");
  if(head){head.style.left="calc(50% - 39px)";head.style.top="32%";}
+ const gantry=document.getElementById("laserGantryBar");if(gantry)gantry.style.top="34%";
 }
  
 function showLaser(name,avatar){
@@ -1984,6 +2010,7 @@ function showLaser(name,avatar){
   if(sparks)sparks.style.opacity="0";
   if(smoke)smoke.style.opacity="0";
   head.style.left="calc(50% - 39px)";head.style.top=(stage.getBoundingClientRect().height*0.32)+"px";
+  const gantry=document.getElementById("laserGantryBar");if(gantry)gantry.style.top=(stage.getBoundingClientRect().height*0.34)+"px";
   card.classList.add("engraved");
   // The next portrait will be inserted at the top; older portraits naturally feed downward.
   gallery.style.transition="none";
@@ -2010,14 +2037,18 @@ function showLaser(name,avatar){
    const x=cx-radius+(row%2===0?across:1-across)*radius*2;
    const y=cy+radius-(row/rows)*radius*2;
    card.style.setProperty("--engrave-progress",(p*100)+"%");
-   // Keep the laser head fixed at the top rail; only the beam target scans the portrait.
-   const nozzleY=sr.height*0.32+100;
-   head.style.left=Math.max(0,x-37)+"px";
-   head.style.top=(sr.height*0.32)+"px";
+   // Move the laser carriage left/right AND move the whole gantry along the side rails,
+   // following each raster row on the viewer portrait just like a real desktop engraver.
+   const headTop=Math.max(sr.height*0.30,Math.min(sr.height*0.64,y-128));
+   head.style.left=Math.max(sr.width*0.10,Math.min(sr.width*0.90-78,x-39))+"px";
+   head.style.top=headTop+"px";
+   const gantry=document.getElementById("laserGantryBar");
+   if(gantry)gantry.style.top=(headTop+18)+"px";
+   const nozzleY=headTop+96;
    if(beam){
     beam.style.left=(x-1)+"px";
     beam.style.top=nozzleY+"px";
-    beam.style.width="2px";
+    beam.style.width="3px";
     beam.style.height=Math.max(2,y-nozzleY)+"px";
     beam.style.opacity="1";
     beam.style.borderRadius="2px";
