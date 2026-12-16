@@ -1818,7 +1818,7 @@ function getName(d){
 function getAvatar(d){
  const u=getUser(d);
  // The bridge sends the profile image as avatarUrl on member/comment packets.
- const direct=d?.avatarUrl||d?.profilePictureUrl||d?.profilePicture;
+ const direct=d?.avatarUrl||d?.profilePictureUrl||d?.profile_picture_url||d?.profilePicture||d?.avatarLarger||d?.avatarLarge||d?.avatarMedium||d?.avatarThumbUrl||u?.avatarUrl||u?.profilePictureUrl||u?.profile_picture_url||u?.profilePicture||u?.avatarLarger||u?.avatarLarge||u?.avatarMedium||u?.avatarThumbUrl;
  if(typeof direct==="string"&&/^https?:\/\//i.test(direct))return direct;
  const found=[];
  const seenObjects=new Set();
@@ -1876,12 +1876,9 @@ function startDemoPortraits(){
  const nextDemo=()=>{
   const gallery=document.getElementById("viewerLaserGallery");
   if(!gallery)return;
-  // Keep drawing while waiting for the next real viewer; demo portraits are labeled.
-  if(!laserQueueRunning&&laserQueue.length===0){
-   const number=String(demoPortraitIndex+1).padStart(2,"0");
-   showLaser("LIVE DEMO "+number,makeDemoPortrait());
-  }
-  demoPortraitTimer=setTimeout(nextDemo,7800);
+  // Demo portraits are disabled: only real TikTok viewer joins are engraved.
+  // Intentionally no synthetic viewer portraits.
+  demoPortraitTimer=null;
  };
  demoPortraitTimer=setTimeout(nextDemo,900);
 }
@@ -1994,7 +1991,7 @@ function showLaser(name,avatar){
   gallery.style.transform="translateY(0px)";
   if(laserQueueRunning)laserQueueRunning=false;
   if(laserQueue.length>0)runNextLaser();
-  else if(demoPortraitTimer===null) startDemoPortraits();
+  // Wait for the next real TikTok MEMBER event; never invent demo viewers.
   // Keep completed viewer portraits visible on the paper; do not clear the gallery.
  };
  const begin=()=>{
@@ -2179,7 +2176,7 @@ window.addEventListener("load",()=>{
  const tiktokUsername=new URLSearchParams(location.search).get("tiktok");
  if(tiktokUsername)document.getElementById("username").value=tiktokUsername;
  startIdleEngraving();
- startDemoPortraits();
+ stopDemoPortraits();
 });
 window.addEventListener("resize",()=>{
  const stage=document.getElementById("laserStage");
