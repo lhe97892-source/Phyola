@@ -1,22 +1,25 @@
 # AI Story Studio
 
-Mobile-first Burmese AI storyboarding prototype for iPad Safari.
+Burmese mobile-first storyboarding app for iPad Safari.
 
-## Current prototype
-- Write a story and split it into editable scenes by paragraphs.
-- Create a character bible with fixed face/hair/body/clothing descriptions and voice assignment.
-- Generate reusable photorealistic 9:16 image prompts per scene.
-- Edit/reorder content manually, add/delete scenes, save locally in the browser, export script as TXT.
-- Browser speech preview works only if the device/browser exposes a Burmese speech voice.
+## Features
+- Write a story and split it into editable scenes.
+- Create a character bible with fixed appearance and clothing.
+- Select which characters appear in each scene.
+- Generate a separate 9:16 character image for each selected character.
+- The first generated portrait is reused as a visual reference for later scenes featuring that character.
+- Save the project in the browser and download generated images.
 
-## Important limitations
-This prototype does not yet generate actual AI images or downloadable Burmese AI voice files. Those require a server-side image-generation provider and Burmese TTS provider. Configure provider keys only as server environment variables; never put secret keys in the browser. The UI deliberately does not claim that media was generated when no provider is connected.
+## Image generation backend
+The Node server exposes:
+- `GET /health` — service and provider status.
+- `POST /generate-image` — generates a 9:16 image with Gemini and returns a data URL.
 
-## Render Static Site deployment
-Create a new **Static Site** in Render using this repository:
-- Branch: `ai-story-studio`
-- Root Directory: `ai-story-studio`
-- Build Command: leave empty
-- Publish Directory: `.`
+Set `GEMINI_API_KEY` as a private Render environment variable. The default model is `gemini-3.1-flash-image`; optionally set `GEMINI_IMAGE_MODEL` to another supported Gemini image model. Never put the API key in the browser or commit it to GitHub.
 
-The app entry point is `index.html`.
+Image generation is not guaranteed to be free. Check Google's current pricing and account limits before use. Render's free web service may sleep when idle.
+
+## Render deployment
+A separate blueprint file is provided at repository root: `render-ai-story-studio.yaml`. It intentionally does not replace the existing `render.yaml`, which belongs to another project.
+
+When creating a Render Blueprint, select `render-ai-story-studio.yaml` as the Blueprint Specification file. Add the `GEMINI_API_KEY` environment variable when prompted. The service uses `ai-story-studio/` as its root directory and serves the app and API from one Node web service.
