@@ -189,7 +189,7 @@
       min-height: 36px;
       font-size: 13px;
     }
-    #btnLoadYouTube, #btnPickMedia, #btnMusicPause {
+    #btnLoadYouTube, #btnMusicPause {
       min-height: 36px;
       padding: 8px 12px;
       font-size: 12px;
@@ -264,9 +264,7 @@
     <button class="b-rst" id="btnReset">Reset</button>
   </div>
   <div class="music-controls" id="musicControls">
-    <div class="youtube-label">သီချင်းဖွင့်ရန်</div>
-    <button class="b-pick" id="btnPickMedia">MP3 ရွေးရန်</button>
-    <input id="mediaFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav" style="display:none" />
+    <div class="youtube-label">YouTube သီချင်းလင့်ထည့်ရန်</div>
     <input id="youtubeLinkInput" class="live-input" type="url" autocomplete="url" placeholder="YouTube လင့် ဒီမှာထည့်ပါ" aria-label="YouTube သီချင်းလင့်ထည့်ရန်" />
     <button class="b-mus" id="btnLoadYouTube">YouTube ဖွင့်</button>
     <button class="b-vol" id="btnMusicPause">Pause</button>
@@ -277,7 +275,6 @@
   <div class="err-banner" id="errBanner"></div>
   <div id="canvas-wrap"></div>
   <canvas id="fallback-2d" width="1024" height="1024"></canvas>
-  <audio id="bgMusicPlayer" loop preload="auto"></audio>
 
   <script>
     (function () {
@@ -362,8 +359,6 @@
       const btnVolDown = document.getElementById("btnVolDown");
       const btnVolUp = document.getElementById("btnVolUp");
       const volLabel = document.getElementById("volLabel");
-      const btnPickMedia = document.getElementById("btnPickMedia");
-      const mediaFileInput = document.getElementById("mediaFileInput");
       const youtubeLinkInput = document.getElementById("youtubeLinkInput");
       const btnLoadYouTube = document.getElementById("btnLoadYouTube");
       const btnMusicPause = document.getElementById("btnMusicPause");
@@ -436,40 +431,31 @@
 
       let musicVolume = Number(localStorage.getItem("tiktok_music_vol") ?? 0.6);
       musicVolume = Math.min(1, Math.max(0, Number.isFinite(musicVolume) ? musicVolume : 0.6));
-      bgMusicPlayer.volume = musicVolume;
-      bgMusicPlayer.loop = true;
 
       function updateVolumeUI() {
-        bgMusicPlayer.volume = musicVolume;
         if (youtubePlayer && youtubeReady) youtubePlayer.setVolume(Math.round(musicVolume * 100));
         volLabel.textContent = `${Math.round(musicVolume * 100)}%`;
         localStorage.setItem("tiktok_music_vol", String(musicVolume));
       }
       function updateMusicButtonUI() {
         const ytPlaying = youtubePlayer && youtubeReady && youtubePlayer.getPlayerState() === YT.PlayerState.PLAYING;
-        const playing = ytPlaying || (!bgMusicPlayer.paused && Boolean(bgMusicPlayer.currentSrc || bgMusicPlayer.src));
+        const playing = Boolean(ytPlaying);
         btnMusic.textContent = playing ? "Music On" : "Music Off";
         btnMusic.classList.toggle("off", !playing);
       }
-      btnMusic.addEventListener("click", async () => {
+      btnMusic.addEventListener("click", () => {
         if (youtubePlayer && youtubeReady && youtubeVideoId) {
           const state = youtubePlayer.getPlayerState();
           if (state === YT.PlayerState.PLAYING) youtubePlayer.pauseVideo();
           else youtubePlayer.playVideo();
-        } else if (!bgMusicPlayer.currentSrc && !bgMusicPlayer.src) {
-          mediaFileInput.click();
-          return;
-        } else if (bgMusicPlayer.paused) {
-          try { await bgMusicPlayer.play(); } catch (e) {}
         } else {
-          bgMusicPlayer.pause();
+          showError("YouTube လင့်အရင်ထည့်ပြီး YouTube ဖွင့် ကိုနှိပ်ပါ။");
         }
         updateMusicButtonUI();
       });
       btnLoadYouTube.addEventListener("click", playYouTubeFromLink);
       btnMusicPause.addEventListener("click", () => {
         if (youtubePlayer && youtubeReady && youtubeVideoId) youtubePlayer.pauseVideo();
-        bgMusicPlayer.pause();
         updateMusicButtonUI();
       });
       btnVolDown.addEventListener("click", () => {
@@ -480,22 +466,6 @@
         musicVolume = Math.min(1, Number((musicVolume + 0.1).toFixed(2)));
         updateVolumeUI();
       });
-      btnPickMedia.addEventListener("click", () => mediaFileInput.click());
-      let currentObjectUrl = null;
-      mediaFileInput.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-        currentObjectUrl = URL.createObjectURL(file);
-        if (youtubePlayer && youtubeReady) youtubePlayer.pauseVideo();
-        bgMusicPlayer.src = currentObjectUrl;
-        bgMusicPlayer.loop = true;
-        bgMusicPlayer.volume = musicVolume;
-        try { await bgMusicPlayer.play(); } catch (err) {}
-        updateMusicButtonUI();
-      });
-      bgMusicPlayer.addEventListener("play", updateMusicButtonUI);
-      bgMusicPlayer.addEventListener("pause", updateMusicButtonUI);
       updateVolumeUI();
       updateMusicButtonUI();
 
