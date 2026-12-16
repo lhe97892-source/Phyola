@@ -214,8 +214,14 @@
     <button class="b-vol" id="btnVolDown">Vol -</button>
     <span id="volLabel" class="vol-label">60%</span>
     <button class="b-vol" id="btnVolUp">Vol +</button>
-    <button class="b-pick" id="btnPickMedia">MP4/MP3</button>
-    <input id="mediaFileInput" type="file" accept="audio/*,video/mp4" style="display:none" />
+    <button class="b-pick" id="btnPickMedia">MP3 ရွေးရန်</button>
+    <input id="mediaFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav" style="display:none" />
+    <input id="youtubeLinkInput" class="live-input" type="url" placeholder="YouTube သီချင်းလင့်ထည့်ရန်" />
+    <button class="b-mus" id="btnLoadYouTube">YouTube ဖွင့်</button>
+    <button class="b-vol" id="btnMusicPause">Pause</button>
+    <div id="youtubePlayerWrap" style="width:150px;height:84px;overflow:hidden;border-radius:8px;background:#000;display:none">
+      <div id="youtubePlayer"></div>
+    </div>
     <input id="liveLinkInput" class="live-input" type="text" placeholder="TikTok @username သို့မဟုတ် LIVE link" />
     <button class="b-conn" id="btnConnectLive">TikTok LIVE ချိတ်ရန်</button>
     <button class="b-auto" id="btnAuto">Auto Print</button>
@@ -313,6 +319,75 @@
       const volLabel = document.getElementById("volLabel");
       const btnPickMedia = document.getElementById("btnPickMedia");
       const mediaFileInput = document.getElementById("mediaFileInput");
+      const youtubeLinkInput = document.getElementById("youtubeLinkInput");
+      const btnLoadYouTube = document.getElementById("btnLoadYouTube");
+      const btnMusicPause = document.getElementById("btnMusicPause");
+      const youtubePlayerWrap = document.getElementById("youtubePlayerWrap");
+      let youtubePlayer = null;
+      let youtubeReady = false;
+      let youtubeVideoId = "";
+      let youtubeApiLoading = false;
+      function extractYouTubeId(raw) {
+        try {
+          const u = new URL(raw.trim());
+          if (u.hostname.includes("youtu.be")) return u.pathname.split("/").filter(Boolean)[0] || "";
+          if (u.hostname.includes("youtube.com") || u.hostname.includes("youtube-nocookie.com")) {
+            if (u.pathname === "/watch") return u.searchParams.get("v") || "";
+            const parts = u.pathname.split("/").filter(Boolean);
+            if (["embed","shorts","live"].includes(parts[0])) return parts[1] || "";
+          }
+        } catch {}
+        return "";
+      }
+      function ensureYouTubeApi() {
+        if (window.YT && window.YT.Player) { createYouTubePlayer(); return; }
+        if (youtubeApiLoading) return;
+        youtubeApiLoading = true;
+        const prior = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (typeof prior === "function") prior();
+          createYouTubePlayer();
+        };
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(script);
+      }
+      function createYouTubePlayer() {
+        if (!window.YT || !window.YT.Player || !youtubeVideoId) return;
+        if (youtubePlayer && youtubePlayer.loadVideoById) {
+          youtubePlayer.loadVideoById(youtubeVideoId);
+          return;
+        }
+        youtubePlayer = new YT.Player("youtubePlayer", {
+          width: "150", height: "84", videoId: youtubeVideoId,
+          playerVars: {playsinline:1,rel:0},
+          events: {
+            onReady: (event) => {
+              youtubeReady = true;
+              event.target.setVolume(Math.round(musicVolume * 100));
+              event.target.playVideo();
+              youtubePlayerWrap.style.display = "block";
+              updateMusicButtonUI();
+            },
+            onStateChange: updateMusicButtonUI
+          }
+        });
+      }
+      function playYouTubeFromLink() {
+        const id = extractYouTubeId(youtubeLinkInput.value);
+        if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) {
+          showError("မှန်ကန်တဲ့ YouTube သီချင်းလင့် ထည့်ပေးပါ။");
+          return;
+        }
+        youtubeVideoId = id;
+        if (youtubePlayer && youtubeReady) {
+          youtubePlayer.loadVideoById(id);
+          youtubePlayer.setVolume(Math.round(musicVolume * 100));
+          youtubePlayerWrap.style.display = "block";
+        } else {
+          ensureYouTubeApi();
+        }
+      }
 
       let musicVolume = Number(localStorage.getItem("tiktok_music_vol") ?? 0.6);
       musicVolume = Math.min(1, Math.max(0, Number.isFinite(musicVolume) ? musicVolume : 0.6));
@@ -321,24 +396,35 @@
 
       function updateVolumeUI() {
         bgMusicPlayer.volume = musicVolume;
+        if (youtubePlayer && youtubeReady) youtubePlayer.setVolume(Math.round(musicVolume * 100));
         volLabel.textContent = `${Math.round(musicVolume * 100)}%`;
         localStorage.setItem("tiktok_music_vol", String(musicVolume));
       }
       function updateMusicButtonUI() {
-        const playing = !bgMusicPlayer.paused && Boolean(bgMusicPlayer.currentSrc || bgMusicPlayer.src);
+        const ytPlaying = youtubePlayer && youtubeReady && youtubePlayer.getPlayerState() === YT.PlayerState.PLAYING;
+        const playing = ytPlaying || (!bgMusicPlayer.paused && Boolean(bgMusicPlayer.currentSrc || bgMusicPlayer.src));
         btnMusic.textContent = playing ? "Music On" : "Music Off";
         btnMusic.classList.toggle("off", !playing);
       }
       btnMusic.addEventListener("click", async () => {
-        if (!bgMusicPlayer.currentSrc && !bgMusicPlayer.src) {
+        if (youtubePlayer && youtubeReady && youtubeVideoId) {
+          const state = youtubePlayer.getPlayerState();
+          if (state === YT.PlayerState.PLAYING) youtubePlayer.pauseVideo();
+          else youtubePlayer.playVideo();
+        } else if (!bgMusicPlayer.currentSrc && !bgMusicPlayer.src) {
           mediaFileInput.click();
           return;
-        }
-        if (bgMusicPlayer.paused) {
+        } else if (bgMusicPlayer.paused) {
           try { await bgMusicPlayer.play(); } catch (e) {}
         } else {
           bgMusicPlayer.pause();
         }
+        updateMusicButtonUI();
+      });
+      btnLoadYouTube.addEventListener("click", playYouTubeFromLink);
+      btnMusicPause.addEventListener("click", () => {
+        if (youtubePlayer && youtubeReady && youtubeVideoId) youtubePlayer.pauseVideo();
+        bgMusicPlayer.pause();
         updateMusicButtonUI();
       });
       btnVolDown.addEventListener("click", () => {
@@ -356,6 +442,7 @@
         if (!file) return;
         if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
         currentObjectUrl = URL.createObjectURL(file);
+        if (youtubePlayer && youtubeReady) youtubePlayer.pauseVideo();
         bgMusicPlayer.src = currentObjectUrl;
         bgMusicPlayer.loop = true;
         bgMusicPlayer.volume = musicVolume;
