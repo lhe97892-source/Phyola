@@ -52,7 +52,7 @@ async function extractAudio(file){
  const response=await fetch('/api/extract-audio',{method:'POST',body:form});
  if(!response.ok){let msg='အသံဖိုင်ထုတ်မရပါ။';try{msg=(await response.json()).error||msg;}catch{}throw new Error(msg);}
  const wav=await response.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
- try{const decoded=await ctx.decodeAudioData(wav);if(decoded.duration>180)throw new Error('ပထမစမ်းသပ်မှုအတွက် ဗီဒီယို ၃ မိနစ်အောက်ဖြင့် စမ်းပါ။');return {samples:decoded.getChannelData(0),duration:decoded.duration};}
+ try{const decoded=await ctx.decodeAudioData(wav);if(decoded.duration>180)throw new Error('ပထမစမ်းသပ်မှုအတွက် ဗီဒီယို ၃ မိနစ်အောက်ဖြင့် စမ်းပါ။');return {samples:decoded.getChannelData(0),duration:decoded.duration,sampleRate:decoded.sampleRate};}
  finally{await ctx.close().catch(()=>{});}
 }
 function getSegments(result,duration){
@@ -126,7 +126,7 @@ start.addEventListener('click',async()=>{
   const translations=await translateAll(sourceSegments);
   const selectedVoice=$('voice').value;
   const detection=selectedVoice==='auto'
-   ?assignVoiceByPitch(sourceSegments,audio.samples,16000)
+   ?assignVoiceByPitch(sourceSegments,audio.samples,audio.sampleRate)
    :{segments:sourceSegments.map(s=>({...s,voice:selectedVoice})),female:selectedVoice==='female'?sourceSegments.length:0,male:selectedVoice==='male'?sourceSegments.length:0,unknown:0};
   const segments=detection.segments.map((s,i)=>({text:translations[i]||'',start:s.start,voice:s.voice}));
   const fullText=translations.filter(Boolean).join('\n');
