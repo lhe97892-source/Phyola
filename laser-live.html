@@ -590,6 +590,8 @@
 
       function drawPortraitCard(ctx, cx, cy, r, name, img, isVip, p = 1, compact = false) {
         ctx.save();
+        // Clear this portrait's previous frame so the image is never shown ahead of the laser.
+        ctx.clearRect(cx - r * 1.55, cy - r * 1.55, r * 3.1, r * 3.1 + 70);
         if (isVip) {
           const grad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.38);
           grad.addColorStop(0, "rgba(255, 215, 0, 0.35)");
@@ -635,13 +637,14 @@
         ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
         ctx.stroke();
 
-        if (p > 0.32) {
-          const fillFrac = Math.min(1, (p - 0.32) / 0.52);
+        if (p > 0) {
           ctx.save();
+          // Reveal only the sector already traced by the laser head.
           ctx.beginPath();
-          ctx.arc(cx, cy, r - (isVip ? 6 : 4), 0, Math.PI * 2);
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r - (isVip ? 6 : 4), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p), false);
+          ctx.closePath();
           ctx.clip();
-          ctx.globalAlpha = fillFrac;
           if (isVip) ctx.filter = "saturate(1.35) contrast(1.08)";
           if (img) {
             ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
@@ -666,8 +669,8 @@
           ctx.restore();
         }
 
-        if (p > 0.78 && name) {
-          ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
+        if (p >= 1 && name) {
+          ctx.globalAlpha = 1;
           ctx.textAlign = "center";
           ctx.font = `bold ${compact ? 21 : 24}px sans-serif`;
           ctx.fillStyle = isVip ? "#b8860b" : "#241b14";
@@ -1198,17 +1201,23 @@
 
       function drawCard3D(ctx, cx, cy, r, name, img, isVip, p) {
         ctx.save();
-        const circleFrac = Math.min(1, p / 0.42);
+        // Remove the previous animation frame in this spot; never leave a full preview behind.
+        ctx.clearRect(cx - r * 1.55, cy - r * 1.55, r * 3.1, r * 3.1 + 70);
+        const circleFrac = Math.min(1, p);
         ctx.strokeStyle = isVip ? "#ffd700" : "#3a2b22";
         ctx.lineWidth = isVip ? 10 : 6;
         ctx.beginPath();
         ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
         ctx.stroke();
 
-        if (p > 0.32) {
+        if (p > 0) {
           ctx.save();
-          ctx.beginPath(); ctx.arc(cx, cy, r - 5, 0, Math.PI * 2); ctx.clip();
-          ctx.globalAlpha = Math.min(1, (p - 0.32) / 0.52);
+          // Reveal only the circular sector that the laser head has already traced.
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p), false);
+          ctx.closePath();
+          ctx.clip();
           if (img) ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
           else {
             ctx.fillStyle = isVip ? "#dd2476" : "#5c6bc0";
@@ -1219,8 +1228,8 @@
           }
           ctx.restore();
         }
-        if (p > 0.78 && name) {
-          ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
+        if (p >= 1 && name) {
+          ctx.globalAlpha = 1;
           ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
           ctx.fillStyle = isVip ? "#b8860b" : "#241b14";
           ctx.fillText(isVip ? `👑 ${name}` : name, cx, cy + r + 24);
