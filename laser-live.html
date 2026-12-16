@@ -174,6 +174,17 @@
       box-shadow: 0 4px 20px rgba(0,0,0,.45);
       border-radius: 12px;
     }
+    #btnToggleYouTube {
+      position: fixed;
+      right: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 45;
+      min-height: 38px;
+      padding: 9px 12px;
+      background: #6a1b9a;
+      box-shadow: 0 3px 12px rgba(0,0,0,.4);
+      font-size: 12px;
+    }
     .music-controls .youtube-label {
       color: #ffe082;
       font-size: 13px;
@@ -356,6 +367,8 @@
       const btnVolUp = document.getElementById("btnVolUp");
       const volLabel = document.getElementById("volLabel");
       const youtubeLinkInput = document.getElementById("youtubeLinkInput");
+      const musicControls = document.getElementById("musicControls");
+      const btnToggleYouTube = document.getElementById("btnToggleYouTube");
       const btnLoadYouTube = document.getElementById("btnLoadYouTube");
       const btnMusicPause = document.getElementById("btnMusicPause");
       const youtubePlayerWrap = document.getElementById("youtubePlayerWrap");
@@ -448,6 +461,12 @@
           showError("YouTube လင့်အရင်ထည့်ပြီး YouTube ဖွင့် ကိုနှိပ်ပါ။");
         }
         updateMusicButtonUI();
+      });
+      btnToggleYouTube.addEventListener("click", () => {
+        const hidden = musicControls.style.display === "none";
+        musicControls.style.display = hidden ? "flex" : "none";
+        btnToggleYouTube.textContent = hidden ? "YouTube ဖျောက်ရန်" : "YouTube ပြန်ဖော်ရန်";
+        btnToggleYouTube.setAttribute("aria-expanded", hidden ? "true" : "false");
       });
       btnLoadYouTube.addEventListener("click", playYouTubeFromLink);
       btnMusicPause.addEventListener("click", () => {
