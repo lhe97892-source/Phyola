@@ -673,15 +673,27 @@
       function drawFullPaper(ctx, name, img, isVip, progress = 1) {
         const W = 1024, H = 1024;
         const p = Math.max(0, Math.min(1, progress));
-        const revealedH = Math.ceil(H * p);
+        const scanPosition = p * H;
+        const row = Math.min(H - 1, Math.floor(scanPosition));
+        const scanX = p >= 1 ? W : Math.max(0, Math.min(W, (scanPosition - row) * W));
+        const leftToRight = row % 2 === 0;
         ctx.save();
         ctx.fillStyle = "#f2e7cc";
         ctx.fillRect(0, 0, W, H);
-        if (revealedH > 0) {
+
+        if (p > 0) {
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, W, revealedH);
+          if (p >= 1) {
+            ctx.rect(0, 0, W, H);
+          } else {
+            // Completed raster rows plus the part of the current row already scanned.
+            ctx.rect(0, 0, W, row);
+            if (leftToRight) ctx.rect(0, row, scanX, 1);
+            else ctx.rect(scanX, row, W - scanX, 1);
+          }
           ctx.clip();
+
           if (img) {
             const scale = Math.max(W / img.width, H / img.height);
             const sw = img.width * scale, sh = img.height * scale;
@@ -702,16 +714,17 @@
             ctx.fillStyle = "rgba(255,215,0,.88)";
             ctx.fillRect(0, 0, W, 18);
           }
-          if (p >= 1 && name) {
-            ctx.fillStyle = "rgba(0,0,0,.58)";
-            ctx.fillRect(0, H - 104, W, 104);
-            ctx.fillStyle = isVip ? "#ffe082" : "#fff";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.font = "bold 46px sans-serif";
-            ctx.fillText(isVip ? "👑 " + name : name, W / 2, H - 52, W - 48);
-          }
           ctx.restore();
+        }
+
+        if (p >= 1 && name) {
+          ctx.fillStyle = "rgba(0,0,0,.58)";
+          ctx.fillRect(0, H - 104, W, 104);
+          ctx.fillStyle = isVip ? "#ffe082" : "#fff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 42px sans-serif";
+          ctx.fillText(isVip ? `👑 ${name}` : name, W / 2, H - 52);
         }
         ctx.restore();
       }
@@ -1181,8 +1194,10 @@
         onJobStart() { laserBeam.visible = true; },
         onJobProgress(job) {
           const p = Math.min(1, job.progress);
-          const row = Math.min(1023, Math.floor(p * 1024));
-          const scan = (row % 2 === 0) ? p * 2 % 1 : 1 - (p * 2 % 1);
+          const scanPosition = p * 1024;
+          const row = Math.min(1023, Math.floor(scanPosition));
+          const withinRow = p >= 1 ? 1 : scanPosition - row;
+          const scan = (row % 2 === 0) ? withinRow : 1 - withinRow;
           blackHead.position.x = (scan - 0.5) * PAPER_W;
           carriageAssembly.position.z = PAPER_Z0 + (row / 1024 - 0.5) * PAPER_D;
           drawFullPaper(sCtx, job.name, job.img, job.isVip, p);
