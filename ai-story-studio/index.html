@@ -55,4 +55,73 @@ $('exportText').onclick=()=>{const t=scenes.map((s,i)=>s.title+'\n'+s.text+'\n')
 function download(content,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 $('saveSettings').onclick=()=>{localStorage.storySettings=JSON.stringify({imageEndpoint:$('imageEndpoint').value,voiceEndpoint:$('voiceEndpoint').value,narrator:$('narrator').value});alert('ဆက်တင်သိမ်းပြီးပါပြီ။ API ချိတ်ဆက်မှုကို Backend မှာ ဆက်လုပ်ရပါမယ်။')};
 try{const p=JSON.parse(localStorage.storyStudio||'null');if(p){$('title').value=p.title||'';$('script').value=p.script||'';scenes=p.scenes||[];chars=p.chars||[]}const s=JSON.parse(localStorage.storySettings||'null');if(s){$('imageEndpoint').value=s.imageEndpoint||'';$('voiceEndpoint').value=s.voiceEndpoint||'';$('narrator').value=s.narrator||'အမျိုးသမီး မြန်မာအသံ'}}catch(e){}
-</script></body></html>
+</script>
+<script>
+/* Scene-by-scene character photo workflow */
+function sceneCast(s){
+  if(!Array.isArray(s.castNames)){
+    s.castNames=chars.filter(c=>c.name && s.text.includes(c.name)).map(c=>c.name);
+  }
+  return s.castNames;
+}
+async function generateSceneCharacterPhoto(sceneIndex,charName,button,output){
+  const c=chars.find(x=>x.name===charName); const s=scenes[sceneIndex];
+  if(!c||!s)return;
+  let endpoint='';
+  try{endpoint=JSON.parse(localStorage.storySettings||'{}').imageEndpoint||''}catch(e){}
+  if(!endpoint){output.innerHTML='<p class="status">ဓာတ်ပုံထုတ်ရန် Image API Backend URL မချိတ်ရသေးပါ။ ဒီနေရာမှာ ပုံထွက်တယ်လို့ အတုမပြပါဘူး။</p>';return}
+  button.disabled=true;button.textContent='ဓာတ်ပုံဖန်တီးနေသည်…';
+  output.innerHTML='<p class="small">Backend ကို တောင်းဆိုနေပါတယ်…</p>';
+  const prompt='Photorealistic cinematic character portrait, vertical 9:16. One person only. Character: '+c.name+'. Gender: '+c.gender+'. Appearance: '+c.look+'. Fixed outfit: '+c.clothes+'. Keep this exact face, hairstyle, body type and clothing consistent in every scene. Scene context: '+s.text+'. Natural human anatomy, realistic skin texture, cinematic lighting, no text, no subtitles, no watermark.';
+  try{
+    const res=await fetch(endpoint.replace(/\/$/,'')+'/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,sceneTitle:s.title,sceneText:s.text,character:{name:c.name,gender:c.gender,appearance:c.look,clothing:c.clothes},aspectRatio:'9:16',consistencyKey:(c.name+'|'+c.look+'|'+c.clothes)})});
+    if(!res.ok)throw new Error('Server error '+res.status);
+    const data=await res.json();const src=data.imageUrl||(data.imageBase64?(data.imageBase64.startsWith('data:')?data.imageBase64:'data:image/png;base64,'+data.imageBase64):'');
+    if(!src)throw new Error('Server မှ imageUrl သို့မဟုတ် imageBase64 မရရှိပါ');
+    s.images=s.images||{};s.images[charName]=src;
+    output.innerHTML='<img alt="'+esc(charName)+'" src="'+src+'" style="width:100%;max-width:320px;border-radius:12px;display:block;margin-top:8px"><a href="'+src+'" download="'+esc(charName)+'-scene-'+(sceneIndex+1)+'.png" style="color:#e8bd70;display:inline-block;margin-top:8px">ဓာတ်ပုံသိမ်းမယ်</a>';
+    saveProjectQuietly();
+  }catch(err){output.innerHTML='<p class="status">ဓာတ်ပုံမထွက်သေးပါ။ '+esc(err.message)+'. Backend မှာ POST /generate-image ကို တည်ဆောက်ရန်လိုပါတယ်။</p>'}
+  finally{button.disabled=false;button.textContent='📸 ဒီဇာတ်ကောင်ဓာတ်ပုံထုတ်မယ်'}
+}
+function saveProjectQuietly(){try{localStorage.storyStudio=JSON.stringify({title:$('title').value,script:$('script').value,scenes,chars})}catch(e){}}
+function renderScenes(){
+  $('sceneList').innerHTML='';
+  scenes.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='scene';
+    const selected=sceneCast(s);
+    d.innerHTML='<div class="scenehead"><b>🎞️ '+esc(s.title)+'</b><button data-del>ဖျက်</button></div>'+
+      '<label>Scene စာသား</label><textarea data-text>'+esc(s.text)+'</textarea>'+
+      '<label>ဒီ Scene မှာ ပါဝင်တဲ့ ဇာတ်ကောင်များ (တစ်ယောက်ချင်းရွေးပါ)</label>'+
+      '<div class="cast-picks" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0">'+
+      (chars.length?chars.map(c=>'<label style="display:flex;gap:7px;align-items:center;margin:0;background:#22222b;padding:8px;border-radius:9px"><input type="checkbox" data-cast="'+esc(c.name)+'" style="width:auto;margin:0" '+(selected.includes(c.name)?'checked':'')+'> '+esc(c.name)+'</label>').join(''):'<p class="small">ဇာတ်ကောင်အရင်ထည့်ပါ။</p>')+
+      '</div><div data-portraits></div>'+
+      '<label>ဓာတ်ပုံဖန်တီးရန် Scene Prompt</label><textarea class="prompt" data-prompt>'+esc(s.prompt||makePrompt(s.text))+'</textarea>'+
+      '<label>ဒီ Scene ရဲ့ အသံ</label><select data-voice><option>အလိုအလျောက်</option><option>အမျိုးသား မြန်မာအသံ</option><option>အမျိုးသမီး မြန်မာအသံ</option><option>ဇာတ်ကြောင်းပြောသူ</option></select>'+
+      '<div class="row"><button data-promptgen>Prompt ပြန်ရေး</button><button data-audio>အသံစမ်းဖတ်</button></div>'+
+      '<p class="small">ဇာတ်ကောင်တစ်ယောက်ချင်းစီအတွက် သီးခြားဓာတ်ပုံထုတ်နိုင်ရန် Image API Backend ချိတ်ဆက်ထားရပါမယ်။</p>';
+    d.querySelector('[data-text]').oninput=e=>{s.text=e.target.value};
+    d.querySelector('[data-prompt]').oninput=e=>s.prompt=e.target.value;
+    d.querySelector('[data-voice]').onchange=e=>s.voice=e.target.value;
+    d.querySelectorAll('[data-cast]').forEach(ch=>ch.onchange=()=>{const n=ch.dataset.cast;s.castNames=s.castNames||[];if(ch.checked&&!s.castNames.includes(n))s.castNames.push(n);if(!ch.checked)s.castNames=s.castNames.filter(x=>x!==n);renderScenePortraits(s,i,d.querySelector('[data-portraits]'))});
+    d.querySelector('[data-promptgen]').onclick=()=>{s.prompt=makePrompt(s.text);d.querySelector('[data-prompt]').value=s.prompt};
+    d.querySelector('[data-audio]').onclick=()=>speak(s.text,s.voice);
+    d.querySelector('[data-del]').onclick=()=>{scenes.splice(i,1);renderScenes()};
+    $('sceneList').appendChild(d);
+    renderScenePortraits(s,i,d.querySelector('[data-portraits]'));
+  });
+}
+function renderScenePortraits(s,i,host){
+  const names=sceneCast(s);host.innerHTML='';
+  names.forEach(name=>{
+    const c=chars.find(x=>x.name===name);if(!c)return;
+    const card=document.createElement('div');card.style.cssText='border:1px solid #34333c;border-radius:12px;padding:10px;margin:8px 0;background:#19191f';
+    card.innerHTML='<b style="color:#e8bd70">👤 '+esc(name)+'</b><div class="row" style="margin-top:8px"><button class="primary" data-generate>📸 ဒီဇာတ်ကောင်ဓာတ်ပုံထုတ်မယ်</button></div><div data-output></div>';
+    const out=card.querySelector('[data-output]');
+    const saved=s.images&&s.images[name];if(saved)out.innerHTML='<img alt="'+esc(name)+'" src="'+saved+'" style="width:100%;max-width:320px;border-radius:12px;display:block;margin-top:8px"><a href="'+saved+'" download="'+esc(name)+'-scene-'+(i+1)+'.png" style="color:#e8bd70;display:inline-block;margin-top:8px">ဓာတ်ပုံသိမ်းမယ်</a>';
+    card.querySelector('[data-generate]').onclick=e=>generateSceneCharacterPhoto(i,name,e.currentTarget,out);
+    host.appendChild(card);
+  });
+}
+</script>
+</body></html>
