@@ -12,7 +12,7 @@
 <label>၁။ ဗီဒီယိုဖိုင် ရွေးပါ</label><div class="drop">📁 MP4 / MOV ဗီဒီယို ရွေးချယ်ပါ<input id="video" type="file" accept="video/mp4,video/quicktime,video/*"></div>
 <p class="hint">iPad Safari အတွက် ပထမစမ်းသပ်မှုကို ၃ မိနစ်အောက်၊ 120MB အောက် ဗီဒီယိုဖြင့် လုပ်ပါ။ မူရင်းဗီဒီယိုပုံရိပ်ကို မပြောင်းဘဲ မူရင်းအသံကို မြန်မာအသံဖြင့် အစားထိုးပါမည်။</p>
 <video id="preview" class="hidden" controls playsinline></video>
-<label>၂။ မြန်မာ AI အသံ</label><select id="voice"><option value="female">အမျိုးသမီးအသံ - နီလာ</option><option value="male">အမျိုးသားအသံ - သီဟ</option></select>
+<label>၂။ ဇာတ်ကောင်အသံ ခွဲခြားခြင်း</label><select id="voice"><option value="auto">AI အလိုအလျောက် ခွဲခြားမည် (အသံအနိမ့်/အမြင့် ခန့်မှန်း)</option><option value="female">အမျိုးသမီးအသံကိုသာ သုံးမည်</option><option value="male">အမျိုးသားအသံကိုသာ သုံးမည်</option></select><p class="hint">အလိုအလျောက်စနစ်သည် စကားပြောအပိုင်းတစ်ခုချင်းစီ၏ အသံအနိမ့်/အမြင့်ကို ခန့်မှန်းပြီး AI အသံရွေးပေးပါမည်။ လူတစ်ဦးချင်းစီကို အတိအကျ မှတ်မိခွဲခြားသည့်စနစ် မဟုတ်သေးပါ။</p>
 <button id="start">✨ မြန်မာအသံပါသော ဗီဒီယို ဖန်တီးမည်</button>
 <div class="progress"><span id="bar"></span></div><p id="status">ဗီဒီယိုရွေးပြီး စတင်နိုင်ပါတယ်။ ဘာသာစကားကို AI က အလိုအလျောက် သိရှိရန် ကြိုးစားပါမယ်။</p>
 </section>
@@ -24,7 +24,7 @@
 <label>၅။ မြန်မာအသံထည့်ပြီးသော ဗီဒီယို</label><video id="dubbedPreview" class="hidden" controls playsinline></video>
 <a id="videoDownload" class="download hidden" download="myanmar-dubbed.mp4">⬇️ မြန်မာအသံပါသော MP4 ဗီဒီယို သိမ်းရန်</a>
 </section>
-<div class="notice"><b>သိထားရန်</b><br>အသံသိရှိခြင်းနှင့် ဘာသာပြန်ခြင်းအတွက် အင်တာနက်လိုအပ်ပါတယ်။ မူရင်းဗီဒီယိုပုံရိပ်ကို ထိန်းထားပြီး အသံကို အစားထိုးပေးပါတယ်။ အခမဲ့ဘာသာပြန်ဝန်ဆောင်မှုတွေမှာ ယာယီကန့်သတ်ချက် ရှိနိုင်ပါတယ်။ ဒီဗားရှင်းမှာ အသံတစ်မျိုးကို ဗီဒီယိုတစ်ခုလုံးအတွက် ရွေးပေးနိုင်ပြီး မူရင်းစကားပြောသူတစ်ဦးချင်းစီကို အလိုအလျောက်ခွဲခြားခြင်း မပါသေးပါ။</div>
+<div class="notice"><b>သိထားရန်</b><br>အသံသိရှိခြင်းနှင့် ဘာသာပြန်ခြင်းအတွက် အင်တာနက်လိုအပ်ပါတယ်။ မူရင်းဗီဒီယိုပုံရိပ်ကို ထိန်းထားပြီး အသံကို အစားထိုးပေးပါတယ်။ အခမဲ့ဘာသာပြန်ဝန်ဆောင်မှုတွေမှာ ယာယီကန့်သတ်ချက် ရှိနိုင်ပါတယ်။ ဒီအဆင့်တွင် စကားပြောအပိုင်းတစ်ခုချင်းစီ၏ အသံအနိမ့်/အမြင့်ကို ခန့်မှန်း၍ မိန်းကလေး/ယောက်ျားလေး AI အသံရွေးပေးပါမည်။ တကယ့် speaker identity ခွဲခြားခြင်းနှင့် ပါးစပ်လှုပ်ရှားမှုကို အသံနှင့်ကိုက်ညီအောင် ပြောင်းခြင်း မပါသေးပါ။</div>
 </main>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -58,11 +58,46 @@ async function extractAudio(file){
 function getSegments(result,duration){
  const chunks=(result.chunks||[]).filter(x=>(x.text||'').trim());
  if(chunks.length)return chunks.map((x,i)=>{
-  const ts=x.timestamp||[null,null],start=Number.isFinite(ts[0])?Math.max(0,ts[0]):(i?0:0);
-  return {source:(x.text||'').trim(),start};
+  const ts=x.timestamp||[null,null];
+  const start=Number.isFinite(ts[0])?Math.max(0,ts[0]):0;
+  const end=Number.isFinite(ts[1])?Math.min(duration,ts[1]):Math.min(duration,start+5);
+  return {source:(x.text||'').trim(),start,end:Math.max(start+0.25,end)};
  }).filter(x=>x.source);
  const text=String(result.text||'').trim();
- return text?[{source:text,start:0}]:[];
+ return text?[{source:text,start:0,end:duration}]:[];
+}
+// Estimate the dominant fundamental frequency (F0) of a speech segment.
+// This is a lightweight heuristic, not reliable speaker identity or gender recognition.
+function estimatePitch(samples,start,end,sampleRate){
+ const from=Math.max(0,Math.floor(start*sampleRate)),to=Math.min(samples.length,Math.floor(end*sampleRate));
+ const frame=Math.floor(sampleRate*0.04),hop=Math.floor(sampleRate*0.025),minLag=Math.floor(sampleRate/350),maxLag=Math.floor(sampleRate/75);
+ const values=[];
+ for(let offset=from;offset+frame<to;offset+=hop){
+  let mean=0;for(let i=0;i<frame;i++)mean+=samples[offset+i];mean/=frame;
+  let energy=0;for(let i=0;i<frame;i++){const v=samples[offset+i]-mean;energy+=v*v;}
+  if(energy<0.0008)continue;
+  let bestLag=0,best=-1;
+  for(let lag=minLag;lag<=maxLag;lag++){
+   let corr=0,a=0,b=0;
+   for(let i=0;i<frame-lag;i++){const x=samples[offset+i]-mean,y=samples[offset+i+lag]-mean;corr+=x*y;a+=x*x;b+=y*y;}
+   const score=corr/Math.sqrt((a*b)||1);
+   if(score>best){best=score;bestLag=lag;}
+  }
+  if(best>0.35&&bestLag)values.push(sampleRate/bestLag);
+ }
+ if(!values.length)return null;
+ values.sort((a,b)=>a-b);return values[Math.floor(values.length/2)];
+}
+function assignVoiceByPitch(segments,samples,sampleRate){
+ let female=0,male=0,unknown=0;
+ const mapped=segments.map(segment=>{
+  const pitch=estimatePitch(samples,segment.start,segment.end,sampleRate);
+  // Broad speaking-pitch split; voices near the boundary use the selected fallback.
+  const voice=pitch===null?$('voice').value==='male'?'male':'female':pitch>=165?'female':'male';
+  if(pitch===null)unknown++;else if(voice==='female')female++;else male++;
+  return {...segment,voice,pitch};
+ });
+ return {segments:mapped,female,male,unknown};
 }
 async function translateAll(segments){
  const translated=[];
@@ -89,10 +124,14 @@ start.addEventListener('click',async()=>{
   if(!sourceSegments.length)throw new Error('စကားပြောသံ မတွေ့ပါ။ အသံပါတဲ့ ဗီဒီယိုကို ရွေးပါ။');
   progress(43,'တွေ့ရှိသော စကားပြောအပိုင်း '+sourceSegments.length+' ပိုင်းကို မြန်မာလို ပြန်ဆိုနေပါသည်...');
   const translations=await translateAll(sourceSegments);
-  const segments=sourceSegments.map((s,i)=>({text:translations[i]||'',start:s.start,voice:$('voice').value}));
+  const selectedVoice=$('voice').value;
+  const detection=selectedVoice==='auto'
+   ?assignVoiceByPitch(sourceSegments,audio.samples,16000)
+   :{segments:sourceSegments.map(s=>({...s,voice:selectedVoice})),female:selectedVoice==='female'?sourceSegments.length:0,male:selectedVoice==='male'?sourceSegments.length:0,unknown:0};
+  const segments=detection.segments.map((s,i)=>({text:translations[i]||'',start:s.start,voice:s.voice}));
   const fullText=translations.filter(Boolean).join('\n');
   $('translatedText').value=fullText;
-  progress(65,'မြန်မာအသံဖိုင်များ ဖန်တီးနေပါသည်...');
+  progress(65,'အသံခန့်မှန်းပြီးပါပြီ။ မိန်းကလေးအသံ '+detection.female+' ပိုင်း၊ ယောက်ျားလေးအသံ '+detection.male+' ပိုင်း၊ မသေချာသော '+detection.unknown+' ပိုင်း။ မြန်မာအသံဖန်တီးနေပါသည်...');
   const tts=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({segments})});
   const ttsData=await tts.json();if(!tts.ok)throw new Error(ttsData.error||'မြန်မာအသံထုတ်မရပါ။');
   if(!ttsData.clips?.length)throw new Error('မြန်မာအသံဖိုင် မရရှိပါ။');
