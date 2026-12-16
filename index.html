@@ -1454,6 +1454,134 @@ header p{color:#ff4edb!important;font-size:20px;font-style:italic;text-shadow:0 
  #laserRailLeft{left:10%!important}#laserRailRight{right:10%!important}
 }
 
+
+/* Exact-photo composition: neon studio wall, wooden table, silver desktop engraver */
+#laserStage{
+ position:relative!important;isolation:isolate!important;
+ width:min(100vw,56.25dvh)!important;height:min(177.7778vw,100dvh)!important;
+ min-height:560px!important;max-width:100%!important;
+ margin:0 auto!important;padding:0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;
+ background:
+  radial-gradient(ellipse at 50% 20%,#4b1765 0%,#24103e 26%,#100a28 48%,transparent 63%),
+  linear-gradient(180deg,#130a2d 0%,#1c0e38 31%,#271044 40%,#64371f 41%,#9b572c 65%,#4a2718 100%)!important;
+ box-shadow:0 0 28px #ff45db55!important;
+}
+#laserStage:before{
+ content:"";position:absolute!important;z-index:2!important;
+ left:4%!important;right:4%!important;top:34%!important;height:20px!important;
+ border:2px solid #e6eaf0!important;border-radius:3px!important;
+ background:linear-gradient(180deg,#f8fbff 0%,#a9b6c2 22%,#182431 48%,#405467 72%,#d9e2e9 100%)!important;
+ box-shadow:0 5px 12px #000c,inset 0 2px 3px #fff!important;
+}
+#laserStage:after{
+ content:"";position:absolute!important;z-index:3!important;
+ left:8%!important;right:8%!important;top:35%!important;bottom:5%!important;
+ border-left:6px solid #a8b6c2!important;border-right:6px solid #a8b6c2!important;
+ background:linear-gradient(90deg,#ffffff12,transparent 12% 88%,#ffffff12)!important;
+ box-shadow:inset 5px 0 7px #0005,inset -5px 0 7px #0005!important;
+ pointer-events:none!important;
+}
+#laserStage .neon-sign{
+ position:absolute!important;z-index:18!important;top:3%!important;left:3%!important;right:3%!important;
+ text-align:center!important;color:#ffd56a!important;
+ font-family:Georgia,serif!important;font-size:clamp(27px,7vw,43px)!important;
+ font-style:italic!important;font-weight:900!important;line-height:1.08!important;
+ text-shadow:0 0 4px #fff2a6,0 0 12px #ffae00,0 0 28px #ff6900!important;
+ pointer-events:none!important;
+}
+#laserStage .neon-sign .crown{display:block!important;font-size:.78em!important;font-style:normal!important}
+#laserStage .neon-sign .laser-word{
+ display:block!important;color:#ff49e9!important;font-size:1.08em!important;
+ text-shadow:0 0 4px #fff,0 0 12px #ff36db,0 0 28px #a900ff!important;
+}
+#laserMagicWelcome{top:24%!important;z-index:25!important}
+#laserGantryBar{
+ z-index:8!important;top:34%!important;left:13%!important;right:13%!important;height:24px!important;
+ border:2px solid #1b2732!important;border-radius:4px!important;
+ background:linear-gradient(180deg,#435666 0%,#101923 28%,#050a10 60%,#405363 82%,#c4cdd4 100%)!important;
+ box-shadow:0 5px 9px #000e,inset 0 2px 2px #ffffff66!important;
+}
+#laserRailLeft,#laserRailRight{
+ z-index:7!important;top:34.5%!important;bottom:5.5%!important;width:14px!important;
+ border:2px solid #d6e0e7!important;border-radius:4px!important;
+ background:linear-gradient(90deg,#1c2c3b 0%,#f2f6f8 24%,#657889 47%,#f7fbfd 70%,#23394b 100%)!important;
+ box-shadow:0 3px 8px #000b,inset 0 0 4px #fff!important;
+}
+#laserRailLeft{left:10%!important;transform:rotate(-5deg)!important}
+#laserRailRight{right:10%!important;transform:rotate(5deg)!important}
+#laserHead{
+ z-index:15!important;top:32%!important;left:calc(50% - 39px)!important;
+ width:78px!important;height:60px!important;border:2px solid #dce4ea!important;
+ border-radius:7px 7px 4px 4px!important;
+ background:linear-gradient(90deg,#101b26 0%,#394d5d 18%,#0a111a 38%,#405466 57%,#0c1620 82%,#080d14 100%)!important;
+ box-shadow:0 8px 14px #000e,inset 0 2px 4px #fff6!important;
+}
+#laserHead:before{
+ left:26px!important;top:55px!important;width:22px!important;height:39px!important;
+ border:2px solid #d2dce3!important;border-radius:3px 3px 6px 6px!important;
+ background:linear-gradient(90deg,#182838,#e5edf2 24%,#52697b 48%,#e6edf1 74%,#1a2a3a)!important;
+ box-shadow:0 4px 8px #000b!important;
+}
+#laserHead:after{
+ left:33px!important;top:91px!important;width:10px!important;height:10px!important;
+ border:1px solid #fff!important;background:#fff!important;border-radius:50%!important;
+ box-shadow:0 0 5px 3px #fff,0 0 13px 7px #00eaff,0 0 26px 12px #7a32ff!important;
+}
+#laserBeam{
+ z-index:14!important;pointer-events:none!important;
+ background:linear-gradient(180deg,#fff,#caffff 20%,#00eaff 70%,#a52bff)!important;
+ box-shadow:0 0 6px 3px #00eaff,0 0 18px 7px #00aaff,0 0 28px 10px #762aff!important;
+}
+#laserWorkBed{
+ z-index:4!important;left:10%!important;right:10%!important;bottom:5.5%!important;height:18px!important;
+ border:2px solid #aab8c2!important;border-radius:3px!important;
+ background:repeating-linear-gradient(90deg,#243747 0 7px,#e2e9ee 8px 11px,#687d8d 12px 17px)!important;
+ box-shadow:0 5px 10px #000d,inset 0 2px 4px #fff!important;
+}
+#woodPlaque{
+ position:absolute!important;z-index:9!important;left:17%!important;right:17%!important;
+ top:41%!important;bottom:7%!important;width:auto!important;height:auto!important;
+ margin:0!important;aspect-ratio:auto!important;max-width:none!important;
+ border:2px solid #c7d0d8!important;border-radius:2px!important;
+ background:#fff!important;box-shadow:0 12px 22px #000b,inset 0 0 15px #e2e6e9!important;
+}
+#woodPlaque:before{
+ content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:5px;
+ background:linear-gradient(180deg,#fff,#9aa8b3,#394b5b);
+}
+#woodPlaque:after{display:none!important}
+#viewerLaserGallery{
+ position:absolute!important;z-index:5!important;inset:8px 5px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:8px!important;overflow:hidden!important;padding:5px!important;
+}
+.viewer-engrave-card{
+ flex:0 0 min(56vw,330px)!important;width:100%!important;height:min(56vw,330px)!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:10px!important;padding:8px!important;border:0!important;background:transparent!important;
+}
+.viewer-engrave-card img,.viewer-engrave-card .demo-avatar{
+ display:grid!important;width:min(62%,230px)!important;height:auto!important;aspect-ratio:1!important;
+ max-width:230px!important;border-radius:50%!important;border:2px solid #292929!important;
+ outline:0!important;box-shadow:none!important;filter:grayscale(1) contrast(1.35) brightness(.9)!important;
+}
+.viewer-engrave-name{
+ width:100%!important;text-align:center!important;color:#25150f!important;
+ font-family:"Brush Script MT","Segoe Script",cursive!important;
+ font-size:clamp(22px,5.5vw,34px)!important;font-style:italic!important;font-weight:900!important;
+ text-shadow:none!important;
+}
+#laserStage .small:first-of-type{position:absolute!important;top:37%!important;left:0!important;right:0!important;margin:0!important;color:#f7f2ff!important;text-shadow:0 1px 4px #000!important;font-size:10px!important}
+#laserStage .magic-caption{position:absolute!important;z-index:10!important;top:39%!important;left:0!important;right:0!important;margin:0!important;color:#fff!important;text-shadow:0 1px 4px #000!important;font-size:9px!important}
+#laserStage .paper-caption{position:absolute!important;z-index:12!important;bottom:5.5%!important;left:0!important;right:0!important;color:#fff!important;text-shadow:0 1px 4px #000!important}
+#laserName{position:absolute!important;z-index:16!important;bottom:2%!important;left:0!important;right:0!important;margin:0!important;color:#fff!important;font-size:12px!important;text-shadow:0 1px 4px #000!important}
+#laserStage .machine-dimensions{z-index:16!important;bottom:1%!important}
+@media(max-width:700px){
+ #laserStage{width:100vw!important;height:177.7778vw!important;max-height:100dvh!important;min-height:0!important}
+ #woodPlaque{left:16%!important;right:16%!important}
+}
+
 </style>
 </head>
 <body>
@@ -1811,7 +1939,7 @@ function startIdleEngraving(){
  const plaque=document.getElementById("woodPlaque");
  if(plaque)plaque.style.transform="translateY(0px)";
  const head=document.getElementById("laserHead");
- if(head){head.style.left="32px";head.style.top="30px";}
+ if(head){head.style.left="calc(50% - 39px)";head.style.top="32%";}
 }
  
 function showLaser(name,avatar){
@@ -1887,9 +2015,9 @@ function showLaser(name,avatar){
    const y=cy+radius-(row/rows)*radius*2;
    card.style.setProperty("--engrave-progress",(p*100)+"%");
    // Keep the laser head fixed at the top rail; only the beam target scans the portrait.
-   const nozzleY=104;
+   const nozzleY=sr.height*0.32+100;
    head.style.left=Math.max(0,x-37)+"px";
-   head.style.top="20px";
+   head.style.top=(sr.height*0.32)+"px";
    if(beam){
     beam.style.left=(x-1)+"px";
     beam.style.top=nozzleY+"px";
