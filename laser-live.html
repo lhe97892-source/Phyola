@@ -157,17 +157,22 @@
       outline: none;
     }
     .music-controls {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 7px;
-      width: 100%;
-      padding: 7px 5px;
-      margin-top: 3px;
-      border-top: 1px solid rgba(255,255,255,.18);
-      background: rgba(0,0,0,.18);
-      border-radius: 8px;
+      gap: 8px;
+      width: min(96vw, 760px);
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(12,15,20,.94);
+      box-shadow: 0 4px 20px rgba(0,0,0,.45);
+      border-radius: 12px;
     }
     .music-controls .youtube-label {
       color: #ffe082;
@@ -191,7 +196,7 @@
     }
     @media (max-width: 600px) {
       .music-controls { gap: 6px; }
-      #youtubeLinkInput { width: 90vw; min-width: 0; }
+      #youtubeLinkInput { width: 90vw; min-width: 0; flex: 1 1 90vw; }
     }
     .live-input::placeholder {
       color: rgba(255, 255, 255, 0.5);
@@ -251,23 +256,23 @@
     <button class="b-vol" id="btnVolDown">Vol -</button>
     <span id="volLabel" class="vol-label">60%</span>
     <button class="b-vol" id="btnVolUp">Vol +</button>
-    <div class="music-controls" id="musicControls">
-      <button class="b-pick" id="btnPickMedia">MP3 ရွေးရန်</button>
-      <input id="mediaFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav" style="display:none" />
-      <span class="youtube-label">YouTube လင့်ထည့်ရန်</span>
-      <input id="youtubeLinkInput" class="live-input" type="url" autocomplete="url" placeholder="https://www.youtube.com/watch?v=..." aria-label="YouTube သီချင်းလင့်ထည့်ရန်" />
-      <button class="b-mus" id="btnLoadYouTube">YouTube ဖွင့်</button>
-      <button class="b-vol" id="btnMusicPause">Pause</button>
-      <div id="youtubePlayerWrap" style="width:150px;height:84px;overflow:hidden;border-radius:8px;background:#000;display:none">
-        <div id="youtubePlayer"></div>
-      </div>
-    </div>
     <input id="liveLinkInput" class="live-input" type="text" placeholder="TikTok @username သို့မဟုတ် LIVE link" />
     <button class="b-conn" id="btnConnectLive">TikTok LIVE ချိတ်ရန်</button>
     <button class="b-auto" id="btnAuto">Auto Print</button>
     <button class="b-test" id="btnTestLow">Small Gift</button>
     <button class="b-vip" id="btnTestVip">Big Gift (VIP)</button>
     <button class="b-rst" id="btnReset">Reset</button>
+  </div>
+  <div class="music-controls" id="musicControls">
+    <div class="youtube-label">သီချင်းဖွင့်ရန်</div>
+    <button class="b-pick" id="btnPickMedia">MP3 ရွေးရန်</button>
+    <input id="mediaFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav" style="display:none" />
+    <input id="youtubeLinkInput" class="live-input" type="url" autocomplete="url" placeholder="YouTube လင့် ဒီမှာထည့်ပါ" aria-label="YouTube သီချင်းလင့်ထည့်ရန်" />
+    <button class="b-mus" id="btnLoadYouTube">YouTube ဖွင့်</button>
+    <button class="b-vol" id="btnMusicPause">Pause</button>
+    <div id="youtubePlayerWrap" style="width:150px;height:84px;overflow:hidden;border-radius:8px;background:#000;display:none">
+      <div id="youtubePlayer"></div>
+    </div>
   </div>
   <div class="err-banner" id="errBanner"></div>
   <div id="canvas-wrap"></div>
