@@ -25,6 +25,30 @@ const server = http.createServer(async (req,res)=>{
   const url = new URL(req.url, 'http://localhost');
   if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'});return res.end();}
   if(req.method==='GET' && url.pathname==='/health') return send(res,200,{ok:true,service:'AI Story Studio',imageProvider:API_KEY?'configured':'missing',model:MODEL});
+  if(req.method==='POST' && url.pathname==='/generate-story'){
+    if(!API_KEY) return send(res,503,{error:'Gemini API Key မထည့်ရသေးပါ။ Render Environment ထဲမှာ GEMINI_API_KEY ထည့်ရန်လိုပါတယ်။'});
+    let body;
+    try{body=await readBody(req);}catch(e){return send(res,400,{error:e.message});}
+    const idea=String(body.idea||'').trim().slice(0,5000);
+    const title=String(body.title||'').trim().slice(0,160);
+    const prompt='သင်သည် မြန်မာဘာသာဖြင့် ဇာတ်လမ်းရေးသားပေးသော ဇာတ်ညွှန်းရေးဆရာဖြစ်သည်။ '+
+      'အောက်ပါအကြံဉာဏ်နှင့် ခေါင်းစဉ်ကို အခြေခံပြီး စိတ်ဝင်စားဖွယ်၊ အစ-အလယ်-အဆုံး ပြည့်စုံသော ဇာတ်လမ်းတစ်ပုဒ်ကို မြန်မာဘာသာဖြင့်ရေးပါ။ '+
+      'ဇာတ်လမ်းကို Scene 1:, Scene 2: စသည့် ခေါင်းစဉ်များဖြင့် ၆ မှ ၈ ခန်းအထိ ခွဲရေးပါ။ '+
+      'Scene တစ်ခန်းစီတွင် နေရာ/အချိန်၊ မြင်ကွင်းဖော်ပြချက်၊ ဇာတ်ကောင်လုပ်ဆောင်ချက်နှင့် သဘာဝကျသော ဒိုင်ယာလော့ခ်များ ပါဝင်ပါစေ။ '+
+      'ဇာတ်ကောင်အမည်များကို တစ်လျှောက်လုံး တစ်သမတ်တည်းသုံးပါ။ စာသားသာပြန်ပါ၊ Markdown code fence မသုံးပါနှင့်။\n'+
+      'ခေါင်းစဉ်: '+(title||'ကိုယ်တိုင်ရွေးချယ်ပါ')+'\nဇာတ်လမ်းအကြံဉာဏ်: '+(idea||'လျှို့ဝှက်ဆန်းကြယ်ပြီး စိတ်လှုပ်ရှားဖွယ် မိသားစုဇာတ်လမ်းတစ်ပုဒ်ရေးပါ။');
+    try{
+      const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(process.env.GEMINI_TEXT_MODEL||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(API_KEY),{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:5000}})
+      });
+      const data=await response.json();
+      if(!response.ok) return send(res,response.status,{error:data.error?.message||'Gemini story generation failed'});
+      const story=(data.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||'').join('\n').trim();
+      if(!story) return send(res,502,{error:'AI က ဇာတ်လမ်းစာသား မပြန်ပေးပါ။ ထပ်စမ်းပါ။'});
+      return send(res,200,{story,title:title||'AI ဇာတ်လမ်း'});
+    }catch(e){return send(res,502,{error:e.message||'Story provider connection failed'});}
+  }
   if(req.method==='POST' && url.pathname==='/generate-image'){
     if(!API_KEY) return send(res,503,{error:'Gemini API Key မထည့်ရသေးပါ။ Render Environment ထဲမှာ GEMINI_API_KEY ထည့်ရန်လိုပါတယ်။'});
     const ip=(req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').toString().split(',')[0].trim();
