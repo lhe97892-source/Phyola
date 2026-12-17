@@ -885,7 +885,19 @@ function forwardTikTokChat(event) {
 }
 connection.on(WebcastEvent.CHAT, forwardTikTokChat);
 connection.on('chat', forwardTikTokChat);
-    await connection.connect();
+    let connectTimer;
+    try {
+      await Promise.race([
+        connection.connect(),
+        new Promise((_, reject) => {
+          connectTimer = setTimeout(() => {
+            reject(new Error('TikTok ချိတ်ဆက်မှု ၂၅ စက္ကန့်အတွင်း အဖြေမပြန်ပါ။ LIVE ဖွင့်ထားပြီး Username မှန်ကြောင်း စစ်ပါ။'));
+          }, 25000);
+        })
+      ]);
+    } finally {
+      if (connectTimer) clearTimeout(connectTimer);
+    }
 
     broadcast({
       type: 'status',
