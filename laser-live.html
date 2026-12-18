@@ -938,6 +938,14 @@
         ws.onopen = () => {
           wsBadge.textContent = "Bridge ချိတ်ဆက်ပြီး";
           wsBadge.classList.add("ok");
+          if (!idleSampleTimer) idleSampleTimer = setInterval(() => {
+            if (!realViewerActivity && !activeJob && queue.length === 0) {
+              const sample = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
+              enqueuePrint({ ...sample, durationSeconds: 8 });
+              const stats = document.getElementById("retentionStats");
+              if (stats) stats.textContent = "နမူနာပုံကို လေဆာနဲ့ ဆွဲပြနေပါတယ် · ကိုယ့်ပုံဆွဲဖို့ HI လို့ Comment ရေးပါ။";
+            }
+          }, 23000);
         };
         ws.onmessage = (ev) => {
           try {
@@ -950,10 +958,11 @@
             }
             if (d.type === "reset") { resetAll(); return; }
             if (d.type === "comment") {
+              realViewerActivity = true;
               const commentText=String(d.text||"").trim(),lower=commentText.toLowerCase();
               const key=Object.keys(ART_CHOICES).find(k=>new RegExp("\\b"+k+"\\b","i").test(lower)) || (/^(hi|hello|မင်္ဂလာပါ|ပုံဆွဲပေးပါ)$/i.test(lower)?"hi":null);
               const viewer=String(d.nickname||d.username||"မိတ်ဆွေ").slice(0,36);
-              if(key){const art=ART_CHOICES[key];document.getElementById("lastChoice").textContent=viewer+" ရွေးထားသည်: "+art.label;enqueuePrint({name:viewer,avatarUrl:d.avatarUrl||"",diamonds:1,artKey:key,artEmoji:art.emoji,artLabel:art.label});speakMyanmar(viewer+" ရေ၊ "+art.label+" ကို ရွေးပေးလို့ ကျေးဇူးတင်ပါတယ်။ လေဆာနဲ့ စတင်ရေးဆွဲနေပါပြီ။");}
+              if(key){const art=ART_CHOICES[key];document.getElementById("lastChoice").textContent=viewer+" ရွေးထားသည်: "+art.label;const stats=document.getElementById("retentionStats");if(stats)stats.textContent=viewer+" အတွက် "+art.label+" ကို အလှည့်ကျ ဆွဲနေပါပြီ · စောင့်ကြည့်ပေးပါ။";enqueuePrint({name:viewer,avatarUrl:d.avatarUrl||"",diamonds:1,artKey:key,artEmoji:art.emoji,artLabel:art.label,durationSeconds:11});speakMyanmar(viewer+" ရေ၊ "+art.label+" ကို ရွေးပေးလို့ ကျေးဇူးတင်ပါတယ်။ လေဆာနဲ့ စတင်ရေးဆွဲနေပါပြီ။");}
               else speakMyanmar(viewer+" ရေ၊ ကိုယ့်ပုံဆွဲဖို့ HI၊ ဒါမှမဟုတ် CAT၊ DOG၊ ROSE၊ HEART လို့ Comment ရေးပါ။");
               return;
             }
