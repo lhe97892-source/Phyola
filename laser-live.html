@@ -247,7 +247,7 @@
     .b-test { background: #1e88e5; }
     .b-vip { background: #b8860b; color: #fff8dc; }
     .b-rst { background: #c62828; }
-    .interaction-panel{position:fixed;left:10px;bottom:14px;z-index:35;width:min(270px,72vw);padding:10px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(12,15,20,.88);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px}.interaction-panel strong{display:block;color:#ffe082;margin-bottom:5px}.command-list{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.command-chip{padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:800}.panel-actions{display:flex;gap:6px;margin-top:7px}.panel-actions button{flex:1;background:#6a1b9a;padding:8px 6px}
+    .retention-banner{position:fixed;top:13%;left:50%;transform:translateX(-50%);z-index:34;width:min(92vw,560px);padding:12px 16px;border:1px solid rgba(255,224,130,.48);border-radius:16px;background:rgba(12,15,20,.82);text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);pointer-events:none}.retention-banner strong{display:block;color:#ffe082;font-size:clamp(16px,4vw,23px);margin-bottom:5px}.retention-banner span{display:block;color:#fff;font-size:clamp(12px,3vw,16px);line-height:1.5}.retention-stats{margin-top:6px;color:#b9e7ff!important;font-size:12px!important}.interaction-panel{position:fixed;left:10px;bottom:14px;z-index:35;width:min(270px,72vw);padding:10px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(12,15,20,.88);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px}.interaction-panel strong{display:block;color:#ffe082;margin-bottom:5px}.command-list{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.command-chip{padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:800}.panel-actions{display:flex;gap:6px;margin-top:7px}.panel-actions button{flex:1;background:#6a1b9a;padding:8px 6px}
     #galleryModal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px}#galleryModal.open{display:flex}.gallery-box{width:min(760px,96vw);max-height:82vh;overflow:auto;background:#171b24;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px}.gallery-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}.gallery-card{background:#262b36;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:7px}.gallery-card img,.gallery-placeholder{width:100%;aspect-ratio:1;object-fit:cover;background:#eee1c6;display:flex;align-items:center;justify-content:center;font-size:44px;color:#333}.gallery-card small{display:block;padding:5px;color:#fff;overflow-wrap:anywhere}
     #effectOverlay{position:fixed;inset:0;z-index:32;display:none;align-items:center;justify-content:center;pointer-events:none;font-size:clamp(64px,18vw,150px);text-shadow:0 0 30px #ffcf33,0 0 55px #ff4081}#effectOverlay.show{display:flex;animation:giftPop 1.15s ease both}@keyframes giftPop{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.18)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}@media(max-width:600px){.interaction-panel{bottom:118px;left:8px;width:min(245px,70vw);padding:8px;font-size:11px}.panel-actions button{font-size:10px}}
     .err-banner {
@@ -301,7 +301,7 @@
     </div>
   </div>
   <div class="err-banner" id="errBanner"></div>
-  <div class="interaction-panel" id="interactionPanel"><strong>🎨 Viewer ရွေးချယ်မှု</strong><div>Comment ရေးပါ — ပုံအမျိုးအစားကို ရွေးပေးမယ်</div><div class="command-list"><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
+  <div class="retention-banner" id="retentionBanner"><strong>✨ ကိုယ့်ပုံကို လေဆာနဲ့ ဆွဲကြည့်မယ်!</strong><span>ဝင်လာတာနဲ့ <b>HI</b> လို့ Comment ရေးပါ။ သင့်ပုံကို အလှည့်ကျ ဆွဲပြပေးမယ်။</span><span class="retention-stats" id="retentionStats">နောက်တစ်ပုံ မကြာခင် စတင်ပါမယ် · Gallery မှာ ပြီးသွားတဲ့ပုံတွေ ကြည့်နိုင်ပါတယ်</span></div><div class="interaction-panel" id="interactionPanel"><strong>🎨 ပုံရွေးရန် Comment ရေးပါ</strong><div>HI = ကိုယ့်ပုံ · CAT / DOG / ROSE / HEART = အနုပညာပုံ</div><div class="command-list"><span class="command-chip">HI</span><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
   <div id="effectOverlay" aria-hidden="true">💖</div>
   <div id="galleryModal" role="dialog" aria-modal="true" aria-label="ပုံ Gallery"><div class="gallery-box"><div class="gallery-head"><strong>🖼️ Laser ပုံ Gallery</strong><button id="btnCloseGallery" class="b-rst">ပိတ်ရန်</button></div><div id="galleryGrid" class="gallery-grid"></div><button id="btnClearGallery" class="b-rst" style="margin-top:12px">Gallery ရှင်းရန်</button></div></div>
   <div id="canvas-wrap"></div>
@@ -332,6 +332,9 @@
 
       let threeReady = false;
       let spotIndex = 0;
+      let viewerCount = 0;
+      let realViewerActivity = false;
+      let idleSampleTimer = null;
       let activeJob = null;
       let queue = [];
       let autoTimer = null;
@@ -589,7 +592,7 @@
         return { unlock, startLaser, updateLaserPitch, stopLaser, playStepTick, setEnabled, isEnabled };
       })();
 
-      const ART_CHOICES={cat:{emoji:"🐱",label:"ကြောင်ပုံ"},dog:{emoji:"🐶",label:"ခွေးပုံ"},rose:{emoji:"🌹",label:"နှင်းဆီပန်း"},heart:{emoji:"💖",label:"နှလုံးပုံ"}};
+      const ART_CHOICES={hi:{emoji:"✨",label:"သင့် TikTok ပုံ"},cat:{emoji:"🐱",label:"ကြောင်ပုံ"},dog:{emoji:"🐶",label:"ခွေးပုံ"},rose:{emoji:"🌹",label:"နှင်းဆီပန်း"},heart:{emoji:"💖",label:"နှလုံးပုံ"}};
       let voiceEnabled=true,voiceBusy=false,galleryItems=[];try{galleryItems=JSON.parse(localStorage.getItem("streamhub_laser_gallery")||"[]");}catch{}
       const effectOverlay=document.getElementById("effectOverlay");let effectTimer=null;
       function showGiftEffect(emoji,label){effectOverlay.textContent=emoji;effectOverlay.classList.remove("show");void effectOverlay.offsetWidth;effectOverlay.classList.add("show");if(effectTimer)clearTimeout(effectTimer);effectTimer=setTimeout(()=>effectOverlay.classList.remove("show"),1200);if(label)speakMyanmar(label);}
@@ -819,6 +822,7 @@
         activeJob = {
           phase: "moving",
           progress: 0,
+          durationSeconds: item.durationSeconds || 11,
           spot,
           name: String(item.name || "TikTok User").trim(),
           img,
@@ -853,7 +857,7 @@
         btn.textContent = "Stop Auto";
         btn.classList.add("on");
         runSample();
-        autoTimer = setInterval(runSample, 1650);
+        autoTimer = setInterval(runSample, 18000);
       }
 
       function resetAll() {
@@ -947,18 +951,19 @@
             if (d.type === "reset") { resetAll(); return; }
             if (d.type === "comment") {
               const commentText=String(d.text||"").trim(),lower=commentText.toLowerCase();
-              const key=Object.keys(ART_CHOICES).find(k=>new RegExp("\\b"+k+"\\b","i").test(lower));
+              const key=Object.keys(ART_CHOICES).find(k=>new RegExp("\\b"+k+"\\b","i").test(lower)) || (/^(hi|hello|မင်္ဂလာပါ|ပုံဆွဲပေးပါ)$/i.test(lower)?"hi":null);
               const viewer=String(d.nickname||d.username||"မိတ်ဆွေ").slice(0,36);
               if(key){const art=ART_CHOICES[key];document.getElementById("lastChoice").textContent=viewer+" ရွေးထားသည်: "+art.label;enqueuePrint({name:viewer,avatarUrl:d.avatarUrl||"",diamonds:1,artKey:key,artEmoji:art.emoji,artLabel:art.label});speakMyanmar(viewer+" ရေ၊ "+art.label+" ကို ရွေးပေးလို့ ကျေးဇူးတင်ပါတယ်။ လေဆာနဲ့ စတင်ရေးဆွဲနေပါပြီ။");}
-              else speakMyanmar(viewer+" ရေ၊ CAT၊ DOG၊ ROSE၊ HEART ထဲက တစ်ခုကို Comment ရေးပြီး ပုံရွေးနိုင်ပါတယ်။");
+              else speakMyanmar(viewer+" ရေ၊ ကိုယ့်ပုံဆွဲဖို့ HI၊ ဒါမှမဟုတ် CAT၊ DOG၊ ROSE၊ HEART လို့ Comment ရေးပါ။");
               return;
             }
             if (d.type === "member") {
-              enqueuePrint({
-                name: String(d.nickname || d.username || "TikTok Viewer"),
-                avatarUrl: String(d.avatarUrl || ""),
-                diamonds: 1
-              });
+              viewerCount++;
+              realViewerActivity = true;
+              const viewerName = String(d.nickname || d.username || "မိတ်ဆွေ");
+              const stats = document.getElementById("retentionStats");
+              if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ကို ကြိုဆိုပါတယ်။ HI လို့ Comment ရေးပြီး ကိုယ့်ပုံတောင်းပါ။";
+              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ကိုယ့်ပုံဆွဲဖို့ HI လို့ Comment ရေးပါ။");
               return;
             }
             const giftItem=extractGiftPayload(d);
@@ -1031,7 +1036,7 @@
               soundEngine.startLaser(activeJob.isVip);
             }
           } else if (activeJob.phase === "drawing") {
-            activeJob.progress = Math.min(1, activeJob.progress + dt / 30);
+            activeJob.progress = Math.min(1, activeJob.progress + dt / (activeJob.durationSeconds || 11));
             soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
 
             if (!threeReady) {
