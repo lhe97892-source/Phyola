@@ -49,6 +49,25 @@ const server = http.createServer(async (req,res)=>{
       return send(res,200,{story,title:title||'AI ဇာတ်လမ်း'});
     }catch(e){return send(res,502,{error:e.message||'Story provider connection failed'});}
   }
+  if(req.method==='POST' && url.pathname==='/extract-characters'){
+    if(!API_KEY) return send(res,503,{error:'Gemini API Key မရသေးပါ။ Google Project ခွင့်ပြုချက်ကို စစ်ပါ။'});
+    let body; try{body=await readBody(req);}catch(e){return send(res,400,{error:e.message});}
+    const story=String(body.story||'').trim().slice(0,18000);
+    if(!story) return send(res,400,{error:'ဇာတ်လမ်းစာသား မရှိပါ။'});
+    const prompt='အောက်ပါ မြန်မာဇာတ်လမ်းကိုဖတ်ပြီး အမည်ဖော်ပြထားသော အဓိကဇာတ်ကောင်များကိုသာ ခွဲထုတ်ပါ။ ဇာတ်ကောင်တစ်ဦးစီအတွက် name, gender (အမျိုးသား သို့မဟုတ် အမျိုးသမီး), appearance (အသက်၊ မျက်နှာ၊ ဆံပင်၊ ကိုယ်ခန္ဓာပုံစံကို တိတိကျကျဖော်ပြ), clothing (မြင်ကွင်းအများစုတွင် ဝတ်မည့်အဝတ်အစား) ကို မြန်မာဘာသာဖြင့်ရေးပါ။ နာမည်မရှိသော လူအုပ်ကို မထည့်ပါနှင့်။ တူညီသောဇာတ်ကောင်ကို တစ်ဦးတည်းအဖြစ်သာ ထည့်ပါ။ JSON object တစ်ခုတည်းသာပြန်ပါ၊ ပုံစံမှာ {"characters":[{"name":"...","gender":"...","appearance":"...","clothing":"..."}]} ဖြစ်ရမည်။\nဇာတ်လမ်း:\n'+story;
+    try{
+      const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(process.env.GEMINI_TEXT_MODEL||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(API_KEY),{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:2500}})
+      });
+      const data=await response.json();
+      if(!response.ok) return send(res,response.status,{error:data.error?.message||'Gemini character extraction failed'});
+      const raw=(data.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||'').join('').trim();
+      let parsed; try{parsed=JSON.parse(raw.replace(/^\`\`\`(?:json)?/i,'').replace(/\`\`\`$/,'').trim());}catch(e){return send(res,502,{error:'AI ဇာတ်ကောင်စာရင်းကို JSON အဖြစ်မဖတ်နိုင်ပါ။ ထပ်စမ်းပါ။'});}
+      const characters=Array.isArray(parsed.characters)?parsed.characters.slice(0,20).map(c=>({name:String(c.name||'').trim(),gender:String(c.gender||'အမျိုးသမီး'),appearance:String(c.appearance||''),clothing:String(c.clothing||'')})).filter(c=>c.name):[];
+      return send(res,200,{characters});
+    }catch(e){return send(res,502,{error:e.message||'Character extraction connection failed'});}
+  }
   if(req.method==='POST' && url.pathname==='/generate-image'){
     if(!API_KEY) return send(res,503,{error:'Gemini API Key မထည့်ရသေးပါ။ Render Environment ထဲမှာ GEMINI_API_KEY ထည့်ရန်လိုပါတယ်။'});
     const ip=(req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').toString().split(',')[0].trim();
