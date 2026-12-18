@@ -66,7 +66,20 @@
         radial-gradient(ellipse at 50% 24%, transparent 0 28%, rgba(35, 20, 10, .08) 62%, rgba(18, 10, 5, .30) 100%),
         linear-gradient(180deg, rgba(255, 235, 205, .08), rgba(25, 14, 7, .16));
     }
-    #canvas-wrap canvas { position: relative; z-index: 1; }
+    #canvas-wrap canvas {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none;
+      image-rendering: auto;
+      touch-action: none;
+    }
+    @media (max-width: 700px) {
+      #canvas-wrap { inset: 0; width: 100vw; height: 100dvh; }
+      #canvas-wrap::before { top: 5%; font-size: clamp(18px, 5vw, 30px); }
+    }
     #fallback-2d {
       position: fixed;
       left: 50%;
@@ -1023,13 +1036,16 @@
       function applyCameraFraming() {
         const aspect = window.innerWidth / window.innerHeight;
         if (aspect < 0.72) {
-          camera.fov = 52;
-          camera.position.set(0, 4.95, 6.25);
-          lookTarget.set(0, -0.55, 1.35);
-        } else {
+          // Portrait LIVE framing: bring the paper closer so viewers on phones
+          // can clearly see the portrait being engraved.
           camera.fov = 44;
-          camera.position.set(0, 4.55, 5.55);
-          lookTarget.set(0, -0.6, 1.25);
+          camera.position.set(0, 4.35, 5.65);
+          lookTarget.set(0, -0.42, 1.25);
+        } else {
+          // Keep the same enlarged paper framing on iPad and wider screens.
+          camera.fov = 41;
+          camera.position.set(0, 4.15, 5.15);
+          lookTarget.set(0, -0.48, 1.18);
         }
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
