@@ -594,13 +594,13 @@
       const effectOverlay=document.getElementById("effectOverlay");let effectTimer=null;
       function showGiftEffect(emoji,label){effectOverlay.textContent=emoji;effectOverlay.classList.remove("show");void effectOverlay.offsetWidth;effectOverlay.classList.add("show");if(effectTimer)clearTimeout(effectTimer);effectTimer=setTimeout(()=>effectOverlay.classList.remove("show"),1200);if(label)speakMyanmar(label);}
       async function speakMyanmar(text){if(!voiceEnabled||!text||voiceBusy)return;voiceBusy=true;try{const r=await fetch("/voice",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:String(text).slice(0,240),voice:"my-MM-NilarNeural"})});if(!r.ok)throw Error("voice unavailable");const audio=new Audio(URL.createObjectURL(await r.blob()));audio.onended=audio.onerror=()=>{URL.revokeObjectURL(audio.src);voiceBusy=false;};await audio.play();}catch(e){voiceBusy=false;console.warn("Myanmar voice unavailable",e);}}
-      function renderGallery(){const grid=document.getElementById("galleryGrid");grid.replaceChildren();if(!galleryItems.length){const p=document.createElement("p");p.textContent="ပုံမရှိသေးပါ။ ပုံတစ်ပုံ ပြီးဆုံးမှ Gallery ထဲ သိမ်းပါမယ်။";grid.appendChild(p);return;}galleryItems.forEach(item=>{const card=document.createElement("div");card.className="gallery-card";if(item.avatarUrl){const img=document.createElement("img");img.src=item.avatarUrl;img.alt=item.name||"Laser art";card.appendChild(img);}else{const ph=document.createElement("div");ph.className="gallery-placeholder";ph.textContent=item.emoji||"🎨";card.appendChild(ph);}const cap=document.createElement("small");cap.textContent=(item.name||"Viewer")+" · "+(item.label||"Laser Art");card.appendChild(cap);grid.appendChild(card);});}
-      function saveGalleryItem(job){galleryItems.unshift({name:job.name,avatarUrl:job.avatarUrl||"",emoji:job.artEmoji||"🎨",label:job.artLabel||(job.isVip?"VIP Gift Art":"Laser Art"),createdAt:Date.now()});galleryItems=galleryItems.slice(0,30);try{localStorage.setItem("streamhub_laser_gallery",JSON.stringify(galleryItems));}catch{}renderGallery();}
-      document.getElementById("btnOpenGallery").addEventListener("click",()=>{renderGallery();document.getElementById("galleryModal").classList.add("open");});
-      document.getElementById("btnCloseGallery").addEventListener("click",()=>document.getElementById("galleryModal").classList.remove("open"));
-      document.getElementById("galleryModal").addEventListener("click",e=>{if(e.target.id==="galleryModal")e.currentTarget.classList.remove("open");});
-      document.getElementById("btnClearGallery").addEventListener("click",()=>{galleryItems=[];localStorage.removeItem("streamhub_laser_gallery");renderGallery();});
-      document.getElementById("btnVoiceToggle").addEventListener("click",e=>{voiceEnabled=!voiceEnabled;e.currentTarget.textContent=voiceEnabled?"🔊 အသံဖွင့်":"🔇 အသံပိတ်";if(voiceEnabled)speakMyanmar("မြန်မာအသံ ပြန်ဖွင့်လိုက်ပါပြီ။");});
+       function renderGallery(){const grid=document.getElementById("galleryGrid");grid.replaceChildren();if(!galleryItems.length){const p=document.createElement("p");p.textContent="ပုံမရှိသေးပါ။ ပုံတစ်ပုံ ပြီးဆုံးမှ Gallery ထဲ သိမ်းပါမယ်။";grid.appendChild(p);return;}galleryItems.forEach(item=>{const card=document.createElement("div");card.className="gallery-card";const imageSource=item.imageData||item.avatarUrl;if(imageSource){const img=document.createElement("img");img.src=imageSource;img.alt=item.name||"Laser art";card.appendChild(img);}else{const ph=document.createElement("div");ph.className="gallery-placeholder";ph.textContent=item.emoji||"🎨";card.appendChild(ph);}const cap=document.createElement("small");cap.textContent=(item.name||"Viewer")+" · "+(item.label||"Laser Art");card.appendChild(cap);grid.appendChild(card);});}
+       function saveGalleryItem(job){let imageData="";try{if(job.img){const thumb=document.createElement("canvas");thumb.width=240;thumb.height=240;thumb.getContext("2d").drawImage(job.img,0,0,240,240);imageData=thumb.toDataURL("image/jpeg",0.58);}}catch{}galleryItems.unshift({name:job.name,imageData,avatarUrl:job.avatarUrl||"",emoji:job.artEmoji||"🎨",label:job.artLabel||(job.isVip?"VIP Gift Art":"Laser Portrait"),createdAt:Date.now()});galleryItems=galleryItems.slice(0,30);try{localStorage.setItem("streamhub_laser_gallery",JSON.stringify(galleryItems));}catch{galleryItems=galleryItems.slice(0,10);try{localStorage.setItem("streamhub_laser_gallery",JSON.stringify(galleryItems));}catch{}}renderGallery();}
+       document.getElementById("btnOpenGallery").addEventListener("click",()=>{renderGallery();document.getElementById("galleryModal").classList.add("open");});
+       document.getElementById("btnCloseGallery").addEventListener("click",()=>document.getElementById("galleryModal").classList.remove("open"));
+       document.getElementById("galleryModal").addEventListener("click",e=>{if(e.target.id==="galleryModal")e.currentTarget.classList.remove("open");});
+       document.getElementById("btnClearGallery").addEventListener("click",()=>{galleryItems=[];localStorage.removeItem("streamhub_laser_gallery");renderGallery();});
+       document.getElementById("btnVoiceToggle").addEventListener("click",e=>{voiceEnabled=!voiceEnabled;e.currentTarget.textContent=voiceEnabled?"🔊 အသံဖွင့်":"🔇 အသံပိတ်";if(voiceEnabled)speakMyanmar("မြန်မာအသံ ပြန်ဖွင့်လိုက်ပါပြီ။");});
       function isBigGiftTier(item) {
         const value = Number(item.diamonds ?? item.diamondCount ?? item.giftValue ?? item.coins ?? item.coinCount ?? 0);
         return Boolean(item.isVip) || value >= VIP_DIAMOND_THRESHOLD;
@@ -617,6 +617,41 @@
           img.onerror = () => resolve(null);
           img.src = url;
         });
+      }
+
+      // Convert the viewer's profile photo into a high-contrast laser-engraving portrait.
+      function makeLaserPortrait(source) {
+        const size = 512;
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+        const scale = Math.max(size / source.width, size / source.height);
+        const sw = source.width * scale, sh = source.height * scale;
+        ctx.drawImage(source, (size - sw) / 2, (size - sh) / 2, sw, sh);
+        const image = ctx.getImageData(0, 0, size, size), px = image.data;
+        const gray = new Float32Array(size * size);
+        for (let i = 0, p = 0; i < px.length; i += 4, p++) {
+          const lum = .299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2];
+          gray[p] = Math.max(0, Math.min(255, (lum - 128) * 1.38 + 132));
+        }
+        // Floyd-Steinberg dithering turns facial shading into engraving dots.
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+          const p = y * size + x, old = gray[p], quantized = Math.round(old / 85) * 85;
+          const error = old - quantized; gray[p] = quantized;
+          if (x + 1 < size) gray[p + 1] += error * 7 / 16;
+          if (y + 1 < size) {
+            if (x > 0) gray[p + size - 1] += error * 3 / 16;
+            gray[p + size] += error * 5 / 16;
+            if (x + 1 < size) gray[p + size + 1] += error / 16;
+          }
+        }
+        for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+          const v = Math.max(0, Math.min(255, Math.round(gray[p])));
+          px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255;
+        }
+        ctx.putImageData(image, 0, 0);
+        return canvas;
       }
 
       function drawPortraitCard(ctx, cx, cy, r, name, img, isVip, p = 1, compact = false) {
@@ -778,7 +813,8 @@
       async function processNextInQueue() {
         if (activeJob || queue.length === 0) return;
         const item = queue.shift();
-        const img = await loadAvatar(item.avatarUrl);
+        const sourceAvatar = await loadAvatar(item.avatarUrl);
+        const img = sourceAvatar ? makeLaserPortrait(sourceAvatar) : null;
         const spot = PRINT_SPOTS[spotIndex];
         activeJob = {
           phase: "moving",
