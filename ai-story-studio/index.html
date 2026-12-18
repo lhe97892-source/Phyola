@@ -19,7 +19,7 @@ textarea,input,select{width:100%;background:#111116;border:1px solid var(--line)
 <main>
 <div class="tabs"><button class="tab active" data-tab="story">၁။ ဇာတ်ညွှန်း</button><button class="tab" data-tab="cast">၂။ ဇာတ်ကောင်</button><button class="tab" data-tab="scenes">၃။ Scene များ</button><button class="tab" data-tab="settings">၄။ ဆက်တင်</button></div>
 <section id="story" class="view">
-<div class="panel"><h2>ဇာတ်လမ်းအသစ်</h2><label>ဇာတ်လမ်းအမည်</label><input id="title" placeholder="ဥပမာ - မိုးညရဲ့လျှို့ဝှက်ချက်"><label>ဇာတ်ညွှန်းကို ဒီမှာရေးထည့်ပါ</label><textarea id="script" placeholder="ဇာတ်လမ်းအပြည့်အစုံကို ဒီမှာကူးထည့်ပါ။ Scene တစ်ခုစီကို စာပိုဒ်ခွဲထားပါ။ ဇာတ်ကောင်နာမည်နဲ့ စကားပြောခန်းတွေကို ထည့်ရေးနိုင်ပါတယ်။"></textarea><p class="hint">စာပိုဒ်တစ်ပိုဒ်စီကို Scene တစ်ခုအဖြစ် ခွဲပေးမယ်။ Scene ခွဲပြီးနောက် စာသားကို ကိုယ်တိုင်ပြင်နိုင်ပါတယ်။</p><button class="primary" id="writeAI">✨ AI နဲ့ ဇာတ်လမ်းရေးပေးမယ်</button><button id="split">ကိုယ်ရေးထားတာကို Scene ခွဲမယ်</button><button id="demo">နမူနာဇာတ်လမ်းကြည့်မယ်</button><p id="storyStatus" class="status hide"></p></div>
+<div class="panel"><h2>ဇာတ်လမ်းအသစ်</h2><label>ဇာတ်လမ်းအမည်</label><input id="title" placeholder="ဥပမာ - မိုးညရဲ့လျှို့ဝှက်ချက်"><label>ဇာတ်ညွှန်းကို ဒီမှာရေးထည့်ပါ</label><textarea id="script" placeholder="ဇာတ်လမ်းအပြည့်အစုံကို ဒီမှာကူးထည့်ပါ။ Scene တစ်ခုစီကို စာပိုဒ်ခွဲထားပါ။ ဇာတ်ကောင်နာမည်နဲ့ စကားပြောခန်းတွေကို ထည့်ရေးနိုင်ပါတယ်။"></textarea><p class="hint">စာပိုဒ်တစ်ပိုဒ်စီကို Scene တစ်ခုအဖြစ် ခွဲပေးမယ်။ Scene ခွဲပြီးနောက် စာသားကို ကိုယ်တိုင်ပြင်နိုင်ပါတယ်။</p><button class="primary" id="writeAI">✨ AI နဲ့ ဇာတ်လမ်းရေးပေးမယ်</button><button id="split">ကိုယ်ရေးထားတာကို Scene ခွဲမယ်</button><button id="autoCast">👥 ဇာတ်ကောင်တွေကို အလိုအလျောက်ရှာမယ်</button><button id="demo">နမူနာဇာတ်လမ်းကြည့်မယ်</button><p id="storyStatus" class="status hide"></p></div>
 </section>
 <section id="cast" class="view hide">
 <div class="panel"><h2>ဇာတ်ကောင်စာရင်း</h2><p class="hint">ဇာတ်ကောင်တစ်ယောက်စီရဲ့ ပုံစံကို ဒီမှာသတ်မှတ်ထားပါ။ Scene တိုင်းရဲ့ ပုံဖော်ညွှန်းချက်မှာ ဒီပုံစံကို ပြန်ထည့်ပေးမယ်။</p><div id="castList"></div><button class="primary" id="addChar">＋ ဇာတ်ကောင်ထည့်မယ်</button></div>
@@ -52,7 +52,33 @@ async function writeStoryWithAI(){
  finally{btn.disabled=false;btn.textContent='✨ AI နဲ့ ဇာတ်လမ်းရေးပေးမယ်'}
 }
 $('writeAI').onclick=writeStoryWithAI;
-function splitScript(){const raw=$('script').value.trim();if(!raw){alert('ဇာတ်ညွှန်းအရင်ထည့်ပါ။');return}const chunks=raw.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);scenes=chunks.map((text,i)=>({id:Date.now()+i,title:'Scene '+(i+1),text,prompt:makePrompt(text),voice:'အလိုအလျောက်',image:null}));switchTab('scenes');renderScenes()}
+$('autoCast').onclick=()=>autoExtractCharacters(false);
+async function autoExtractCharacters(silent=false){
+ const story=$('script').value.trim();if(!story){if(!silent)alert('ဇာတ်လမ်းအရင်ရေးပါ။');return}
+ const btn=$('autoCast'),status=$('storyStatus');if(btn){btn.disabled=true;btn.textContent='ဇာတ်ကောင်တွေ ရှာနေသည်…'}
+ if(status){status.classList.remove('hide');status.textContent='ဇာတ်လမ်းထဲက ဇာတ်ကောင်နာမည်၊ မျက်နှာပုံစံနဲ့ အဝတ်အစားတွေကို ရှာဖွေနေပါတယ်…'}
+ try{
+  const res=await fetch('/extract-characters',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({story})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||('Server error '+res.status));
+  const found=Array.isArray(data.characters)?data.characters:[];
+  if(!found.length)throw new Error('ဇာတ်ကောင်စာရင်း မရရှိပါ။');
+  const existing=new Set(chars.map(c=>c.name.trim()));
+  found.forEach(c=>{if(c.name&&!existing.has(c.name.trim()))chars.push({name:c.name,gender:c.gender||'အမျိုးသမီး',look:c.appearance||c.look||'ဇာတ်လမ်းအတိုင်း သဘာဝကျသော မျက်နှာပုံစံ',clothes:c.clothing||c.clothes||'ဇာတ်လမ်းထဲက အဝတ်အစား',voice:c.gender==='အမျိုးသား'?'အမျိုးသား မြန်မာအသံ':'အမျိုးသမီး မြန်မာအသံ'});});
+  scenes.forEach(sc=>{sc.castNames=chars.filter(c=>c.name&&sc.text.includes(c.name)).map(c=>c.name);});
+  renderChars();if($('scenes')&&!$('scenes').classList.contains('hide'))renderScenes();
+  if(status)status.textContent='ဇာတ်ကောင် '+found.length+' ယောက်ကို ရှာတွေ့ပါပြီ။ ဇာတ်ကောင်စာရင်းထဲမှာ စစ်ဆေးပြီး Scene ပုံတွေ ထုတ်နိုင်ပါပြီ။';
+  saveProjectQuietly();
+ }catch(e){if(status){status.textContent='ဇာတ်ကောင်အလိုအလျောက်ရှာမရသေးပါ။ '+e.message+' ။ ဇာတ်ကောင်ကို ကိုယ်တိုင်ထည့်နိုင်ပါတယ်။'}else alert(e.message)}
+ finally{if(btn){btn.disabled=false;btn.textContent='👥 ဇာတ်ကောင်တွေကို အလိုအလျောက်ရှာမယ်'}}
+}
+
+function splitScript(){const raw=$('script').value.trim();if(!raw){alert('ဇာတ်ညွှန်းအရင်ထည့်ပါ။');return}
+ let chunks=raw.split(/(?=^\\s*Scene\\s*\\d+\\s*[:：-])/im).map(x=>x.trim()).filter(Boolean);
+ if(chunks.length<2) chunks=raw.split(/\\n\\s*\\n/).map(x=>x.trim()).filter(Boolean);
+ chunks=chunks.map(x=>x.replace(/^Scene\\s*\\d+\\s*[:：-]\\s*/i,'').trim()).filter(Boolean);
+ scenes=chunks.map((text,i)=>({id:Date.now()+i,title:'Scene '+(i+1),text,prompt:makePrompt(text),voice:'အလိုအလျောက်',images:{}}));
+ switchTab('scenes');renderScenes();autoExtractCharacters(true);
+}
 function makePrompt(text){const cast=chars.map(c=>c.name+' ('+c.look+', '+c.clothes+')').join('; ');return 'Photorealistic cinematic film still, vertical 9:16 composition. Scene: '+text+'. Characters must match these fixed character designs: '+(cast||'Define consistent realistic characters')+'. Natural human anatomy, realistic skin texture, cinematic lighting, no text, no subtitles, no watermark.'}
 $('split').onclick=splitScript;
 $('demo').onclick=()=>{$('title').value='မိုးညရဲ့လျှို့ဝှက်ချက်';$('script').value='မိုးသည်းထန်စွာရွာနေတဲ့ညတစ်ညမှာ မေသက်ဟာ အိမ်အဟောင်းကြီးရဲ့ တံခါးရှေ့ကို ရောက်လာတယ်။ သူမဟာ အနက်ရောင်ဆံပင်ရှည်နဲ့ အပြာရောင်အင်္ကျီကို ဝတ်ထားတယ်။\n\nအိမ်ထဲကနေ ကိုအောင်ထွန်း ထွက်လာတယ်။ သူဟာ အသက် ၃၀ ဝန်းကျင် အမျိုးသားတစ်ယောက်ဖြစ်ပြီး အဖြူရောင်ရှပ်အင်္ကျီ ဝတ်ထားတယ်။\n\nမေသက်က တုန်လှုပ်နေတဲ့အသံနဲ့ “ဒီအိမ်မှာ ဘယ်သူရှိသေးလဲ” လို့ မေးလိုက်တယ်။ ကိုအောင်ထွန်းက တံခါးကို ဖြည်းဖြည်းပိတ်ရင်း “မင်း မလာသင့်ဘူး” လို့ ပြန်ပြောတယ်။';splitScript()};
