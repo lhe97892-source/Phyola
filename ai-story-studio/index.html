@@ -19,7 +19,7 @@ textarea,input,select{width:100%;background:#111116;border:1px solid var(--line)
 <main>
 <div class="tabs"><button class="tab active" data-tab="story">၁။ ဇာတ်ညွှန်း</button><button class="tab" data-tab="cast">၂။ ဇာတ်ကောင်</button><button class="tab" data-tab="scenes">၃။ Scene များ</button><button class="tab" data-tab="settings">၄။ ဆက်တင်</button></div>
 <section id="story" class="view">
-<div class="panel"><h2>ဇာတ်လမ်းအသစ်</h2><label>ဇာတ်လမ်းအမည်</label><input id="title" placeholder="ဥပမာ - မိုးညရဲ့လျှို့ဝှက်ချက်"><label>ဇာတ်ညွှန်းကို ဒီမှာရေးထည့်ပါ</label><textarea id="script" placeholder="ဇာတ်လမ်းအပြည့်အစုံကို ဒီမှာကူးထည့်ပါ။ Scene တစ်ခုစီကို စာပိုဒ်ခွဲထားပါ။ ဇာတ်ကောင်နာမည်နဲ့ စကားပြောခန်းတွေကို ထည့်ရေးနိုင်ပါတယ်။"></textarea><p class="hint">စာပိုဒ်တစ်ပိုဒ်စီကို Scene တစ်ခုအဖြစ် ခွဲပေးမယ်။ Scene ခွဲပြီးနောက် စာသားကို ကိုယ်တိုင်ပြင်နိုင်ပါတယ်။</p><button class="primary" id="writeAI">✨ AI နဲ့ ဇာတ်လမ်းရေးပေးမယ်</button><button id="split">ကိုယ်ရေးထားတာကို Scene ခွဲမယ်</button><button id="autoCast">👥 ဇာတ်ကောင်တွေကို အလိုအလျောက်ရှာမယ်</button><button id="demo">နမူနာဇာတ်လမ်းကြည့်မယ်</button><p id="storyStatus" class="status hide"></p></div>
+<div class="panel"><h2>ဇာတ်လမ်းအသစ်</h2><label>ဇာတ်လမ်းအမည်</label><input id="title" placeholder="ဥပမာ - မိုးညရဲ့လျှို့ဝှက်ချက်"><label>ဇာတ်ညွှန်းကို ဒီမှာရေးထည့်ပါ</label><textarea id="script" placeholder="ဇာတ်လမ်းအပြည့်အစုံကို ဒီမှာကူးထည့်ပါ။ Scene တစ်ခုစီကို စာပိုဒ်ခွဲထားပါ။ ဇာတ်ကောင်နာမည်နဲ့ စကားပြောခန်းတွေကို ထည့်ရေးနိုင်ပါတယ်။"></textarea><p class="hint">စာပိုဒ်တစ်ပိုဒ်စီကို Scene တစ်ခုအဖြစ် ခွဲပေးမယ်။ Scene ခွဲပြီးနောက် စာသားကို ကိုယ်တိုင်ပြင်နိုင်ပါတယ်။</p><p id="storyStatus" class="status hide" aria-live="polite"></p><button class="primary" id="writeAI">✨ AI နဲ့ ဇာတ်လမ်းရေးပေးမယ်</button><button id="split">ကိုယ်ရေးထားတာကို Scene ခွဲမယ်</button><button id="autoCast">👥 ဇာတ်ကောင်တွေကို အလိုအလျောက်ရှာမယ်</button><button id="demo">နမူနာဇာတ်လမ်းကြည့်မယ်</button></div>
 </section>
 <section id="cast" class="view hide">
 <div class="panel"><h2>ဇာတ်ကောင်စာရင်း</h2><p class="hint">ဇာတ်ကောင်တစ်ယောက်စီရဲ့ ပုံစံကို ဒီမှာသတ်မှတ်ထားပါ။ Scene တိုင်းရဲ့ ပုံဖော်ညွှန်းချက်မှာ ဒီပုံစံကို ပြန်ထည့်ပေးမယ်။</p><div id="castList"></div><button class="primary" id="addChar">＋ ဇာတ်ကောင်ထည့်မယ်</button></div>
@@ -42,7 +42,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.t
 async function writeStoryWithAI(){
  const idea=$('script').value.trim(); const title=$('title').value.trim();
  const btn=$('writeAI'), status=$('storyStatus');
- btn.disabled=true;btn.textContent='AI ဇာတ်လမ်းရေးနေသည်…';status.classList.remove('hide');status.textContent='မြန်မာဇာတ်လမ်းရေးနေပါတယ်။ ခဏစောင့်ပါ…';
+ btn.disabled=true;btn.textContent='AI ဇာတ်လမ်းရေးနေသည်…';status.classList.remove('hide');status.textContent='မြန်မာဇာတ်လမ်းရေးနေပါတယ်။ ခဏစောင့်ပါ…';status.scrollIntoView({behavior:'smooth',block:'center'});
  try{
   const res=await fetch('/generate-story',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,title})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||('Server error '+res.status));
