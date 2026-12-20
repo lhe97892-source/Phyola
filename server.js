@@ -444,7 +444,12 @@ app.get('/studio/index.html', requireLogin, (_req, res) => {
   res.sendFile(join(__dirname, 'index.html'));
 });
 
-app.get(['/gps-finder', '/gps-finder/'], (_req, res) => {\n  res.setHeader('Cache-Control', 'no-store');\n  res.sendFile(join(__dirname, 'gps-finder.html'));\n});\n\napp.get(['/secret-world', '/secret-world/'], requireLogin, (_req, res) => {
+app.get(['/gps-finder', '/gps-finder/'], (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(join(__dirname, 'gps-finder.html'));
+});
+
+app.get(['/secret-world', '/secret-world/'], requireLogin, (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(join(__dirname, 'secret-world-live.html'));
 });
