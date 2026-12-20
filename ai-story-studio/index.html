@@ -25,7 +25,7 @@ textarea,input,select{width:100%;background:#111116;border:1px solid var(--line)
 <div class="panel"><h2>ဇာတ်ကောင်စာရင်း</h2><p class="hint">ဇာတ်ကောင်တစ်ယောက်စီရဲ့ ပုံစံကို ဒီမှာသတ်မှတ်ထားပါ။ Scene တိုင်းရဲ့ ပုံဖော်ညွှန်းချက်မှာ ဒီပုံစံကို ပြန်ထည့်ပေးမယ်။</p><div id="castList"></div><button class="primary" id="addChar">＋ ဇာတ်ကောင်ထည့်မယ်</button></div>
 </section>
 <section id="scenes" class="view hide">
-<div class="panel"><div class="row" style="align-items:center"><h2 style="flex:2">Scene Storyboard</h2><button id="addScene">＋ Scene</button></div><p class="hint">Scene တစ်ခုစီကို သီးခြားပြင်နိုင်ပါတယ်။ ပုံ/အသံဖန်တီးရန် API ချိတ်ဆက်မှု လိုအပ်ပါက ဆက်တင်တွင် ပြထားမယ်။</p><div id="sceneList" class="scenegrid"></div><div class="row" style="margin-top:12px"><button id="exportText">ဇာတ်ညွှန်း TXT သိမ်းမယ်</button><button id="save">Project သိမ်းမယ်</button></div></div>
+<div class="panel"><div class="row" style="align-items:center"><h2 style="flex:2">Scene Storyboard</h2><button id="addScene">＋ Scene</button></div><p class="hint">AI ဇာတ်လမ်းထဲက Scene တစ်ခုချင်းစီအတွက် ပါဝင်တဲ့ ဇာတ်ကောင်ဓာတ်ပုံတွေကို အလိုအလျောက်ထုတ်ပေးပါမယ်။</p><button class="primary" id="generateAll">🎬 Scene အားလုံး ဓာတ်ပုံထုတ်မယ်</button><p id="batchStatus" class="status hide"></p><div id="sceneList" class="scenegrid"></div><div class="row" style="margin-top:12px"><button id="exportText">ဇာတ်ညွှန်း TXT သိမ်းမယ်</button><button id="save">Project သိမ်းမယ်</button></div></div>
 </section>
 <section id="settings" class="view hide">
 <div class="panel"><h2>AI ချိတ်ဆက်မှု</h2><div class="status">လက်ရှိအဆင့်မှာ ဇာတ်ညွှန်းခွဲခြင်း၊ ဇာတ်ကောင်မှတ်တမ်း၊ Scene ပြင်ဆင်ခြင်းနဲ့ Project သိမ်းခြင်းတို့ကို အသုံးပြုနိုင်ပါတယ်။ တကယ့် AI ဓာတ်ပုံဖန်တီးမှုနဲ့ အရည်အသွေးမြင့် မြန်မာအသံဖန်တီးမှုအတွက် Image API / TTS ဝန်ဆောင်မှုကို Backend မှာ လုံခြုံစွာ ချိတ်ဆက်ရပါမယ်။ API မချိတ်ရသေးခင် ဖန်တီးပြီးပြီလို့ အတုမပြပါဘူး။</div>
@@ -47,7 +47,11 @@ async function writeStoryWithAI(){
   const res=await fetch('/generate-story',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,title})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||('Server error '+res.status));
   $('script').value=data.story||'';if(data.title)$('title').value=data.title;
-  status.textContent='ဇာတ်လမ်းရေးပြီးပါပြီ။ အောက်က “ကိုယ်ရေးထားတာကို Scene ခွဲမယ်” ကိုနှိပ်ပါ။';
+  status.textContent='ဇာတ်လမ်းရပါပြီ။ Scene တွေခွဲပြီး ဇာတ်ကောင်တွေကို ရှာနေပါတယ်…';
+  splitScript();
+  await autoExtractCharacters(true);
+  switchTab('scenes');
+  status.textContent='AI ဇာတ်လမ်းရေးပြီးပါပြီ။ Scene '+scenes.length+' ခန်း ခွဲပြီး ဇာတ်ကောင်စာရင်း ပြင်ဆင်ထားပါတယ်။ “Scene အားလုံး ဓာတ်ပုံထုတ်မယ်” ကိုနှိပ်ပါ။';
  }catch(e){status.textContent='ဇာတ်လမ်းမရေးနိုင်သေးပါ။ '+e.message}
  finally{btn.disabled=false;btn.textContent='✨ AI နဲ့ ဇာတ်လမ်းရေးပေးမယ်'}
 }
@@ -131,6 +135,38 @@ async function generateSceneCharacterPhoto(sceneIndex,charName,button,output){
   finally{button.disabled=false;button.textContent='📸 ဒီဇာတ်ကောင်ဓာတ်ပုံထုတ်မယ်'}
 }
 function saveProjectQuietly(){try{localStorage.storyStudio=JSON.stringify({title:$('title').value,script:$('script').value,scenes,chars})}catch(e){}}
+async function generateAllScenePhotos(){
+ const btn=$('generateAll'),status=$('batchStatus');if(!scenes.length){alert('အရင်ဆုံး AI ဇာတ်လမ်းရေးပါ။');return}
+ if(!chars.length){alert('ဇာတ်ကောင်စာရင်း မရှိသေးပါ။');return}
+ btn.disabled=true;status.classList.remove('hide');
+ try{
+  for(let i=0;i<chars.length;i++){
+   const ch=chars[i];if(!ch.referenceImageBase64){
+    status.textContent='မူရင်းဇာတ်ကောင်ပုံ ဖန်တီးနေသည် ('+(i+1)+'/'+chars.length+'): '+ch.name;
+    const b=document.createElement('button'),o=document.createElement('div');
+    await generateCharacterReference(ch,b,o);
+    if(!ch.referenceImageBase64)throw new Error(ch.name+' မူရင်းပုံ မရပါ။ '+o.textContent);
+   }
+  }
+  let total=0;
+  for(let i=0;i<scenes.length;i++){
+   const s=scenes[i],names=sceneCast(s);
+   if(!names.length){status.textContent=s.title+' မှာ ဇာတ်ကောင်မတွေ့ပါ။ ဇာတ်ကောင်ကို ကိုယ်တိုင်ရွေးပေးပါ။';continue}
+   for(const name of names){
+    if(s.images&&s.images[name])continue;
+    const ch=chars.find(x=>x.name===name);if(!ch)continue;
+    status.textContent=s.title+' — '+name+' ဓာတ်ပုံဖန်တီးနေသည်…';
+    const b=document.createElement('button'),o=document.createElement('div');
+    await generateSceneCharacterPhoto(i,name,b,o);
+    if(!(s.images&&s.images[name]))throw new Error(s.title+' / '+name+' ဓာတ်ပုံ မရပါ။ '+o.textContent);
+    total++;
+  }}
+  renderScenes();saveProjectQuietly();status.textContent='ပြီးပါပြီ။ Scene '+scenes.length+' ခန်းအတွက် ဇာတ်ကောင်ဓာတ်ပုံ '+total+' ပုံ ထုတ်ပြီးပါပြီ။';
+ }catch(e){status.textContent='ဓာတ်ပုံထုတ်ခြင်း ရပ်သွားပါတယ်။ '+e.message}
+ finally{btn.disabled=false}
+}
+$('generateAll').onclick=generateAllScenePhotos;
+
 function renderScenes(){
   $('sceneList').innerHTML='';
   scenes.forEach((s,i)=>{
