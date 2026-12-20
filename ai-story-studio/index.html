@@ -48,7 +48,7 @@ async function writeStoryWithAI(){
   const data=await res.json();if(!res.ok)throw new Error(data.error||('Server error '+res.status));
   $('script').value=data.story||'';if(data.title)$('title').value=data.title;
   status.textContent='ဇာတ်လမ်းရပါပြီ။ Scene တွေခွဲပြီး ဇာတ်ကောင်တွေကို ရှာနေပါတယ်…';
-  splitScript();
+  splitScript(true);
   await autoExtractCharacters(true);
   switchTab('scenes');
   status.textContent='AI ဇာတ်လမ်းရေးပြီးပါပြီ။ Scene '+scenes.length+' ခန်း ခွဲပြီး ဇာတ်ကောင်စာရင်း ပြင်ဆင်ထားပါတယ်။ “Scene အားလုံး ဓာတ်ပုံထုတ်မယ်” ကိုနှိပ်ပါ။';
@@ -76,12 +76,12 @@ async function autoExtractCharacters(silent=false){
  finally{if(btn){btn.disabled=false;btn.textContent='👥 ဇာတ်ကောင်တွေကို အလိုအလျောက်ရှာမယ်'}}
 }
 
-function splitScript(){const raw=$('script').value.trim();if(!raw){alert('ဇာတ်ညွှန်းအရင်ထည့်ပါ။');return}
+function splitScript(skipAuto=false){const raw=$('script').value.trim();if(!raw){alert('ဇာတ်ညွှန်းအရင်ထည့်ပါ။');return}
  let chunks=raw.split(/(?=^\\s*Scene\\s*\\d+\\s*[:：-])/im).map(x=>x.trim()).filter(Boolean);
  if(chunks.length<2) chunks=raw.split(/\\n\\s*\\n/).map(x=>x.trim()).filter(Boolean);
  chunks=chunks.map(x=>x.replace(/^Scene\\s*\\d+\\s*[:：-]\\s*/i,'').trim()).filter(Boolean);
  scenes=chunks.map((text,i)=>({id:Date.now()+i,title:'Scene '+(i+1),text,prompt:makePrompt(text),voice:'အလိုအလျောက်',images:{}}));
- switchTab('scenes');renderScenes();autoExtractCharacters(true);
+ switchTab('scenes');renderScenes();if(!skipAuto)autoExtractCharacters(true);
 }
 function makePrompt(text){const cast=chars.map(c=>c.name+' ('+c.look+', '+c.clothes+')').join('; ');return 'Photorealistic cinematic film still, vertical 9:16 composition. Scene: '+text+'. Characters must match these fixed character designs: '+(cast||'Define consistent realistic characters')+'. Natural human anatomy, realistic skin texture, cinematic lighting, no text, no subtitles, no watermark.'}
 $('split').onclick=splitScript;
