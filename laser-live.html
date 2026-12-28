@@ -301,7 +301,7 @@
     </div>
   </div>
   <div class="err-banner" id="errBanner"></div>
-  <div class="retention-banner" id="retentionBanner"><strong>🎁 သင့်ပုံကို LIVE မှာ လေဆာနဲ့ ဆွဲပေးမယ်!</strong><span>အခုပဲ <b>HI</b> လို့ Comment ရေးပါ။ ကိုယ့် Profile ပုံကို ဆွဲပြပေးမယ်။</span><span class="retention-stats" id="retentionStats">သင့်အလှည့်ရောက်ရင် မျက်စိရှေ့မှာ ပုံပေါ်လာပါမယ်။</span></div><div class="interaction-panel" id="interactionPanel"><strong>✨ ကိုယ့်ပုံရဖို့ ဒီလိုလုပ်ပါ</strong><div><b>HI</b> = ကိုယ့် Profile ပုံ · <b>CAT / DOG / ROSE / HEART</b> = အနုပညာပုံ</div><div class="command-list"><span class="command-chip">HI</span><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
+  <div class="retention-banner" id="retentionBanner"><strong>💖 အသည်းပေးပြီး ကိုယ့်ပုံရယူပါ!</strong><span>LIVE ဝင်ကြည့်သူတိုင်း အသည်းလေးပေးပါနော်။ အသည်းပေးသူရဲ့ Profile ပုံကို လေဆာနဲ့ ၃၀ စက္ကန့် ဆွဲပေးပါမယ်။</span><span class="retention-stats" id="retentionStats">သင့်အလှည့်ရောက်ရင် မျက်စိရှေ့မှာ ပုံပေါ်လာပါမယ်။</span></div><div class="interaction-panel" id="interactionPanel"><strong>✨ ကိုယ့်ပုံရဖို့ ဒီလိုလုပ်ပါ</strong><div><b>HI</b> = ကိုယ့် Profile ပုံ · <b>CAT / DOG / ROSE / HEART</b> = အနုပညာပုံ</div><div class="command-list"><span class="command-chip">HI</span><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
   <div id="effectOverlay" aria-hidden="true">💖</div>
   <div id="galleryModal" role="dialog" aria-modal="true" aria-label="ပုံ Gallery"><div class="gallery-box"><div class="gallery-head"><strong>🖼️ Laser ပုံ Gallery</strong><button id="btnCloseGallery" class="b-rst">ပိတ်ရန်</button></div><div id="galleryGrid" class="gallery-grid"></div><button id="btnClearGallery" class="b-rst" style="margin-top:12px">Gallery ရှင်းရန်</button></div></div>
   <div id="canvas-wrap"></div>
@@ -334,6 +334,7 @@
       let spotIndex = 0;
       let viewerCount = 0;
       let realViewerActivity = false;
+      const heartPortraitUsers = new Set();
       let idleSampleTimer = null;
       let activeJob = null;
       let queue = [];
@@ -972,7 +973,21 @@
               const viewerName = String(d.nickname || d.username || "မိတ်ဆွေ");
               const stats = document.getElementById("retentionStats");
               if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ကို ကြိုဆိုပါတယ်။ HI လို့ Comment ရေးပြီး ကိုယ့်ပုံတောင်းပါ။";
-              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ကိုယ့်ပုံဆွဲဖို့ HI လို့ Comment ရေးပါ။");
+              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ အသည်းလေးပေးခဲ့ပါနော်။ အသည်းပေးသူရဲ့ Profile ပုံကို ၃၀ စက္ကန့် လေဆာနဲ့ ဆွဲပေးပါမယ်။");
+              return;
+            }
+            if (d.type === "like") {
+              realViewerActivity = true;
+              const viewerName = String(d.nickname || d.username || "မိတ်ဆွေ").slice(0, 36);
+              const viewerKey = String(d.username || viewerName).toLowerCase();
+              if (!heartPortraitUsers.has(viewerKey)) {
+                heartPortraitUsers.add(viewerKey);
+                const stats = document.getElementById("retentionStats");
+                if (stats) stats.textContent = viewerName + " က အသည်းပေးထားပါတယ်။ သူ့ပုံကို ၃၀ စက္ကန့် လေဆာနဲ့ ဆွဲနေပါပြီ။";
+                document.getElementById("lastChoice").textContent = viewerName + " 💖 အသည်းပေးပြီး ပုံဆွဲရန် စာရင်းဝင်ပါပြီ။";
+                showGiftEffect("💖", viewerName + " ရဲ့ အသည်းလေးကို ကျေးဇူးတင်ပါတယ်။");
+                enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "💖", artLabel: "အသည်းပေးသူ၏ Profile ပုံ", durationSeconds: 30 });
+              }
               return;
             }
             const giftItem=extractGiftPayload(d);
