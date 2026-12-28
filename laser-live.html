@@ -335,6 +335,7 @@
       let viewerCount = 0;
       let realViewerActivity = false;
       const heartPortraitUsers = new Set();
+      const joinedPortraitUsers = new Set();
       let idleSampleTimer = null;
       let activeJob = null;
       let queue = [];
@@ -972,8 +973,14 @@
               realViewerActivity = true;
               const viewerName = String(d.nickname || d.username || "မိတ်ဆွေ");
               const stats = document.getElementById("retentionStats");
-              if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ကို ကြိုဆိုပါတယ်။ HI လို့ Comment ရေးပြီး ကိုယ့်ပုံတောင်းပါ။";
-              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ အသည်းလေးပေးခဲ့ပါနော်။ အသည်းပေးသူရဲ့ Profile ပုံကို ၃၀ စက္ကန့် လေဆာနဲ့ ဆွဲပေးပါမယ်။");
+              if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ရဲ့ Profile ပုံကို ၄၀ စက္ကန့် လေဆာနဲ့ ဆွဲပေးနေပါပြီ။";
+              const joinedKey = String(d.username || viewerName).toLowerCase();
+              if (!joinedPortraitUsers.has(joinedKey)) {
+                joinedPortraitUsers.add(joinedKey);
+                document.getElementById("lastChoice").textContent = viewerName + " ဝင်ရောက်ကြည့်ရှုလာပါပြီ · Profile ပုံ ၄၀ စက္ကန့်";
+                enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "👋", artLabel: "LIVE ဝင်လာသူ၏ Profile ပုံ", durationSeconds: 40 });
+              }
+              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ဝင်လာတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။ သင့် Profile ပုံကို လေဆာနဲ့ စက္ကန့် ၄၀ ဆွဲပေးနေပါပြီ။");
               return;
             }
             if (d.type === "like") {
@@ -983,10 +990,9 @@
               if (!heartPortraitUsers.has(viewerKey)) {
                 heartPortraitUsers.add(viewerKey);
                 const stats = document.getElementById("retentionStats");
-                if (stats) stats.textContent = viewerName + " က အသည်းပေးထားပါတယ်။ သူ့ပုံကို ၃၀ စက္ကန့် လေဆာနဲ့ ဆွဲနေပါပြီ။";
-                document.getElementById("lastChoice").textContent = viewerName + " 💖 အသည်းပေးပြီး ပုံဆွဲရန် စာရင်းဝင်ပါပြီ။";
+                if (stats) stats.textContent = viewerName + " က အသည်းပေးထားပါတယ်။ ကျေးဇူးတင်ပါတယ်။";
+                document.getElementById("lastChoice").textContent = viewerName + " 💖 အသည်းပေးထားပါတယ်။";
                 showGiftEffect("💖", viewerName + " ရဲ့ အသည်းလေးကို ကျေးဇူးတင်ပါတယ်။");
-                enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "💖", artLabel: "အသည်းပေးသူ၏ Profile ပုံ", durationSeconds: 30 });
               }
               return;
             }
