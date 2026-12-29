@@ -925,6 +925,7 @@
       const liveLinkInput = document.getElementById("liveLinkInput");
       const btnConnectLive = document.getElementById("btnConnectLive");
       let activeSocket = null, reconnectTimer = null, currentTarget = "";
+      let lastConnectError = "";
 
       function buildWsUrl() {
         const protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -938,8 +939,10 @@
         const ws = new WebSocket(buildWsUrl());
         activeSocket = ws;
         ws.onopen = () => {
-          wsBadge.textContent = "Bridge ချိတ်ဆက်ပြီး";
-          wsBadge.classList.add("ok");
+          if (!lastConnectError) {
+            wsBadge.textContent = "Bridge ချိတ်ဆက်ပြီး";
+            wsBadge.classList.add("ok");
+          }
           if (!idleSampleTimer) idleSampleTimer = setInterval(() => {
             if (!realViewerActivity && !activeJob && queue.length === 0) {
               const sample = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
@@ -954,8 +957,17 @@
             const d = unwrapMessage(ev.data);
             if (!d || typeof d !== "object") return;
             if (d.type === "status") {
-              wsBadge.textContent = d.connected ? `TikTok LIVE: @${d.username}` : "TikTok LIVE မချိတ်ရသေးပါ";
-              wsBadge.classList.toggle("ok", Boolean(d.connected));
+              if (d.connected) {
+                lastConnectError = "";
+                wsBadge.textContent = `TikTok LIVE: @${d.username}`;
+                wsBadge.classList.add("ok");
+              } else if (lastConnectError) {
+                wsBadge.textContent = lastConnectError;
+                wsBadge.classList.remove("ok");
+              } else {
+                wsBadge.textContent = "TikTok LIVE မချိတ်ရသေးပါ";
+                wsBadge.classList.remove("ok");
+              }
               return;
             }
             if (d.type === "reset") { resetAll(); return; }
@@ -1022,6 +1034,7 @@
           return;
         }
         currentTarget = username;
+        lastConnectError = "";
         btnConnectLive.disabled = true;
         btnConnectLive.textContent = "ချိတ်ဆက်နေသည်...";
         wsBadge.textContent = "TikTok LIVE ချိတ်ဆက်နေသည်...";
@@ -1042,7 +1055,8 @@
           wsBadge.textContent = "TikTok LIVE ချိတ်ပြီး: @" + username;
           wsBadge.classList.add("ok");
         } catch (error) {
-          wsBadge.textContent = "ချိတ်မရပါ: " + error.message;
+          lastConnectError = "ချိတ်မရပါ: " + String(error.message || error).slice(0, 220);
+          wsBadge.textContent = lastConnectError;
           wsBadge.classList.remove("ok");
         } finally {
           btnConnectLive.disabled = false;
