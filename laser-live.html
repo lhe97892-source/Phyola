@@ -1168,6 +1168,7 @@
             activeJob.moveTimer = (activeJob.moveTimer || 0) + dt;
             if (activeJob.moveTimer >= 0.25) {
               activeJob.phase = "drawing";
+              if (onJobStart3D) onJobStart3D(activeJob);
               soundEngine.startLaser(activeJob.isVip);
             }
           } else if (activeJob.phase === "drawing") {
@@ -1502,8 +1503,28 @@
         ctx.restore();
       }
 
+      let hasFinishedPortraitOnSheet = false;
       bridge.markThreeReady({
-        onJobStart() { laserBeam.visible = true; },
+        onJobStart(job) {
+          // Move the last completed portrait down on the same sheet before starting the next one.
+          if (hasFinishedPortraitOnSheet) {
+            const previous = document.createElement("canvas");
+            previous.width = 520;
+            previous.height = 570;
+            const pctx = previous.getContext("2d");
+            pctx.fillStyle = "#ffffff";
+            pctx.fillRect(0, 0, previous.width, previous.height);
+            pctx.drawImage(sCanvas, 252, 5, 520, 570, 0, 0, 520, 570);
+            sCtx.fillStyle = "#ffffff";
+            sCtx.fillRect(0, 0, 1024, 1024);
+            sCtx.drawImage(previous, 302, 590, 420, 430);
+          }
+          // New viewer portrait is engraved in the upper half; previous portrait stays below.
+          job.spot = { cx: 512, cy: 250, r: 220 };
+          hasFinishedPortraitOnSheet = false;
+          laserBeam.visible = true;
+          sheetTex.needsUpdate = true;
+        },
         onJobProgress(job) {
           const p = Math.min(1, job.progress);
           // First engrave the portrait, then move the laser head below it to write the account name.
@@ -1531,10 +1552,12 @@
           // Keep the completed portrait and engraved account name on the same white sheet.
           // It remains visible until the next viewer's portrait starts in this drawing area.
           laserBeam.visible = false;
+          hasFinishedPortraitOnSheet = true;
           sheetTex.needsUpdate = true;
         },
         onReset() {
           laserBeam.visible = false;
+          hasFinishedPortraitOnSheet = false;
           clearCream();
           clearHang();
         }
