@@ -365,6 +365,8 @@
         { cx: 270, cy: 755, r: 180 },
         { cx: 754, cy: 755, r: 180 }
       ];
+      // Share print positions with the separate 3D renderer script.
+      window.PRINT_SPOTS = PRINT_SPOTS;
 
       let threeReady = false;
       let spotIndex = 0;
@@ -1622,7 +1624,7 @@
             clearCream();
             clearSheetBeforeNextJob = false;
           }
-          job.spot = PRINT_SPOTS[spotIndex];
+          job.spot = window.PRINT_SPOTS[spotIndex];
           laserBeam.visible = true;
           sheetTex.needsUpdate = true;
         },
