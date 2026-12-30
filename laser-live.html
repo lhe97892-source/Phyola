@@ -1472,11 +1472,25 @@
         ctx.restore();
         ctx.strokeStyle = isVip ? '#b8860b' : '#777'; ctx.lineWidth = 3;
         ctx.strokeRect(cx-r, cy-r, r*2, r*2);
+        // Reveal the viewer's name directly underneath the finished portrait.
         if (p >= 1 && name) {
           ctx.globalAlpha = 1;
-          ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
-          ctx.fillStyle = isVip ? "#b8860b" : "#241b14";
-          ctx.fillText(isVip ? `👑 ${name}` : name, cx, cy + r + 24);
+          const label = (isVip ? "👑 " : "") + String(name).replace(/^@/, "");
+          const maxWidth = r * 1.82;
+          let fontSize = Math.max(22, Math.min(38, r * 0.075));
+          ctx.font = `800 ${fontSize}px sans-serif`;
+          while (ctx.measureText(label).width > maxWidth && fontSize > 16) {
+            fontSize -= 1;
+            ctx.font = `800 ${fontSize}px sans-serif`;
+          }
+          const labelY = cy + r + Math.max(34, r * 0.11);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = Math.max(5, r * 0.018);
+          ctx.strokeStyle = "#ffffff";
+          ctx.strokeText(label, cx, labelY, maxWidth);
+          ctx.fillStyle = isVip ? "#9a6500" : "#171717";
+          ctx.fillText(label, cx, labelY, maxWidth);
         }
         ctx.restore();
       }
