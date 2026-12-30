@@ -1321,7 +1321,7 @@
       const PAPER_W = 2.38, PAPER_D = 2.85, PAPER_Z0 = -0.02, PAPER_FRONT_Z = PAPER_Z0 + PAPER_D * 0.5;
       const TABLE_W = PAPER_W + 1.05, TABLE_D = PAPER_D + 0.72, TABLE_TOP_Y = -0.18, TABLE_H = 0.24;
 
-      const machineWoodBase = new THREE.Mesh(new THREE.BoxGeometry(TABLE_W, TABLE_H, TABLE_D), woodMat);
+      const machineWoodBase = new THREE.Mesh(new THREE.BoxGeometry(TABLE_W, TABLE_H, TABLE_D), extrusionMat);
       machineWoodBase.position.set(0, TABLE_TOP_Y, PAPER_Z0);
       machineGroup.add(machineWoodBase);
       // Realistic desktop laser engraver frame and rubber feet.
@@ -1357,7 +1357,7 @@
         [-legOffsetX, PAPER_Z0 + legOffsetZ],
         [legOffsetX, PAPER_Z0 + legOffsetZ]
       ]) {
-        const leg = new THREE.Mesh(legGeo, legWoodMat);
+        const leg = new THREE.Mesh(legGeo, extrusionMat);
         leg.position.set(lx, (legTopY + legBottomY) * 0.5, lz);
         machineGroup.add(leg);
       }
