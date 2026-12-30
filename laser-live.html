@@ -307,7 +307,7 @@
   <div class="hud" id="hudBar">
     <span id="wsBadge" class="badge">Disconnected</span>
     <button class="b-hide" id="btnHideHud" title="Hide buttons while going live (Shortcut: H)">Hide HUD</button>
-    <button class="b-snd" id="btnSound">Laser On</button>
+    <button class="b-snd muted" id="btnSound">🔇 Tap to Enable Laser Sound</button>
     <button class="b-mus off" id="btnMusic">Music Off</button>
     <button class="b-vol" id="btnVolDown">Vol -</button>
     <span id="volLabel" class="vol-label">60%</span>
@@ -566,7 +566,7 @@
 
       // Web Audio Laser Sound — iPad/iPhone Safari-safe unlock and mechanical engraving sound.
       const soundEngine = (() => {
-        let ctx = null, enabled = true, osc = null, modOsc = null, modGain = null;
+        let ctx = null, enabled = false, osc = null, modOsc = null, modGain = null;
         let mainGain = null, noiseSource = null, noiseGain = null, master = null;
         function ensureContext() {
           if (!ctx) {
