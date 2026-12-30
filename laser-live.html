@@ -592,14 +592,25 @@
           const length = audioCtx.sampleRate * 2;
           const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
           const data = buffer.getChannelData(0);
-          for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * 0.55;
+          // Repeating short rough pencil strokes: "shk-shk, shk-shk" on paper.
+          const grainCycle = Math.floor(audioCtx.sampleRate * 0.19);
+          const grainLength = Math.floor(audioCtx.sampleRate * 0.105);
+          for (let i = 0; i < length; i++) {
+            const within = i % grainCycle;
+            let envelope = 0;
+            if (within < grainLength) {
+              const t = within / grainLength;
+              envelope = Math.sin(Math.PI * t) * (0.72 + 0.28 * Math.sin(within * 0.19));
+            }
+            data[i] = (Math.random() * 2 - 1) * 0.9 * envelope;
+          }
           const source = audioCtx.createBufferSource();
           source.buffer = buffer;
           source.loop = true;
           const filter = audioCtx.createBiquadFilter();
           filter.type = "bandpass";
-          filter.frequency.value = 1850;
-          filter.Q.value = 0.8;
+          filter.frequency.value = 2150;
+          filter.Q.value = 0.65;
           noiseFilter = filter;
           noiseGain = audioCtx.createGain();
           noiseGain.gain.value = 0.0001;
@@ -622,7 +633,7 @@
             if (noiseGain) {
               noiseGain.gain.cancelScheduledValues(now);
               noiseGain.gain.setValueAtTime(0.0001, now);
-              noiseGain.gain.linearRampToValueAtTime(isVip ? 0.19 : 0.15, now + 0.25);
+              noiseGain.gain.linearRampToValueAtTime(isVip ? 0.34 : 0.29, now + 0.25);
             }
           };
           if (audioCtx.state === "suspended") audioCtx.resume().then(begin).catch(err => console.warn("Drawing audio resume failed", err));
@@ -634,7 +645,7 @@
           const now = ctx.currentTime;
           // Gentle paper-contact texture variation, without any high-pitched whine.
           noiseFilter.frequency.setTargetAtTime(1550 + 450 * (0.5 + 0.5 * Math.sin(p * Math.PI * 18)), now, 0.12);
-          noiseGain.gain.setTargetAtTime((isVip ? 0.19 : 0.15) * (0.78 + 0.22 * Math.sin(p * Math.PI * 24)), now, 0.08);
+          noiseGain.gain.setTargetAtTime((isVip ? 0.34 : 0.29) * (0.82 + 0.18 * Math.sin(p * Math.PI * 24)), now, 0.08);
         }
         function stopLaser() {
           if (!ctx) return;
@@ -682,7 +693,7 @@
               const gain = audioCtx.createGain();
               source.buffer = buffer;
               filter.type = "bandpass";
-              filter.frequency.value = 1750;
+              filter.frequency.value = 2150;
               filter.Q.value = 0.75;
               gain.gain.value = 0.42;
               source.connect(filter);
