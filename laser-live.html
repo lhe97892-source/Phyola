@@ -1624,7 +1624,7 @@
             clearCream();
             clearSheetBeforeNextJob = false;
           }
-          job.spot = window.PRINT_SPOTS[spotIndex];
+          // job.spot is assigned by the main print queue before this 3D callback.
           laserBeam.visible = true;
           sheetTex.needsUpdate = true;
         },
