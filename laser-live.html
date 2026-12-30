@@ -360,10 +360,10 @@
       ];
       // Four one-inch circular portraits, arranged 2 × 2 like the sample design.
       const PRINT_SPOTS = [
-        { cx: 270, cy: 260, r: 60 },
-        { cx: 754, cy: 260, r: 60 },
-        { cx: 270, cy: 755, r: 60 },
-        { cx: 754, cy: 755, r: 60 }
+        { cx: 270, cy: 260, r: 180 },
+        { cx: 754, cy: 260, r: 180 },
+        { cx: 270, cy: 755, r: 180 },
+        { cx: 754, cy: 755, r: 180 }
       ];
 
       let threeReady = false;
@@ -1518,7 +1518,7 @@
         const row = Math.floor(finishedDropIndex / cols) % rowsPerPage;
         const cx = col === 0 ? 270 : 754;
         const cy = 150 + row * 470;
-        drawCard3D(hCtx, cx, cy, 60, job.name, job.img, job.isVip, 1);
+        drawCard3D(hCtx, cx, cy, 180, job.name, job.img, job.isVip, 1);
         hangTex.needsUpdate = true;
         finishedDropIndex++;
         if (finishedDropIndex >= cols * rowsPerPage) {
