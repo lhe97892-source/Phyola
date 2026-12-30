@@ -358,14 +358,12 @@
         { name: "Lore", avatarUrl: "", diamonds: 299 },
         { name: "yu_919_", avatarUrl: "", diamonds: 10 }
       ];
-      // ပုံတစ်ပုံလျှင် စက္ကူမျက်နှာပြင်အပြည့် တစ်ကြိမ်ဆွဲမည်
-      // One large portrait per full blue sheet.
-      // Four circular viewer portraits arranged 2 × 2 on one sheet.
+      // Four one-inch circular portraits, arranged 2 × 2 like the sample design.
       const PRINT_SPOTS = [
-        { cx: 256, cy: 256, r: 145 },
-        { cx: 768, cy: 256, r: 145 },
-        { cx: 256, cy: 768, r: 145 },
-        { cx: 768, cy: 768, r: 145 }
+        { cx: 270, cy: 260, r: 60 },
+        { cx: 754, cy: 260, r: 60 },
+        { cx: 270, cy: 755, r: 60 },
+        { cx: 754, cy: 755, r: 60 }
       ];
 
       let threeReady = false;
@@ -1512,6 +1510,22 @@
       }
 
       let clearSheetBeforeNextJob = false;
+      let finishedDropIndex = 0;
+      function dropFinishedPortrait(job) {
+        // Keep completed portraits visible on the lower hanging paper, like a printout.
+        const cols = 2, rowsPerPage = 4;
+        const col = finishedDropIndex % cols;
+        const row = Math.floor(finishedDropIndex / cols) % rowsPerPage;
+        const cx = col === 0 ? 270 : 754;
+        const cy = 150 + row * 470;
+        drawCard3D(hCtx, cx, cy, 60, job.name, job.img, job.isVip, 1);
+        hangTex.needsUpdate = true;
+        finishedDropIndex++;
+        if (finishedDropIndex >= cols * rowsPerPage) {
+          finishedDropIndex = 0;
+          clearHang();
+        }
+      }
       bridge.markThreeReady({
         onJobStart(job) {
           // Keep all four circular portraits on the same sheet.
@@ -1551,6 +1565,7 @@
           // Keep each completed circular portrait visible. After portrait four,
           // prepare a clean sheet when the next viewer arrives.
           laserBeam.visible = false;
+          dropFinishedPortrait(finishedJob);
           if (resetTopSheet) clearSheetBeforeNextJob = true;
           sheetTex.needsUpdate = true;
         },
