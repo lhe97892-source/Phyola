@@ -1456,10 +1456,10 @@
         // Remove the previous animation frame in this spot; never leave a full preview behind.
         ctx.clearRect(cx - r * 1.55, cy - r * 1.55, r * 3.1, r * 3.1 + 70);
         const portraitProgress = Math.max(0, Math.min(1, p / 0.82));
-        const revealHeight = portraitProgress * r * 2;
+        const revealRadius = Math.sqrt(portraitProgress) * r * 1.42;
         ctx.save();
         ctx.beginPath();
-        ctx.rect(cx-r, cy-r, r*2, revealHeight);
+        ctx.arc(cx, cy, revealRadius, 0, Math.PI * 2);
         ctx.clip();
         if (img) {
           ctx.drawImage(img, cx-r, cy-r, r*2, r*2);
@@ -1509,13 +1509,13 @@
           // First engrave the portrait, then move the laser head below it to write the account name.
           let x, y;
           if (p <= 0.82) {
-            const scanRows = 90;
-            const scan = Math.min(0.999999, p / 0.82) * scanRows;
-            const row = Math.floor(scan);
-            const across = scan - row;
-            const leftToRight = row % 2 === 0;
-            x = job.spot.cx - job.spot.r + (leftToRight ? across : 1-across) * job.spot.r * 2;
-            y = job.spot.cy - job.spot.r + (row / scanRows) * job.spot.r * 2;
+            // Circular spiral engraving path: the laser starts at the portrait centre
+            // and winds outward in smooth concentric turns.
+            const t = Math.min(1, p / 0.82);
+            const angle = t * Math.PI * 2 * 26;
+            const radius = Math.sqrt(t) * job.spot.r * 1.42;
+            x = job.spot.cx + Math.cos(angle) * radius;
+            y = job.spot.cy + Math.sin(angle) * radius;
           } else {
             const nameProgress = Math.min(1, (p - 0.82) / 0.18);
             x = job.spot.cx - job.spot.r * 0.91 + nameProgress * job.spot.r * 1.82;
