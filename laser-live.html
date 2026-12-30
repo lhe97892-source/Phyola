@@ -1454,10 +1454,10 @@
 
       function drawCard3D(ctx, cx, cy, r, name, img, isVip, p) {
         ctx.save();
-        // Remove the previous animation frame in this spot; never leave a full preview behind.
-        ctx.clearRect(cx - r * 1.55, cy - r * 1.55, r * 3.1, r * 3.1 + 70);
+        // Clear only the circular portrait and its name area.
+        ctx.clearRect(cx - r - 24, cy - r - 24, r * 2 + 48, r * 2 + 100);
         const portraitProgress = Math.max(0, Math.min(1, p / 0.82));
-        const revealRadius = Math.sqrt(portraitProgress) * r * 1.42;
+        const revealRadius = Math.sqrt(portraitProgress) * r;
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, revealRadius, 0, Math.PI * 2);
@@ -1472,8 +1472,12 @@
           ctx.fillText((name[0] || 'T').toUpperCase(), cx, cy + 2);
         }
         ctx.restore();
-        ctx.strokeStyle = isVip ? '#b8860b' : '#777'; ctx.lineWidth = 3;
-        ctx.strokeRect(cx-r, cy-r, r*2, r*2);
+        // Keep the portrait frame perfectly round, like the original laser portrait.
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = isVip ? '#b8860b' : '#777';
+        ctx.lineWidth = 5;
+        ctx.stroke();
         // Laser-engrave the account name directly below the portrait during the final scan.
         if (name && p > 0.82) {
           const nameProgress = Math.max(0, Math.min(1, (p - 0.82) / 0.18));
@@ -1506,41 +1510,9 @@
       let hasFinishedPortraitOnSheet = false;
       bridge.markThreeReady({
         onJobStart(job) {
-          // Move the last completed portrait down on the same sheet before starting the next one.
-          if (hasFinishedPortraitOnSheet) {
-            const previous = document.createElement("canvas");
-            previous.width = 1024;
-            previous.height = 1024;
-            const pctx = previous.getContext("2d");
-            // Preserve the complete previous circular portrait and its engraved name.
-            pctx.save();
-            pctx.beginPath();
-            pctx.arc(512, 500, 450, 0, Math.PI * 2);
-            pctx.clip();
-            pctx.drawImage(sCanvas, 0, 0, 1024, 1024);
-            pctx.restore();
-            pctx.save();
-            pctx.fillStyle = "#ffffff";
-            pctx.fillRect(0, 0, 1024, 1024);
-            pctx.beginPath();
-            pctx.arc(512, 500, 450, 0, Math.PI * 2);
-            pctx.clip();
-            pctx.drawImage(sCanvas, 0, 0, 1024, 1024);
-            pctx.restore();
-            sCtx.fillStyle = "#ffffff";
-            sCtx.fillRect(0, 0, 1024, 1024);
-            // Move the circular portrait down as a whole; keep its round silhouette.
-            sCtx.drawImage(previous, 302, 0, 420, 420, 302, 590, 420, 420);
-            // Re-render a clean circular crop from the previous full sheet in the lower area.
-            sCtx.save();
-            sCtx.beginPath();
-            sCtx.arc(512, 800, 184, 0, Math.PI * 2);
-            sCtx.clip();
-            sCtx.drawImage(previous, 62, 50, 900, 900, 328, 616, 368, 368);
-            sCtx.restore();
-          }
-          // New viewer portrait is engraved in the upper half; previous portrait stays below.
-          job.spot = { cx: 512, cy: 250, r: 220 };
+          // Return to the original single, large circular profile portrait layout.
+          clearCream();
+          job.spot = PRINT_SPOTS[0];
           hasFinishedPortraitOnSheet = false;
           laserBeam.visible = true;
           sheetTex.needsUpdate = true;
@@ -1554,7 +1526,7 @@
             // and winds outward in smooth concentric turns.
             const t = Math.min(1, p / 0.82);
             const angle = t * Math.PI * 2 * 26;
-            const radius = Math.sqrt(t) * job.spot.r * 1.42;
+            const radius = Math.sqrt(t) * job.spot.r;
             x = job.spot.cx + Math.cos(angle) * radius;
             y = job.spot.cy + Math.sin(angle) * radius;
           } else {
