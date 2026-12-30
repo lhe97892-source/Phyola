@@ -265,6 +265,10 @@
       max-width: 92vw;
     }
 
+    .gift-showcase{position:fixed;left:2.2vw;top:31%;z-index:36;display:flex;align-items:center;gap:6px;max-width:42vw;padding:7px;border:1px solid rgba(255,215,120,.55);border-radius:14px;background:rgba(12,12,16,.72);box-shadow:0 5px 18px #0007;pointer-events:none}
+    .gift-showcase .gift-tile{width:clamp(29px,5.2vw,48px);height:clamp(34px,6vw,54px);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:9px;background:linear-gradient(145deg,#29232c,#11131a);border:1px solid #d6ad55;font-size:clamp(19px,3.4vw,31px);filter:drop-shadow(0 2px 4px #0008)}
+    .gift-showcase .gift-tile:nth-child(2){border-color:#ff668c}.gift-showcase .gift-tile:nth-child(3){border-color:#69d8ff}.gift-showcase .gift-tile:nth-child(4){border-color:#e9c35c}.gift-showcase .gift-tile:nth-child(5){border-color:#c69cff}
+    @media(max-width:600px){.gift-showcase{left:7px;top:29%;gap:3px;padding:4px;max-width:48vw}.gift-showcase .gift-tile{width:30px;height:34px;font-size:19px}}
     /* Clean LIVE overlay: large monochrome viewers and gold gift supporters. */
     .retention-banner{display:none!important}
     #interactionPanel > strong,#interactionPanel > div:not(.panel-actions){display:none!important}
@@ -323,6 +327,7 @@
     </div>
   </div>
   <div class="err-banner" id="errBanner"></div>
+  <div id="giftShowcase" class="gift-showcase" aria-label="TikTok gift icons"><span class="gift-tile">❤️</span><span class="gift-tile">🌹</span><span class="gift-tile">💎</span><span class="gift-tile">🦁</span><span class="gift-tile">👑</span></div>
   <div class="retention-banner" id="retentionBanner"><strong>💖 အသည်းပေးပြီး ကိုယ့်ပုံရယူပါ!</strong><span>LIVE ဝင်ကြည့်သူတိုင်း အသည်းလေးပေးပါနော်။ အသည်းပေးသူရဲ့ Profile ပုံကို လေဆာနဲ့ ၃၀ စက္ကန့် ဆွဲပေးပါမယ်။</span><span class="retention-stats" id="retentionStats">သင့်အလှည့်ရောက်ရင် မျက်စိရှေ့မှာ ပုံပေါ်လာပါမယ်။</span></div><div class="interaction-panel" id="interactionPanel"><strong>✨ ကိုယ့်ပုံရဖို့ ဒီလိုလုပ်ပါ</strong><div><b>HI</b> = ကိုယ့် Profile ပုံ · <b>CAT / DOG / ROSE / HEART</b> = အနုပညာပုံ</div><div class="command-list"><span class="command-chip">HI</span><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
   <div id="effectOverlay" aria-hidden="true">💖</div>
   <div id="galleryModal" role="dialog" aria-modal="true" aria-label="ပုံ Gallery"><div class="gallery-box"><div class="gallery-head"><strong>🖼️ Laser ပုံ Gallery</strong><button id="btnCloseGallery" class="b-rst">ပိတ်ရန်</button></div><div id="galleryGrid" class="gallery-grid"></div><button id="btnClearGallery" class="b-rst" style="margin-top:12px">Gallery ရှင်းရန်</button></div></div>
