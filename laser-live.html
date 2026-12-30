@@ -1455,7 +1455,8 @@
         ctx.save();
         // Remove the previous animation frame in this spot; never leave a full preview behind.
         ctx.clearRect(cx - r * 1.55, cy - r * 1.55, r * 3.1, r * 3.1 + 70);
-        const revealHeight = Math.max(0, Math.min(1, p)) * r * 2;
+        const portraitProgress = Math.max(0, Math.min(1, p / 0.82));
+        const revealHeight = portraitProgress * r * 2;
         ctx.save();
         ctx.beginPath();
         ctx.rect(cx-r, cy-r, r*2, revealHeight);
@@ -1505,14 +1506,21 @@
         onJobStart() { laserBeam.visible = true; },
         onJobProgress(job) {
           const p = Math.min(1, job.progress);
-          // Serpentine raster scan, reversing direction on every row.
-          const scanRows = 90;
-          const scan = Math.min(0.999999, p) * scanRows;
-          const row = Math.floor(scan);
-          const across = scan - row;
-          const leftToRight = row % 2 === 0;
-          const x = job.spot.cx - job.spot.r + (leftToRight ? across : 1-across) * job.spot.r * 2;
-          const y = job.spot.cy - job.spot.r + (row / scanRows) * job.spot.r * 2;
+          // First engrave the portrait, then move the laser head below it to write the account name.
+          let x, y;
+          if (p <= 0.82) {
+            const scanRows = 90;
+            const scan = Math.min(0.999999, p / 0.82) * scanRows;
+            const row = Math.floor(scan);
+            const across = scan - row;
+            const leftToRight = row % 2 === 0;
+            x = job.spot.cx - job.spot.r + (leftToRight ? across : 1-across) * job.spot.r * 2;
+            y = job.spot.cy - job.spot.r + (row / scanRows) * job.spot.r * 2;
+          } else {
+            const nameProgress = Math.min(1, (p - 0.82) / 0.18);
+            x = job.spot.cx - job.spot.r * 0.91 + nameProgress * job.spot.r * 1.82;
+            y = job.spot.cy + job.spot.r + Math.max(34, job.spot.r * 0.11);
+          }
           const pt3 = canvasTo3D(x, y);
           blackHead.position.x += (pt3.x - blackHead.position.x) * 0.48;
           carriageAssembly.position.z += (pt3.z - carriageAssembly.position.z) * 0.48;
@@ -1520,15 +1528,10 @@
           sheetTex.needsUpdate = true;
         },
         onJobFinish(finishedJob, resetTopSheet) {
+          // Keep the completed portrait and engraved account name on the same white sheet.
+          // It remains visible until the next viewer's portrait starts in this drawing area.
           laserBeam.visible = false;
-          const prev = document.createElement("canvas");
-          prev.width = 1024; prev.height = 2048;
-          prev.getContext("2d").drawImage(hangCanvas, 0, 0);
-          hCtx.fillStyle = "#f2e7cc"; hCtx.fillRect(0, 0, 1024, 2048);
-          hCtx.drawImage(prev, 0, 285);
-          drawCard3D(hCtx, 512, 150, 96, finishedJob.name, finishedJob.img, finishedJob.isVip, 1);
-          hangTex.needsUpdate = true;
-          if (resetTopSheet) clearCream();
+          sheetTex.needsUpdate = true;
         },
         onReset() {
           laserBeam.visible = false;
