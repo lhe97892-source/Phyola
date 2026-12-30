@@ -576,7 +576,7 @@
             if (!AudioCtx) return null;
             ctx = new AudioCtx();
             master = ctx.createGain();
-            master.gain.value = 0.9;
+            master.gain.value = 0.65;
             master.connect(ctx.destination);
           }
           return ctx;
@@ -640,7 +640,7 @@
             if (noiseGain) {
               noiseGain.gain.cancelScheduledValues(now);
               noiseGain.gain.setValueAtTime(0.0001, now);
-              noiseGain.gain.linearRampToValueAtTime(isVip ? 0.23 : 0.19, now + 0.25);
+              noiseGain.gain.linearRampToValueAtTime(isVip ? 0.075 : 0.06, now + 0.25);
             }
           };
           if (audioCtx.state === "suspended") audioCtx.resume().then(begin).catch(err => console.warn("Drawing audio resume failed", err));
@@ -652,7 +652,7 @@
           const now = ctx.currentTime;
           // Gentle paper-contact texture variation, without any high-pitched whine.
           noiseFilter.frequency.setTargetAtTime(1150 + 650 * (0.5 + 0.5 * Math.sin(p * Math.PI * 7)), now, 0.22);
-          noiseGain.gain.setTargetAtTime((isVip ? 0.23 : 0.19) * (0.88 + 0.12 * Math.sin(p * Math.PI * 9)), now, 0.08);
+          noiseGain.gain.setTargetAtTime((isVip ? 0.075 : 0.06) * (0.88 + 0.12 * Math.sin(p * Math.PI * 9)), now, 0.08);
         }
         function stopLaser() {
           if (!ctx) return;
@@ -675,7 +675,7 @@
             o.type = "triangle";
             o.frequency.setValueAtTime(320, now);
             o.frequency.exponentialRampToValueAtTime(95, now + 0.11);
-            g.gain.setValueAtTime(0.09, now);
+            g.gain.setValueAtTime(0.035, now);
             g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
             o.connect(g); g.connect(master || audioCtx.destination);
             o.start(now); o.stop(now + 0.14);
@@ -702,7 +702,7 @@
               filter.type = "bandpass";
               filter.frequency.value = 2150;
               filter.Q.value = 0.75;
-              gain.gain.value = 0.42;
+              gain.gain.value = 0.12;
               source.connect(filter);
               filter.connect(gain);
               gain.connect(master || audioCtx.destination);
