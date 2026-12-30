@@ -361,7 +361,7 @@
       // ပုံတစ်ပုံလျှင် စက္ကူမျက်နှာပြင်အပြည့် တစ်ကြိမ်ဆွဲမည်
       // One large portrait per full blue sheet.
       const PRINT_SPOTS = [
-        { cx: 512, cy: 455, r: 345 }
+        { cx: 512, cy: 500, r: 450 }
       ];
 
       let threeReady = false;
@@ -640,7 +640,8 @@
       let voiceEnabled=true,voiceBusy=false,galleryItems=[];try{galleryItems=JSON.parse(localStorage.getItem("streamhub_laser_gallery")||"[]");}catch{}
       const effectOverlay=document.getElementById("effectOverlay");let effectTimer=null;
       function showGiftEffect(emoji,label){effectOverlay.textContent=emoji;effectOverlay.classList.remove("show");void effectOverlay.offsetWidth;effectOverlay.classList.add("show");if(effectTimer)clearTimeout(effectTimer);effectTimer=setTimeout(()=>effectOverlay.classList.remove("show"),1200);if(label)speakMyanmar(label);}
-      async function speakMyanmar(text){if(!voiceEnabled||!text||voiceBusy)return;voiceBusy=true;try{const r=await fetch("/voice",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:String(text).slice(0,240),voice:"my-MM-NilarNeural"})});if(!r.ok)throw Error("voice unavailable");const audio=new Audio(URL.createObjectURL(await r.blob()));audio.onended=audio.onerror=()=>{URL.revokeObjectURL(audio.src);voiceBusy=false;};await audio.play();}catch(e){voiceBusy=false;console.warn("Myanmar voice unavailable",e);}}
+      const myanmarSpeechQueue=[];
+       async function speakMyanmar(text){if(!voiceEnabled||!text)return;myanmarSpeechQueue.push(String(text).slice(0,220));if(voiceBusy)return;voiceBusy=true;while(myanmarSpeechQueue.length&&voiceEnabled){const line=myanmarSpeechQueue.shift();try{const r=await fetch("/voice",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:line,voice:"my-MM-NilarNeural"})});if(!r.ok)throw Error("voice unavailable");const audio=new Audio(URL.createObjectURL(await r.blob()));await new Promise(resolve=>{const done=()=>{URL.revokeObjectURL(audio.src);resolve();};audio.onended=done;audio.onerror=done;audio.play().catch(done);});}catch(e){console.warn("Myanmar voice unavailable",e);}}voiceBusy=false;}
        function renderGallery(){const grid=document.getElementById("galleryGrid");grid.replaceChildren();if(!galleryItems.length){const p=document.createElement("p");p.textContent="ပုံမရှိသေးပါ။ ပုံတစ်ပုံ ပြီးဆုံးမှ Gallery ထဲ သိမ်းပါမယ်။";grid.appendChild(p);return;}galleryItems.forEach(item=>{const card=document.createElement("div");card.className="gallery-card";const imageSource=item.imageData||item.avatarUrl;if(imageSource){const img=document.createElement("img");img.src=imageSource;img.alt=item.name||"Laser art";card.appendChild(img);}else{const ph=document.createElement("div");ph.className="gallery-placeholder";ph.textContent=item.emoji||"🎨";card.appendChild(ph);}const cap=document.createElement("small");cap.textContent=(item.name||"Viewer")+" · "+(item.label||"Laser Art");card.appendChild(cap);grid.appendChild(card);});}
        function saveGalleryItem(job){let imageData="";try{if(job.img){const thumb=document.createElement("canvas");thumb.width=240;thumb.height=240;thumb.getContext("2d").drawImage(job.img,0,0,240,240);imageData=thumb.toDataURL("image/jpeg",0.58);}}catch{}galleryItems.unshift({name:job.name,imageData,avatarUrl:job.avatarUrl||"",emoji:job.artEmoji||"🎨",label:job.artLabel||(job.isVip?"VIP Gift Art":"Laser Portrait"),createdAt:Date.now()});galleryItems=galleryItems.slice(0,30);try{localStorage.setItem("streamhub_laser_gallery",JSON.stringify(galleryItems));}catch{galleryItems=galleryItems.slice(0,10);try{localStorage.setItem("streamhub_laser_gallery",JSON.stringify(galleryItems));}catch{}}renderGallery();}
        document.getElementById("btnOpenGallery").addEventListener("click",()=>{renderGallery();document.getElementById("galleryModal").classList.add("open");});
@@ -1059,7 +1060,7 @@
               const key=Object.keys(ART_CHOICES).find(k=>new RegExp("\\b"+k+"\\b","i").test(lower)) || (/^(hi|hello|မင်္ဂလာပါ|ပုံဆွဲပေးပါ)$/i.test(lower)?"hi":null);
               const viewer=String(d.nickname||d.username||"မိတ်ဆွေ").slice(0,36);
               if(key){const art=ART_CHOICES[key];document.getElementById("lastChoice").textContent=viewer+" ရွေးထားသည်: "+art.label;const stats=document.getElementById("retentionStats");if(stats)stats.textContent=viewer+" အတွက် "+art.label+" ကို အလှည့်ကျ ဆွဲနေပါပြီ · စောင့်ကြည့်ပေးပါ။";enqueuePrint({name:viewer,avatarUrl:d.avatarUrl||"",diamonds:1,artKey:key,artEmoji:art.emoji,artLabel:art.label,durationSeconds:5,priority:true});speakMyanmar(viewer+" ရေ၊ "+art.label+" ကို ရွေးပေးတာ ကျေးဇူးပါ။ "+commentText+"။ ပုံကို မြန်မြန်ဆွဲပေးနေပါတယ်။");}
-              else speakMyanmar(viewer+" ရဲ့ ကွန်မန့်ကို ဖတ်ပေးပါမယ်။ "+commentText+"။ ကိုယ့်ပုံဆွဲဖို့ HI လို့လည်း ရေးနိုင်ပါတယ်။");
+              else speakMyanmar(viewer+" ရဲ့ ကွန်မန့်က "+commentText+" ပါ။ ကျေးဇူးတင်ပါတယ်။ ကိုယ့်ပုံဆွဲဖို့ HI လို့လည်း ရေးနိုင်ပါတယ်။");
               return;
             }
             if (d.type === "member") {
@@ -1068,14 +1069,14 @@
               const viewerName = String(d.nickname || d.username || "TikTok Viewer");
               showLiveIdentity("viewer", d);
               const stats = document.getElementById("retentionStats");
-              if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ရဲ့ Profile ပုံကို ၁၀ စက္ကန့် လေဆာနဲ့ ဆွဲပေးနေပါပြီ။";
+              if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ရဲ့ Profile ပုံကို ၇ စက္ကန့် လေဆာနဲ့ ဆွဲပေးနေပါပြီ။";
               const joinedKey = String(d.username || viewerName).toLowerCase();
               if (!joinedPortraitUsers.has(joinedKey)) {
                 joinedPortraitUsers.add(joinedKey);
-                document.getElementById("lastChoice").textContent = viewerName + " ဝင်ရောက်ကြည့်ရှုလာပါပြီ · Profile ပုံ ၁၀ စက္ကန့်";
+                document.getElementById("lastChoice").textContent = viewerName + " ဝင်ရောက်ကြည့်ရှုလာပါပြီ · Profile ပုံ ၇ စက္ကန့်";
                 enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "👋", artLabel: "LIVE ဝင်လာသူ၏ Profile ပုံ", durationSeconds: 3.5, priority: true });
               }
-              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ဝင်လာတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။ သင့် Profile ပုံကို လေဆာနဲ့ ၁၀ စက္ကန့် ဆွဲပေးနေပါပြီ။");
+              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ဝင်လာတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။ သင့် Profile ပုံကို လေဆာနဲ့ ၇ စက္ကန့် ဆွဲပေးနေပါပြီ။");
               return;
             }
             if (d.type === "like") {
