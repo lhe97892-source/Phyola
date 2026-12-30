@@ -941,7 +941,7 @@
 
       function enqueuePrint(item) {
         soundEngine.unlock();
-        const job = { ...item };
+        const job = { ...item, durationSeconds: 30 };
         if (job.priority) {
           queue.unshift(job);
           if (activeJob) activeJob.fastTrack = true;
@@ -1264,8 +1264,8 @@
               soundEngine.startLaser(activeJob.isVip);
             }
           } else if (activeJob.phase === "drawing") {
-            const speedBoost = activeJob.fastTrack ? 3.2 : 1;
-            activeJob.progress = Math.min(1, activeJob.progress + (dt * speedBoost) / (activeJob.durationSeconds || 11));
+            // Keep every portrait drawing at a steady 30-second duration.
+            activeJob.progress = Math.min(1, activeJob.progress + dt / 30);
             soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
 
             if (!threeReady) {
