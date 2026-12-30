@@ -269,7 +269,7 @@
     .gift-showcase .gift-tile{width:clamp(29px,5.2vw,48px);height:clamp(34px,6vw,54px);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:9px;background:linear-gradient(145deg,#29232c,#11131a);border:1px solid #d6ad55;font-size:clamp(19px,3.4vw,31px);filter:drop-shadow(0 2px 4px #0008)}
     .gift-showcase .gift-tile:nth-child(2){border-color:#ff668c}.gift-showcase .gift-tile:nth-child(3){border-color:#69d8ff}.gift-showcase .gift-tile:nth-child(4){border-color:#e9c35c}.gift-showcase .gift-tile:nth-child(5){border-color:#c69cff}
     @media(max-width:600px){.gift-showcase{left:7px;top:29%;gap:3px;padding:4px;max-width:48vw}.gift-showcase .gift-tile{width:30px;height:34px;font-size:19px}}
-    .live-show-panel{position:fixed;right:2vw;top:43%;z-index:58;width:min(245px,31vw);padding:10px 12px;border:1px solid #d7b65d;border-radius:13px;background:rgba(10,12,17,.88);color:#fff;box-shadow:0 6px 20px #0008;pointer-events:none;font-size:clamp(10px,1.35vw,14px)}
+    .live-show-panel{display:none!important;position:fixed;right:2vw;top:43%;z-index:58;width:min(245px,31vw);padding:10px 12px;border:1px solid #d7b65d;border-radius:13px;background:rgba(10,12,17,.88);color:#fff;box-shadow:0 6px 20px #0008;pointer-events:none;font-size:clamp(10px,1.35vw,14px)}
     .live-show-panel .show-title{font-weight:950;color:#ffdf83;font-size:1.1em;margin-bottom:6px}.live-show-panel .show-row{margin:5px 0;line-height:1.35;overflow-wrap:anywhere}.live-show-panel .show-row b{color:#ffe39a}.live-show-panel .top-support{border-top:1px solid #ffffff2b;margin-top:7px;padding-top:6px}
     @media(max-width:600px){.live-show-panel{right:7px;top:44%;width:min(170px,38vw);padding:7px;font-size:10px}}
     /* Clean LIVE overlay: large monochrome viewers and gold gift supporters. */
@@ -330,7 +330,7 @@
     </div>
   </div>
   <div class="err-banner" id="errBanner"></div>
-  <section class="live-show-panel" aria-live="polite"><div class="show-title">✨ LIVE SHOW</div><div class="show-row" id="showCurrent">🎨 ပုံဆွဲရန် စောင့်နေသည်</div><div class="show-row" id="showQueue">⏳ စောင့်ဆိုင်းသူ ၀ ဦး</div><div class="show-row top-support" id="showTop">👑 ထိပ်တန်း Gift ပေးသူ မရှိသေးပါ</div><div class="show-row" id="showPrompt">💬 ပုံရွေးရန် HI / CAT / DOG / ROSE / HEART</div></section>
+  <section class="live-show-panel" aria-live="polite" hidden><div class="show-title">✨ LIVE SHOW</div><div class="show-row" id="showCurrent">🎨 ပုံဆွဲရန် စောင့်နေသည်</div><div class="show-row" id="showQueue">⏳ စောင့်ဆိုင်းသူ ၀ ဦး</div><div class="show-row top-support" id="showTop">👑 ထိပ်တန်း Gift ပေးသူ မရှိသေးပါ</div><div class="show-row" id="showPrompt">💬 ပုံရွေးရန် HI / CAT / DOG / ROSE / HEART</div></section>
   <div id="giftShowcase" class="gift-showcase" aria-label="TikTok gift icons"><span class="gift-tile">❤️</span><span class="gift-tile">🌹</span><span class="gift-tile">💎</span><span class="gift-tile">🦁</span><span class="gift-tile">👑</span></div>
   <div class="retention-banner" id="retentionBanner"><strong>💖 အသည်းပေးပြီး ကိုယ့်ပုံရယူပါ!</strong><span>LIVE ဝင်ကြည့်သူတိုင်း အသည်းလေးပေးပါနော်။ အသည်းပေးသူရဲ့ Profile ပုံကို လေဆာနဲ့ ၃၀ စက္ကန့် ဆွဲပေးပါမယ်။</span><span class="retention-stats" id="retentionStats">သင့်အလှည့်ရောက်ရင် မျက်စိရှေ့မှာ ပုံပေါ်လာပါမယ်။</span></div><div class="interaction-panel" id="interactionPanel"><strong>✨ ကိုယ့်ပုံရဖို့ ဒီလိုလုပ်ပါ</strong><div><b>HI</b> = ကိုယ့် Profile ပုံ · <b>CAT / DOG / ROSE / HEART</b> = အနုပညာပုံ</div><div class="command-list"><span class="command-chip">HI</span><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
   <div id="effectOverlay" aria-hidden="true">💖</div>
@@ -1233,7 +1233,7 @@
       const wrap = document.getElementById("canvas-wrap");
       const scene = new THREE.Scene();
       scene.background = null;
-      scene.fog = new THREE.FogExp2(0x1f1108, 0.045);
+      scene.fog = new THREE.FogExp2(0x30251d, 0.018);
 
       const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
       const lookTarget = new THREE.Vector3(0, -0.55, 1.35);
@@ -1266,13 +1266,14 @@
       wrap.appendChild(renderer.domElement);
       applyCameraFraming();
 
-      scene.add(new THREE.AmbientLight(0xffdfc2, 1.05));
-      const dirLight = new THREE.DirectionalLight(0xffe7c7, 1.45);
-      dirLight.position.set(3.2, 8.8, 4.5);
+      scene.add(new THREE.HemisphereLight(0xdce8f2, 0x493323, 1.35));
+      const dirLight = new THREE.DirectionalLight(0xfff1dc, 2.0);
+      dirLight.position.set(-3.5, 7.5, 4.5);
+      dirLight.castShadow = true;
       scene.add(dirLight);
-      const fireLight = new THREE.PointLight(0xff6d00, 5.5, 13);
-      fireLight.position.set(0, -0.45, 3.85);
-      scene.add(fireLight);
+      const fillLight = new THREE.PointLight(0x9bc8e8, 1.4, 16);
+      fillLight.position.set(4, 3, -3);
+      scene.add(fillLight);
 
       function createWoodTexture(baseRgb = [90, 54, 29], grainAmp = 18) {
         const c = document.createElement("canvas");
@@ -1294,10 +1295,14 @@
 
       const woodMat = new THREE.MeshStandardMaterial({ map: createWoodTexture([92, 56, 30], 18), roughness: 0.72 });
       const legWoodMat = new THREE.MeshStandardMaterial({ map: createWoodTexture([74, 43, 22], 14), roughness: 0.78 });
+      const extrusionMat = new THREE.MeshStandardMaterial({ color: 0x252b31, metalness: 0.82, roughness: 0.29 });
+      const silverMat = new THREE.MeshStandardMaterial({ color: 0xb9c5cc, metalness: 0.88, roughness: 0.22 });
+      const rubberMat = new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.86 });
+      const screwMat = new THREE.MeshStandardMaterial({ color: 0xd8dfe2, metalness: 0.9, roughness: 0.2 });
 
       const roomFloor = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 24),
-        new THREE.MeshStandardMaterial({ map: createWoodTexture([58, 36, 20], 12), roughness: 0.85 })
+        new THREE.MeshStandardMaterial({ color: 0x55483d, roughness: 0.9 })
       );
       roomFloor.rotation.x = -Math.PI / 2;
       roomFloor.position.set(0, -3.55, 1.5);
@@ -1305,7 +1310,7 @@
 
       const backWall = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 14),
-        new THREE.MeshStandardMaterial({ map: createWoodTexture([104, 68, 42], 22), roughness: 0.92 })
+        new THREE.MeshStandardMaterial({ color: 0x75685c, roughness: 0.95 })
       );
       backWall.position.set(0, 2.2, -5.8);
       scene.add(backWall);
@@ -1319,6 +1324,27 @@
       const machineWoodBase = new THREE.Mesh(new THREE.BoxGeometry(TABLE_W, TABLE_H, TABLE_D), woodMat);
       machineWoodBase.position.set(0, TABLE_TOP_Y, PAPER_Z0);
       machineGroup.add(machineWoodBase);
+      // Realistic desktop laser engraver frame and rubber feet.
+      const frameY = 0.18, frameZ = PAPER_Z0;
+      const frameH = new THREE.BoxGeometry(0.11, 0.12, TABLE_D + 0.12);
+      const frameW = new THREE.BoxGeometry(TABLE_W + 0.12, 0.12, 0.11);
+      for (const x of [-TABLE_W * 0.5, TABLE_W * 0.5]) {
+        const beam = new THREE.Mesh(frameH, extrusionMat);
+        beam.position.set(x, frameY, frameZ); machineGroup.add(beam);
+      }
+      for (const z of [frameZ - TABLE_D * 0.5, frameZ + TABLE_D * 0.5]) {
+        const beam = new THREE.Mesh(frameW, extrusionMat);
+        beam.position.set(0, frameY, z); machineGroup.add(beam);
+      }
+      const footGeo = new THREE.CylinderGeometry(0.105, 0.12, 0.13, 24);
+      for (const x of [-TABLE_W * 0.5 + 0.12, TABLE_W * 0.5 - 0.12]) {
+        for (const z of [frameZ - TABLE_D * 0.5 + 0.12, frameZ + TABLE_D * 0.5 - 0.12]) {
+          const foot = new THREE.Mesh(footGeo, rubberMat);
+          foot.position.set(x, TABLE_TOP_Y - TABLE_H * 0.5 - 0.065, z);
+          machineGroup.add(foot);
+        }
+      }
+
 
       const legTopY = TABLE_TOP_Y - TABLE_H * 0.5;
       const legBottomY = -3.55;
@@ -1393,6 +1419,20 @@
       );
       blackHead.position.set(0, 0.06, 0);
       carriageAssembly.add(blackHead);
+      // Detailed laser module housing, cooling fins, lens collar and nozzle.
+      const headTop = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.09, 0.34), extrusionMat);
+      headTop.position.set(0, 0.18, 0); carriageAssembly.add(headTop);
+      for (let i=0;i<5;i++) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.018,0.31), silverMat);
+        fin.position.set(0,0.105+i*0.025,0.02); carriageAssembly.add(fin);
+      }
+      const lensCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.065,0.12,24), silverMat);
+      lensCollar.position.set(0,-0.105,0); carriageAssembly.add(lensCollar);
+      const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.055,0.16,24), extrusionMat);
+      nozzle.position.set(0,-0.235,0); carriageAssembly.add(nozzle);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.026,20), new THREE.MeshBasicMaterial({color:0xff263f}));
+      lens.rotation.x=-Math.PI/2; lens.position.set(0,-0.318,0); carriageAssembly.add(lens);
+
 
       const laserBeam = new THREE.Mesh(
         new THREE.CylinderGeometry(0.012, 0.025, 0.31, 12),
@@ -1401,20 +1441,7 @@
       laserBeam.position.set(0, -0.16, 0); laserBeam.visible = false;
       blackHead.add(laserBeam);
 
-      const campfireGroup = new THREE.Group();
-      campfireGroup.position.set(0, -0.62, 3.85);
-      scene.add(campfireGroup);
-      const flames = [];
-      for (let i = 0; i < 8; i++) {
-        const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(0.18, 0.75, 12),
-          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff5722 : 0xffab00 })
-        );
-        cone.position.set((i - 3.5) * 0.11, 0.38, 0);
-        cone.userData.phase = i * 0.8;
-        campfireGroup.add(cone);
-        flames.push(cone);
-      }
+      // Workshop ambience: practical lighting, no decorative flame props.
 
       function canvasTo3D(cx, cy) {
         return { x: (cx / 1024 - 0.5) * PAPER_W, z: PAPER_Z0 + (cy / 1024 - 0.5) * PAPER_D };
