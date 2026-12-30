@@ -269,6 +269,9 @@
     .gift-showcase .gift-tile{width:clamp(29px,5.2vw,48px);height:clamp(34px,6vw,54px);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:9px;background:linear-gradient(145deg,#29232c,#11131a);border:1px solid #d6ad55;font-size:clamp(19px,3.4vw,31px);filter:drop-shadow(0 2px 4px #0008)}
     .gift-showcase .gift-tile:nth-child(2){border-color:#ff668c}.gift-showcase .gift-tile:nth-child(3){border-color:#69d8ff}.gift-showcase .gift-tile:nth-child(4){border-color:#e9c35c}.gift-showcase .gift-tile:nth-child(5){border-color:#c69cff}
     @media(max-width:600px){.gift-showcase{left:7px;top:29%;gap:3px;padding:4px;max-width:48vw}.gift-showcase .gift-tile{width:30px;height:34px;font-size:19px}}
+    .live-show-panel{position:fixed;right:2vw;top:43%;z-index:58;width:min(245px,31vw);padding:10px 12px;border:1px solid #d7b65d;border-radius:13px;background:rgba(10,12,17,.88);color:#fff;box-shadow:0 6px 20px #0008;pointer-events:none;font-size:clamp(10px,1.35vw,14px)}
+    .live-show-panel .show-title{font-weight:950;color:#ffdf83;font-size:1.1em;margin-bottom:6px}.live-show-panel .show-row{margin:5px 0;line-height:1.35;overflow-wrap:anywhere}.live-show-panel .show-row b{color:#ffe39a}.live-show-panel .top-support{border-top:1px solid #ffffff2b;margin-top:7px;padding-top:6px}
+    @media(max-width:600px){.live-show-panel{right:7px;top:44%;width:min(170px,38vw);padding:7px;font-size:10px}}
     /* Clean LIVE overlay: large monochrome viewers and gold gift supporters. */
     .retention-banner{display:none!important}
     #interactionPanel > strong,#interactionPanel > div:not(.panel-actions){display:none!important}
@@ -327,6 +330,7 @@
     </div>
   </div>
   <div class="err-banner" id="errBanner"></div>
+  <section class="live-show-panel" aria-live="polite"><div class="show-title">✨ LIVE SHOW</div><div class="show-row" id="showCurrent">🎨 ပုံဆွဲရန် စောင့်နေသည်</div><div class="show-row" id="showQueue">⏳ စောင့်ဆိုင်းသူ ၀ ဦး</div><div class="show-row top-support" id="showTop">👑 ထိပ်တန်း Gift ပေးသူ မရှိသေးပါ</div><div class="show-row" id="showPrompt">💬 ပုံရွေးရန် HI / CAT / DOG / ROSE / HEART</div></section>
   <div id="giftShowcase" class="gift-showcase" aria-label="TikTok gift icons"><span class="gift-tile">❤️</span><span class="gift-tile">🌹</span><span class="gift-tile">💎</span><span class="gift-tile">🦁</span><span class="gift-tile">👑</span></div>
   <div class="retention-banner" id="retentionBanner"><strong>💖 အသည်းပေးပြီး ကိုယ့်ပုံရယူပါ!</strong><span>LIVE ဝင်ကြည့်သူတိုင်း အသည်းလေးပေးပါနော်။ အသည်းပေးသူရဲ့ Profile ပုံကို လေဆာနဲ့ ၃၀ စက္ကန့် ဆွဲပေးပါမယ်။</span><span class="retention-stats" id="retentionStats">သင့်အလှည့်ရောက်ရင် မျက်စိရှေ့မှာ ပုံပေါ်လာပါမယ်။</span></div><div class="interaction-panel" id="interactionPanel"><strong>✨ ကိုယ့်ပုံရဖို့ ဒီလိုလုပ်ပါ</strong><div><b>HI</b> = ကိုယ့် Profile ပုံ · <b>CAT / DOG / ROSE / HEART</b> = အနုပညာပုံ</div><div class="command-list"><span class="command-chip">HI</span><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
   <div id="effectOverlay" aria-hidden="true">💖</div>
@@ -372,6 +376,14 @@
       let activeJob = null;
       let queue = [];
       let autoTimer = null;
+      const giftScores = new Map();
+      function updateLiveShowPanel(){
+        const current=document.getElementById("showCurrent"), waiting=document.getElementById("showQueue"), top=document.getElementById("showTop");
+        if(current) current.textContent=activeJob ? "🔥 ယခုဆွဲနေသည်: "+activeJob.name : "🎨 နောက်ပုံ စတင်ရန် အသင့်";
+        if(waiting){const names=queue.slice(0,2).map(x=>x.name||"Viewer");waiting.textContent="⏳ စောင့်ဆိုင်းသူ "+queue.length+" ဦး"+(names.length?" · "+names.join(", "):"");}
+        if(top){const ranked=[...giftScores.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);top.textContent=ranked.length?"👑 Gift Top: "+ranked.map((x,i)=>(i+1)+". "+x[0]+" ("+x[1]+")").join(" · "):"👑 ထိပ်တန်း Gift ပေးသူ မရှိသေးပါ";}
+      }
+      function recordGiftSupporter(data){const name=String(data.nickname||data.username||"TikTok မိတ်ဆွေ").replace(/^@/,"").slice(0,28);const count=Math.max(1,Number(data.giftCount||data.repeatCount||1));giftScores.set(name,(giftScores.get(name)||0)+count);updateLiveShowPanel();}
       let onJobStart3D = null;
       let onJobProgress3D = null;
       let onJobFinish3D = null;
@@ -844,12 +856,14 @@
       function enqueuePrint(item) {
         soundEngine.unlock();
         queue.push(item);
+        updateLiveShowPanel();
         processNextInQueue();
       }
 
       async function processNextInQueue() {
         if (activeJob || queue.length === 0) return;
         const item = queue.shift();
+        updateLiveShowPanel();
         const sourceAvatar = await loadAvatar(item.avatarUrl);
         const img = sourceAvatar ? makeLaserPortrait(sourceAvatar) : null;
         const spot = PRINT_SPOTS[spotIndex];
@@ -863,6 +877,7 @@
           isVip:isBigGiftTier(item),avatarUrl:String(item.avatarUrl||""),artKey:item.artKey||"",artEmoji:item.artEmoji||"",artLabel:item.artLabel||""
         };
         window.__PLOTTER_CURRENT_JOB__=activeJob;
+        updateLiveShowPanel();
         if (onJobStart3D) onJobStart3D(activeJob);
       }
 
@@ -1079,7 +1094,8 @@
               const g = String(d.giftName || d.name || "").toLowerCase();
               const emoji = /rose|flower|ပန်း/.test(g) ? "🌹" : /heart|love/.test(g) ? "💖" : /lion|universe|dragon|galaxy/.test(g) ? "🦁" : /diamond/.test(g) ? "💎" : "🎁";
               showLiveIdentity("gifter", { ...d, ...giftItem, giftName: d.giftName || giftItem.giftName || "TikTok Gift" }, emoji);
-              showGiftEffect(emoji, (d.nickname || d.username || "TikTok User") + " sent a gift");
+              recordGiftSupporter({ ...d, giftCount: giftItem.giftCount || d.giftCount || 1 });
+              showGiftEffect(emoji, (d.nickname || d.username || "မိတ်ဆွေ") + " ရေ၊ လက်ဆောင်ပေးလို့ ကျေးဇူးတင်ပါတယ်။");
               enqueuePrint(giftItem);
             }
           } catch (e) {}
@@ -1174,7 +1190,9 @@
                 if (!threeReady) clearFallbackCanvas();
               }
               saveGalleryItem(finishedJob);
+              speakMyanmar(finishedJob.name+" ရေ၊ သင့်ပုံလေး ပြီးပါပြီ။ Gallery ထဲမှာလည်း သိမ်းထားပါတယ်။");
               window.__PLOTTER_CURRENT_JOB__=null;
+              updateLiveShowPanel();
               if (onJobFinish3D) onJobFinish3D(finishedJob, resetTopSheet);
               processNextInQueue();
             }
@@ -1185,6 +1203,7 @@
       const savedTarget = localStorage.getItem("tiktok_live_target") || "";
       if (savedTarget) { liveLinkInput.value = savedTarget; currentTarget = savedTarget; }
       connectWS(currentTarget);
+      updateLiveShowPanel();
       requestAnimationFrame(tickDraw);
 
       window.__PLOTTER_BRIDGE__ = {
