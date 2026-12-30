@@ -359,11 +359,9 @@
         { name: "yu_919_", avatarUrl: "", diamonds: 10 }
       ];
       // ပုံတစ်ပုံလျှင် စက္ကူမျက်နှာပြင်အပြည့် တစ်ကြိမ်ဆွဲမည်
+      // One large portrait per full blue sheet.
       const PRINT_SPOTS = [
-        { cx: 266, cy: 264, r: 132 },
-        { cx: 758, cy: 264, r: 132 },
-        { cx: 266, cy: 736, r: 132 },
-        { cx: 758, cy: 736, r: 132 }
+        { cx: 512, cy: 455, r: 345 }
       ];
 
       let threeReady = false;
@@ -413,7 +411,7 @@
       }
 
       function clearFallbackCanvas() {
-        fCtx.fillStyle = "#f2e7cc";
+        fCtx.fillStyle = "#4f91c7";
         fCtx.fillRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
       }
       clearFallbackCanvas();
@@ -855,7 +853,11 @@
 
       function enqueuePrint(item) {
         soundEngine.unlock();
-        queue.push(item);
+        const job = { ...item };
+        if (job.priority) {
+          queue.unshift(job);
+          if (activeJob) activeJob.fastTrack = true;
+        } else queue.push(job);
         updateLiveShowPanel();
         processNextInQueue();
       }
@@ -1056,7 +1058,7 @@
               const commentText=String(d.text||"").trim(),lower=commentText.toLowerCase();
               const key=Object.keys(ART_CHOICES).find(k=>new RegExp("\\b"+k+"\\b","i").test(lower)) || (/^(hi|hello|မင်္ဂလာပါ|ပုံဆွဲပေးပါ)$/i.test(lower)?"hi":null);
               const viewer=String(d.nickname||d.username||"မိတ်ဆွေ").slice(0,36);
-              if(key){const art=ART_CHOICES[key];document.getElementById("lastChoice").textContent=viewer+" ရွေးထားသည်: "+art.label;const stats=document.getElementById("retentionStats");if(stats)stats.textContent=viewer+" အတွက် "+art.label+" ကို အလှည့်ကျ ဆွဲနေပါပြီ · စောင့်ကြည့်ပေးပါ။";enqueuePrint({name:viewer,avatarUrl:d.avatarUrl||"",diamonds:1,artKey:key,artEmoji:art.emoji,artLabel:art.label,durationSeconds:11});speakMyanmar(viewer+" ရေ၊ "+art.label+" ကို ရွေးပေးလို့ ကျေးဇူးတင်ပါတယ်။ လေဆာနဲ့ စတင်ရေးဆွဲနေပါပြီ။");}
+              if(key){const art=ART_CHOICES[key];document.getElementById("lastChoice").textContent=viewer+" ရွေးထားသည်: "+art.label;const stats=document.getElementById("retentionStats");if(stats)stats.textContent=viewer+" အတွက် "+art.label+" ကို အလှည့်ကျ ဆွဲနေပါပြီ · စောင့်ကြည့်ပေးပါ။";enqueuePrint({name:viewer,avatarUrl:d.avatarUrl||"",diamonds:1,artKey:key,artEmoji:art.emoji,artLabel:art.label,durationSeconds:5,priority:true});speakMyanmar(viewer+" ရေ၊ "+art.label+" ကို ရွေးပေးတာ ကျေးဇူးပါ။ "+commentText+"။ ပုံကို မြန်မြန်ဆွဲပေးနေပါတယ်။");}
               else speakMyanmar(viewer+" ရေ၊ ကိုယ့်ပုံဆွဲဖို့ HI၊ ဒါမှမဟုတ် CAT၊ DOG၊ ROSE၊ HEART လို့ Comment ရေးပါ။");
               return;
             }
@@ -1071,7 +1073,7 @@
               if (!joinedPortraitUsers.has(joinedKey)) {
                 joinedPortraitUsers.add(joinedKey);
                 document.getElementById("lastChoice").textContent = viewerName + " ဝင်ရောက်ကြည့်ရှုလာပါပြီ · Profile ပုံ ၁၀ စက္ကန့်";
-                enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "👋", artLabel: "LIVE ဝင်လာသူ၏ Profile ပုံ", durationSeconds: 10 });
+                enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "👋", artLabel: "LIVE ဝင်လာသူ၏ Profile ပုံ", durationSeconds: 3.5, priority: true });
               }
               speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ဝင်လာတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။ သင့် Profile ပုံကို လေဆာနဲ့ ၁၀ စက္ကန့် ဆွဲပေးနေပါပြီ။");
               return;
@@ -1168,7 +1170,8 @@
               soundEngine.startLaser(activeJob.isVip);
             }
           } else if (activeJob.phase === "drawing") {
-            activeJob.progress = Math.min(1, activeJob.progress + dt / (activeJob.durationSeconds || 11));
+            const speedBoost = activeJob.fastTrack ? 3.2 : 1;
+            activeJob.progress = Math.min(1, activeJob.progress + (dt * speedBoost) / (activeJob.durationSeconds || 11));
             soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
 
             if (!threeReady) {
@@ -1367,7 +1370,7 @@
       const sCtx = sheetCanvas.getContext("2d");
       const sheetTex = new THREE.CanvasTexture(sheetCanvas);
       sheetTex.colorSpace = THREE.SRGBColorSpace;
-      function clearCream() { sCtx.fillStyle = "#f2e7cc"; sCtx.fillRect(0, 0, 1024, 1024); sheetTex.needsUpdate = true; }
+      function clearCream() { sCtx.fillStyle = "#4f91c7"; sCtx.fillRect(0, 0, 1024, 1024); sheetTex.needsUpdate = true; }
       clearCream();
 
       const topPaper = new THREE.Mesh(
@@ -1382,7 +1385,7 @@
       const hCtx = hangCanvas.getContext("2d");
       const hangTex = new THREE.CanvasTexture(hangCanvas);
       hangTex.colorSpace = THREE.SRGBColorSpace;
-      function clearHang() { hCtx.fillStyle = "#f2e7cc"; hCtx.fillRect(0, 0, 1024, 2048); hangTex.needsUpdate = true; }
+      function clearHang() { hCtx.fillStyle = "#4f91c7"; hCtx.fillRect(0, 0, 1024, 2048); hangTex.needsUpdate = true; }
       clearHang();
 
       const hangPivot = new THREE.Group();
