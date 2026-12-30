@@ -1059,7 +1059,7 @@
               const key=Object.keys(ART_CHOICES).find(k=>new RegExp("\\b"+k+"\\b","i").test(lower)) || (/^(hi|hello|မင်္ဂလာပါ|ပုံဆွဲပေးပါ)$/i.test(lower)?"hi":null);
               const viewer=String(d.nickname||d.username||"မိတ်ဆွေ").slice(0,36);
               if(key){const art=ART_CHOICES[key];document.getElementById("lastChoice").textContent=viewer+" ရွေးထားသည်: "+art.label;const stats=document.getElementById("retentionStats");if(stats)stats.textContent=viewer+" အတွက် "+art.label+" ကို အလှည့်ကျ ဆွဲနေပါပြီ · စောင့်ကြည့်ပေးပါ။";enqueuePrint({name:viewer,avatarUrl:d.avatarUrl||"",diamonds:1,artKey:key,artEmoji:art.emoji,artLabel:art.label,durationSeconds:5,priority:true});speakMyanmar(viewer+" ရေ၊ "+art.label+" ကို ရွေးပေးတာ ကျေးဇူးပါ။ "+commentText+"။ ပုံကို မြန်မြန်ဆွဲပေးနေပါတယ်။");}
-              else speakMyanmar(viewer+" ရေ၊ ကိုယ့်ပုံဆွဲဖို့ HI၊ ဒါမှမဟုတ် CAT၊ DOG၊ ROSE၊ HEART လို့ Comment ရေးပါ။");
+              else speakMyanmar(viewer+" ရဲ့ ကွန်မန့်ကို ဖတ်ပေးပါမယ်။ "+commentText+"။ ကိုယ့်ပုံဆွဲဖို့ HI လို့လည်း ရေးနိုင်ပါတယ်။");
               return;
             }
             if (d.type === "member") {
