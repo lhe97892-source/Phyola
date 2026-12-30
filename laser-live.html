@@ -264,6 +264,26 @@
       display: none;
       max-width: 92vw;
     }
+
+    /* Clean LIVE overlay: large monochrome viewers and gold gift supporters. */
+    .retention-banner,.interaction-panel,.music-controls,#btnToggleYouTube,.hud,.show-hud-btn{display:none!important}
+    #canvas-wrap::before{content:none!important}
+    .live-people{position:fixed;left:2.5vw;right:2.5vw;bottom:max(2vh,env(safe-area-inset-bottom));z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:2vw;pointer-events:none}
+    .live-person{min-width:0;display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:rgba(10,12,16,.9);border:2px solid #aaa;box-shadow:0 8px 28px #0009;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s}
+    .live-person.visible{opacity:1;transform:translateY(0)}
+    .live-person.viewer{border-color:#eee;background:rgba(245,245,245,.94);color:#111}
+    .live-person.gifter{border:2px solid #e7bd52;background:linear-gradient(135deg,rgba(39,27,8,.97),rgba(12,12,14,.95));color:#ffe9a5;box-shadow:0 0 24px #d9a52c66}
+    .live-person img,.live-person .avatar-empty{width:clamp(66px,12vw,112px);height:clamp(66px,12vw,112px);flex:0 0 auto;object-fit:cover;border-radius:50%;border:4px solid currentColor;background:#777}
+    .live-person.viewer img{filter:grayscale(1) contrast(1.08)}
+    .live-person.gifter img{border-color:#f5d36f;box-shadow:0 0 16px #f5d36f99}
+    .live-person .identity{min-width:0;overflow:hidden}
+    .live-person .kind{font-size:clamp(11px,1.7vw,16px);font-weight:900;letter-spacing:1px;opacity:.8}
+    .live-person .account{font-size:clamp(17px,3vw,30px);font-weight:950;line-height:1.12;overflow-wrap:anywhere;margin-top:5px}
+    .live-person .gift-line{font-size:clamp(13px,2vw,19px);font-weight:850;margin-top:6px;color:#ffdc72}
+    .gift-ribbon{position:fixed;top:2.5vh;left:50%;transform:translateX(-50%);z-index:61;display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:999px;background:rgba(12,12,16,.9);border:2px solid #e8bf57;color:#ffe7a0;font-size:clamp(20px,4vw,38px);font-weight:900;box-shadow:0 0 24px #e8bf5766;opacity:0;transition:opacity .2s;pointer-events:none}
+    .gift-ribbon.visible{opacity:1}
+    @media(max-width:600px){.live-people{grid-template-columns:1fr;bottom:1vh;gap:7px}.live-person{padding:8px}.live-person img,.live-person .avatar-empty{width:64px;height:64px}}
+
   </style>
   <script type="importmap">
     {
@@ -304,6 +324,11 @@
   <div class="retention-banner" id="retentionBanner"><strong>💖 အသည်းပေးပြီး ကိုယ့်ပုံရယူပါ!</strong><span>LIVE ဝင်ကြည့်သူတိုင်း အသည်းလေးပေးပါနော်။ အသည်းပေးသူရဲ့ Profile ပုံကို လေဆာနဲ့ ၃၀ စက္ကန့် ဆွဲပေးပါမယ်။</span><span class="retention-stats" id="retentionStats">သင့်အလှည့်ရောက်ရင် မျက်စိရှေ့မှာ ပုံပေါ်လာပါမယ်။</span></div><div class="interaction-panel" id="interactionPanel"><strong>✨ ကိုယ့်ပုံရဖို့ ဒီလိုလုပ်ပါ</strong><div><b>HI</b> = ကိုယ့် Profile ပုံ · <b>CAT / DOG / ROSE / HEART</b> = အနုပညာပုံ</div><div class="command-list"><span class="command-chip">HI</span><span class="command-chip">CAT</span><span class="command-chip">DOG</span><span class="command-chip">ROSE</span><span class="command-chip">HEART</span></div><div id="lastChoice">နောက်ဆုံးရွေးချယ်မှု: မရှိသေးပါ</div><div class="panel-actions"><button id="btnOpenGallery">🖼️ Gallery</button><button id="btnVoiceToggle">🔊 အသံဖွင့်</button></div></div>
   <div id="effectOverlay" aria-hidden="true">💖</div>
   <div id="galleryModal" role="dialog" aria-modal="true" aria-label="ပုံ Gallery"><div class="gallery-box"><div class="gallery-head"><strong>🖼️ Laser ပုံ Gallery</strong><button id="btnCloseGallery" class="b-rst">ပိတ်ရန်</button></div><div id="galleryGrid" class="gallery-grid"></div><button id="btnClearGallery" class="b-rst" style="margin-top:12px">Gallery ရှင်းရန်</button></div></div>
+  <div class="live-people" aria-live="polite">
+    <div class="live-person viewer" id="viewerIdentity"><div class="avatar-empty"></div><div class="identity"><div class="kind">NEW VIEWER</div><div class="account" id="viewerAccount">Waiting for viewer</div></div></div>
+    <div class="live-person gifter" id="gifterIdentity"><div class="avatar-empty"></div><div class="identity"><div class="kind">GIFT SUPPORTER</div><div class="account" id="gifterAccount">Waiting for gift</div><div class="gift-line" id="gifterGift"></div></div></div>
+  </div>
+  <div class="gift-ribbon" id="giftRibbon"><span id="giftRibbonIcon">🎁</span><span id="giftRibbonText">TikTok Gift</span></div>
   <div id="canvas-wrap"></div>
   <canvas id="fallback-2d" width="1024" height="1024"></canvas>
 
@@ -927,6 +952,39 @@
       let activeSocket = null, reconnectTimer = null, currentTarget = "";
       let lastConnectError = "";
 
+      function showLiveIdentity(kind, data, giftIcon = "") {
+        const isGift = kind === "gifter";
+        const card = document.getElementById(isGift ? "gifterIdentity" : "viewerIdentity");
+        const account = document.getElementById(isGift ? "gifterAccount" : "viewerAccount");
+        const url = String(data.avatarUrl || "").trim();
+        const name = String(data.nickname || data.username || "TikTok Viewer").replace(/^@/, "").slice(0, 64);
+        account.textContent = "@" + name;
+        let img = card.querySelector("img");
+        if (url) {
+          if (!img) {
+            img = document.createElement("img");
+            const empty = card.querySelector(".avatar-empty");
+            if (empty) empty.replaceWith(img);
+            else card.insertBefore(img, card.querySelector(".identity"));
+          }
+          img.src = url;
+          img.alt = name + " profile";
+        }
+        if (isGift) {
+          const giftLine = document.getElementById("gifterGift");
+          giftLine.textContent = giftIcon + " " + String(data.giftName || "TikTok Gift") + (Number(data.giftCount || 1) > 1 ? " ×" + data.giftCount : "");
+          const ribbon = document.getElementById("giftRibbon");
+          document.getElementById("giftRibbonIcon").textContent = giftIcon || "🎁";
+          document.getElementById("giftRibbonText").textContent = name + " sent " + String(data.giftName || "a gift");
+          ribbon.classList.add("visible");
+          clearTimeout(window.__giftRibbonTimer);
+          window.__giftRibbonTimer = setTimeout(() => ribbon.classList.remove("visible"), 4500);
+        }
+        card.classList.add("visible");
+        clearTimeout(card.__hideTimer);
+        card.__hideTimer = setTimeout(() => card.classList.remove("visible"), isGift ? 9000 : 12000);
+      }
+
       function buildWsUrl() {
         const protocol = location.protocol === "https:" ? "wss:" : "ws:";
         return protocol + "//" + location.host + "/ws";
@@ -983,7 +1041,8 @@
             if (d.type === "member") {
               viewerCount++;
               realViewerActivity = true;
-              const viewerName = String(d.nickname || d.username || "မိတ်ဆွေ");
+              const viewerName = String(d.nickname || d.username || "TikTok Viewer");
+              showLiveIdentity("viewer", d);
               const stats = document.getElementById("retentionStats");
               if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ရဲ့ Profile ပုံကို ၄၀ စက္ကန့် လေဆာနဲ့ ဆွဲပေးနေပါပြီ။";
               const joinedKey = String(d.username || viewerName).toLowerCase();
@@ -1008,8 +1067,14 @@
               }
               return;
             }
-            const giftItem=extractGiftPayload(d);
-            if(giftItem){const g=String(d.giftName||d.name||"").toLowerCase();const emoji=/rose|flower|ပန်း/.test(g)?"🌹":/heart|love/.test(g)?"💖":/lion|universe|dragon|galaxy/.test(g)?"👑":"✨";showGiftEffect(emoji,(d.nickname||d.username||"မိတ်ဆွေ")+" ရဲ့ Gift ကို ကျေးဇူးတင်ပါတယ်။");enqueuePrint(giftItem);}
+            const giftItem = extractGiftPayload(d);
+            if (giftItem) {
+              const g = String(d.giftName || d.name || "").toLowerCase();
+              const emoji = /rose|flower|ပန်း/.test(g) ? "🌹" : /heart|love/.test(g) ? "💖" : /lion|universe|dragon|galaxy/.test(g) ? "🦁" : /diamond/.test(g) ? "💎" : "🎁";
+              showLiveIdentity("gifter", { ...d, ...giftItem, giftName: d.giftName || giftItem.giftName || "TikTok Gift" }, emoji);
+              showGiftEffect(emoji, (d.nickname || d.username || "TikTok User") + " sent a gift");
+              enqueuePrint(giftItem);
+            }
           } catch (e) {}
         };
         ws.onclose = () => {
