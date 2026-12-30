@@ -360,8 +360,12 @@
       ];
       // ပုံတစ်ပုံလျှင် စက္ကူမျက်နှာပြင်အပြည့် တစ်ကြိမ်ဆွဲမည်
       // One large portrait per full blue sheet.
+      // Four circular viewer portraits arranged 2 × 2 on one sheet.
       const PRINT_SPOTS = [
-        { cx: 512, cy: 500, r: 450 }
+        { cx: 256, cy: 256, r: 145 },
+        { cx: 768, cy: 256, r: 145 },
+        { cx: 256, cy: 768, r: 145 },
+        { cx: 768, cy: 768, r: 145 }
       ];
 
       let threeReady = false;
@@ -1507,13 +1511,16 @@
         ctx.restore();
       }
 
-      let hasFinishedPortraitOnSheet = false;
+      let clearSheetBeforeNextJob = false;
       bridge.markThreeReady({
         onJobStart(job) {
-          // Return to the original single, large circular profile portrait layout.
-          clearCream();
-          job.spot = PRINT_SPOTS[0];
-          hasFinishedPortraitOnSheet = false;
+          // Keep all four circular portraits on the same sheet.
+          // Start a fresh white sheet only after the fourth portrait is complete.
+          if (clearSheetBeforeNextJob) {
+            clearCream();
+            clearSheetBeforeNextJob = false;
+          }
+          job.spot = PRINT_SPOTS[spotIndex];
           laserBeam.visible = true;
           sheetTex.needsUpdate = true;
         },
@@ -1541,15 +1548,15 @@
           sheetTex.needsUpdate = true;
         },
         onJobFinish(finishedJob, resetTopSheet) {
-          // Keep the completed portrait and engraved account name on the same white sheet.
-          // It remains visible until the next viewer's portrait starts in this drawing area.
+          // Keep each completed circular portrait visible. After portrait four,
+          // prepare a clean sheet when the next viewer arrives.
           laserBeam.visible = false;
-          hasFinishedPortraitOnSheet = true;
+          if (resetTopSheet) clearSheetBeforeNextJob = true;
           sheetTex.needsUpdate = true;
         },
         onReset() {
           laserBeam.visible = false;
-          hasFinishedPortraitOnSheet = false;
+          clearSheetBeforeNextJob = false;
           clearCream();
           clearHang();
         }
