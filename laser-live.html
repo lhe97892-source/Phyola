@@ -1051,14 +1051,14 @@
               const viewerName = String(d.nickname || d.username || "TikTok Viewer");
               showLiveIdentity("viewer", d);
               const stats = document.getElementById("retentionStats");
-              if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ရဲ့ Profile ပုံကို ၄၀ စက္ကန့် လေဆာနဲ့ ဆွဲပေးနေပါပြီ။";
+              if (stats) stats.textContent = "ကြည့်ရှုသူ ဝင်လာသူ " + viewerCount + " ဦး · " + viewerName + " ရဲ့ Profile ပုံကို ၁၀ စက္ကန့် လေဆာနဲ့ ဆွဲပေးနေပါပြီ။";
               const joinedKey = String(d.username || viewerName).toLowerCase();
               if (!joinedPortraitUsers.has(joinedKey)) {
                 joinedPortraitUsers.add(joinedKey);
-                document.getElementById("lastChoice").textContent = viewerName + " ဝင်ရောက်ကြည့်ရှုလာပါပြီ · Profile ပုံ ၄၀ စက္ကန့်";
-                enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "👋", artLabel: "LIVE ဝင်လာသူ၏ Profile ပုံ", durationSeconds: 40 });
+                document.getElementById("lastChoice").textContent = viewerName + " ဝင်ရောက်ကြည့်ရှုလာပါပြီ · Profile ပုံ ၁၀ စက္ကန့်";
+                enqueuePrint({ name: viewerName, avatarUrl: d.avatarUrl || "", diamonds: 1, artKey: "hi", artEmoji: "👋", artLabel: "LIVE ဝင်လာသူ၏ Profile ပုံ", durationSeconds: 10 });
               }
-              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ဝင်လာတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။ သင့် Profile ပုံကို လေဆာနဲ့ စက္ကန့် ၄၀ ဆွဲပေးနေပါပြီ။");
+              speakMyanmar(viewerName + " ရေ StreamHub Mya မှ ကြိုဆိုပါတယ်။ ဝင်လာတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။ သင့် Profile ပုံကို လေဆာနဲ့ ၁၀ စက္ကန့် ဆွဲပေးနေပါပြီ။");
               return;
             }
             if (d.type === "like") {
