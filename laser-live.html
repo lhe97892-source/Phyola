@@ -1509,15 +1509,35 @@
           // Move the last completed portrait down on the same sheet before starting the next one.
           if (hasFinishedPortraitOnSheet) {
             const previous = document.createElement("canvas");
-            previous.width = 520;
-            previous.height = 570;
+            previous.width = 1024;
+            previous.height = 1024;
             const pctx = previous.getContext("2d");
+            // Preserve the complete previous circular portrait and its engraved name.
+            pctx.save();
+            pctx.beginPath();
+            pctx.arc(512, 500, 450, 0, Math.PI * 2);
+            pctx.clip();
+            pctx.drawImage(sCanvas, 0, 0, 1024, 1024);
+            pctx.restore();
+            pctx.save();
             pctx.fillStyle = "#ffffff";
-            pctx.fillRect(0, 0, previous.width, previous.height);
-            pctx.drawImage(sCanvas, 252, 5, 520, 570, 0, 0, 520, 570);
+            pctx.fillRect(0, 0, 1024, 1024);
+            pctx.beginPath();
+            pctx.arc(512, 500, 450, 0, Math.PI * 2);
+            pctx.clip();
+            pctx.drawImage(sCanvas, 0, 0, 1024, 1024);
+            pctx.restore();
             sCtx.fillStyle = "#ffffff";
             sCtx.fillRect(0, 0, 1024, 1024);
-            sCtx.drawImage(previous, 302, 590, 420, 430);
+            // Move the circular portrait down as a whole; keep its round silhouette.
+            sCtx.drawImage(previous, 302, 0, 420, 420, 302, 590, 420, 420);
+            // Re-render a clean circular crop from the previous full sheet in the lower area.
+            sCtx.save();
+            sCtx.beginPath();
+            sCtx.arc(512, 800, 184, 0, Math.PI * 2);
+            sCtx.clip();
+            sCtx.drawImage(previous, 62, 50, 900, 900, 328, 616, 368, 368);
+            sCtx.restore();
           }
           // New viewer portrait is engraved in the upper half; previous portrait stays below.
           job.spot = { cx: 512, cy: 250, r: 220 };
