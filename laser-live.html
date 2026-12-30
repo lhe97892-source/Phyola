@@ -681,6 +681,31 @@
           if (audioCtx.state === "suspended") audioCtx.resume().then(play).catch(() => {});
           else play();
         }
+        function playTestSound() {
+          const audioCtx = ensureContext();
+          if (!audioCtx) return false;
+          const play = () => {
+            const now = audioCtx.currentTime;
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(660, now);
+            o.frequency.setValueAtTime(880, now + 0.22);
+            o.frequency.setValueAtTime(660, now + 0.48);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.32, now + 0.035);
+            g.gain.setValueAtTime(0.32, now + 0.62);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+            o.connect(g); g.connect(master || audioCtx.destination);
+            o.start(now); o.stop(now + 0.86);
+          };
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().then(play).catch(err => console.warn("Audio resume failed", err));
+          } else {
+            play();
+          }
+          return true;
+        }
         function setEnabled(v) {
           enabled = Boolean(v);
           if (!enabled) stopLaser();
@@ -688,7 +713,7 @@
           return enabled;
         }
         function isEnabled() { return enabled; }
-        return { unlock, startLaser, updateLaserPitch, stopLaser, playStepTick, setEnabled, isEnabled };
+        return { unlock, startLaser, updateLaserPitch, stopLaser, playStepTick, playTestSound, setEnabled, isEnabled };
       })();
       // Any direct tap on the page unlocks Web Audio on iPad/iPhone Safari.
       document.addEventListener("pointerdown", () => { soundEngine.unlock(); }, { once: true, capture: true });
@@ -984,9 +1009,11 @@
         soundEngine.setEnabled(nextState);
         btnSound.textContent = nextState ? "🔊 Laser Sound On" : "🔇 Laser Sound Muted";
         btnSound.classList.toggle("muted", !nextState);
-        // iPad/iPhone Safari requires an explicit tap to unlock Web Audio.
-        // Play a short confirmation tick so the user can verify sound is working.
-        if (nextState) soundEngine.playStepTick();
+        // The button tap itself starts a clearly audible test tone on iPad/iPhone Safari.
+        if (nextState) {
+          const ok = soundEngine.playTestSound();
+          if (!ok) btnSound.textContent = "⚠️ Audio Not Supported";
+        }
       });
       document.getElementById("btnAuto").addEventListener("click", toggleAuto);
       document.getElementById("btnTestLow").addEventListener("click", () => runSample(false));
