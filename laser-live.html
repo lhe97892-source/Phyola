@@ -594,7 +594,7 @@
           modOsc.frequency.setValueAtTime(isVip ? 28 : 20, now);
           modGain.gain.setValueAtTime(isVip ? 160 : 95, now);
           mainGain.gain.setValueAtTime(0.001, now);
-          mainGain.gain.linearRampToValueAtTime(isVip ? 0.055 : 0.035, now + 0.05);
+          mainGain.gain.linearRampToValueAtTime(isVip ? 0.075 : 0.055, now + 0.05);
           modOsc.connect(modGain);
           modGain.connect(osc.frequency);
           osc.connect(mainGain);
@@ -928,8 +928,11 @@
       btnSound.addEventListener("click", () => {
         const nextState = !soundEngine.isEnabled();
         soundEngine.setEnabled(nextState);
-        btnSound.textContent = nextState ? "Laser On" : "Laser Muted";
+        btnSound.textContent = nextState ? "🔊 Laser Sound On" : "🔇 Laser Sound Muted";
         btnSound.classList.toggle("muted", !nextState);
+        // iPad/iPhone Safari requires an explicit tap to unlock Web Audio.
+        // Play a short confirmation tick so the user can verify sound is working.
+        if (nextState) soundEngine.playStepTick();
       });
       document.getElementById("btnAuto").addEventListener("click", toggleAuto);
       document.getElementById("btnTestLow").addEventListener("click", () => runSample(false));
