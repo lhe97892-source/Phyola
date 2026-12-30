@@ -564,80 +564,134 @@
       updateVolumeUI();
       updateMusicButtonUI();
 
-      // Web Audio Laser Sound
+      // Web Audio Laser Sound — iPad/iPhone Safari-safe unlock and mechanical engraving sound.
       const soundEngine = (() => {
-        let ctx = null, enabled = true, osc = null, modOsc = null, modGain = null, mainGain = null;
+        let ctx = null, enabled = true, osc = null, modOsc = null, modGain = null;
+        let mainGain = null, noiseSource = null, noiseGain = null, master = null;
         function ensureContext() {
           if (!ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return null;
             ctx = new AudioCtx();
+            master = ctx.createGain();
+            master.gain.value = 0.9;
+            master.connect(ctx.destination);
           }
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
           return ctx;
         }
-        function unlock() { if (enabled) ensureContext(); }
+        function unlock() {
+          if (!enabled) return Promise.resolve(false);
+          const audioCtx = ensureContext();
+          if (!audioCtx) return Promise.resolve(false);
+          if (audioCtx.state === "suspended") return audioCtx.resume().then(() => true).catch(() => false);
+          return Promise.resolve(true);
+        }
+        function makeNoise(audioCtx) {
+          const length = audioCtx.sampleRate * 2;
+          const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * 0.55;
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1800;
+          filter.Q.value = 0.7;
+          noiseGain = audioCtx.createGain();
+          noiseGain.gain.value = 0.0001;
+          source.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(master);
+          source.start();
+          noiseSource = source;
+        }
         function startLaser(isVip = false) {
           if (!enabled) return;
           const audioCtx = ensureContext();
           if (!audioCtx) return;
-          stopLaser();
-          const now = audioCtx.currentTime;
-          osc = audioCtx.createOscillator();
-          modOsc = audioCtx.createOscillator();
-          modGain = audioCtx.createGain();
-          mainGain = audioCtx.createGain();
-          osc.type = isVip ? "sawtooth" : "triangle";
-          osc.frequency.setValueAtTime(isVip ? 920 : 680, now);
-          osc.frequency.exponentialRampToValueAtTime(isVip ? 1480 : 1040, now + 0.95);
-          modOsc.type = "square";
-          modOsc.frequency.setValueAtTime(isVip ? 28 : 20, now);
-          modGain.gain.setValueAtTime(isVip ? 160 : 95, now);
-          mainGain.gain.setValueAtTime(0.001, now);
-          mainGain.gain.linearRampToValueAtTime(isVip ? 0.075 : 0.055, now + 0.05);
-          modOsc.connect(modGain);
-          modGain.connect(osc.frequency);
-          osc.connect(mainGain);
-          mainGain.connect(audioCtx.destination);
-          osc.start(now);
-          modOsc.start(now);
+          const begin = () => {
+            stopLaser();
+            const now = audioCtx.currentTime;
+            osc = audioCtx.createOscillator();
+            modOsc = audioCtx.createOscillator();
+            modGain = audioCtx.createGain();
+            mainGain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(isVip ? 760 : 520, now);
+            osc.frequency.exponentialRampToValueAtTime(isVip ? 1280 : 900, now + 0.8);
+            modOsc.type = "square";
+            modOsc.frequency.setValueAtTime(isVip ? 34 : 25, now);
+            modGain.gain.setValueAtTime(isVip ? 95 : 65, now);
+            mainGain.gain.setValueAtTime(0.0001, now);
+            mainGain.gain.linearRampToValueAtTime(isVip ? 0.13 : 0.105, now + 0.12);
+            modOsc.connect(modGain);
+            modGain.connect(osc.frequency);
+            osc.connect(mainGain);
+            mainGain.connect(master);
+            osc.start(now);
+            modOsc.start(now);
+            if (!noiseSource) makeNoise(audioCtx);
+            if (noiseGain) {
+              noiseGain.gain.cancelScheduledValues(now);
+              noiseGain.gain.setTargetAtTime(isVip ? 0.055 : 0.04, now, 0.12);
+            }
+          };
+          if (audioCtx.state === "suspended") audioCtx.resume().then(begin).catch(() => {});
+          else begin();
         }
         function updateLaserPitch(progress, isVip = false) {
           if (!enabled || !ctx || !osc) return;
-          const baseFreq = isVip ? 900 : 660;
-          const topFreq = isVip ? 1620 : 1120;
-          osc.frequency.setTargetAtTime(baseFreq + (topFreq - baseFreq) * Math.min(1, Math.max(0, progress)), ctx.currentTime, 0.03);
+          const p = Math.min(1, Math.max(0, progress));
+          const now = ctx.currentTime;
+          const baseFreq = isVip ? 760 : 520;
+          const topFreq = isVip ? 1420 : 1020;
+          osc.frequency.setTargetAtTime(baseFreq + (topFreq - baseFreq) * p, now, 0.06);
+          if (noiseGain) noiseGain.gain.setTargetAtTime((isVip ? 0.055 : 0.04) * (0.75 + 0.25 * Math.sin(p * Math.PI * 12)), now, 0.08);
         }
         function stopLaser() {
           if (!ctx) return;
           const now = ctx.currentTime;
           if (mainGain) {
-            try { mainGain.gain.cancelScheduledValues(now); mainGain.gain.setTargetAtTime(0.0001, now, 0.02); } catch (e) {}
+            try { mainGain.gain.cancelScheduledValues(now); mainGain.gain.setTargetAtTime(0.0001, now, 0.045); } catch (e) {}
           }
-          if (osc) { const o = osc; setTimeout(() => { try { o.stop(); o.disconnect(); } catch (e) {} }, 80); osc = null; }
-          if (modOsc) { const m = modOsc; setTimeout(() => { try { m.stop(); m.disconnect(); } catch (e) {} }, 80); modOsc = null; }
+          if (noiseGain) {
+            try { noiseGain.gain.cancelScheduledValues(now); noiseGain.gain.setTargetAtTime(0.0001, now, 0.06); } catch (e) {}
+          }
+          if (osc) { const o = osc; setTimeout(() => { try { o.stop(); o.disconnect(); } catch (e) {} }, 180); osc = null; }
+          if (modOsc) { const m = modOsc; setTimeout(() => { try { m.stop(); m.disconnect(); } catch (e) {} }, 180); modOsc = null; }
           modGain = null; mainGain = null;
         }
         function playStepTick() {
           if (!enabled) return;
           const audioCtx = ensureContext();
           if (!audioCtx) return;
-          const now = audioCtx.currentTime;
-          const o = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          o.type = "sine";
-          o.frequency.setValueAtTime(240, now);
-          o.frequency.exponentialRampToValueAtTime(110, now + 0.07);
-          g.gain.setValueAtTime(0.04, now);
-          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(now); o.stop(now + 0.09);
+          const play = () => {
+            const now = audioCtx.currentTime;
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(320, now);
+            o.frequency.exponentialRampToValueAtTime(95, now + 0.11);
+            g.gain.setValueAtTime(0.09, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+            o.connect(g); g.connect(master || audioCtx.destination);
+            o.start(now); o.stop(now + 0.14);
+          };
+          if (audioCtx.state === "suspended") audioCtx.resume().then(play).catch(() => {});
+          else play();
         }
-        function setEnabled(v) { enabled = Boolean(v); if (!enabled) stopLaser(); else unlock(); return enabled; }
+        function setEnabled(v) {
+          enabled = Boolean(v);
+          if (!enabled) stopLaser();
+          else unlock();
+          return enabled;
+        }
         function isEnabled() { return enabled; }
         return { unlock, startLaser, updateLaserPitch, stopLaser, playStepTick, setEnabled, isEnabled };
       })();
-
+      // Any direct tap on the page unlocks Web Audio on iPad/iPhone Safari.
+      document.addEventListener("pointerdown", () => { soundEngine.unlock(); }, { once: true, capture: true });
       const ART_CHOICES={hi:{emoji:"✨",label:"သင့် TikTok ပုံ"},cat:{emoji:"🐱",label:"ကြောင်ပုံ"},dog:{emoji:"🐶",label:"ခွေးပုံ"},rose:{emoji:"🌹",label:"နှင်းဆီပန်း"},heart:{emoji:"💖",label:"နှလုံးပုံ"}};
       let voiceEnabled=true,voiceBusy=false,galleryItems=[];try{galleryItems=JSON.parse(localStorage.getItem("streamhub_laser_gallery")||"[]");}catch{}
       const effectOverlay=document.getElementById("effectOverlay");let effectTimer=null;
