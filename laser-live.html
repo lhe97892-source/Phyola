@@ -684,25 +684,23 @@
         function playTestSound() {
           const audioCtx = ensureContext();
           if (!audioCtx) return false;
-          const play = () => {
-            const now = audioCtx.currentTime;
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = "sine";
-            o.frequency.setValueAtTime(660, now);
-            o.frequency.setValueAtTime(880, now + 0.22);
-            o.frequency.setValueAtTime(660, now + 0.48);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(0.32, now + 0.035);
-            g.gain.setValueAtTime(0.32, now + 0.62);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
-            o.connect(g); g.connect(master || audioCtx.destination);
-            o.start(now); o.stop(now + 0.86);
-          };
+          // Schedule nodes synchronously inside the user's tap; iOS Safari can
+          // drop audio if node creation happens only after resume() resolves.
+          const now = audioCtx.currentTime;
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(660, now);
+          o.frequency.setValueAtTime(880, now + 0.22);
+          o.frequency.setValueAtTime(660, now + 0.48);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.38, now + 0.035);
+          g.gain.setValueAtTime(0.38, now + 0.62);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+          o.connect(g); g.connect(master || audioCtx.destination);
+          o.start(now); o.stop(now + 0.86);
           if (audioCtx.state === "suspended") {
-            audioCtx.resume().then(play).catch(err => console.warn("Audio resume failed", err));
-          } else {
-            play();
+            audioCtx.resume().catch(err => console.warn("Audio resume failed", err));
           }
           return true;
         }
