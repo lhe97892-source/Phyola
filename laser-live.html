@@ -596,8 +596,8 @@
           source.loop = true;
           const filter = audioCtx.createBiquadFilter();
           filter.type = "bandpass";
-          filter.frequency.value = 1800;
-          filter.Q.value = 0.7;
+          filter.frequency.value = 1050;
+          filter.Q.value = 0.55;
           noiseGain = audioCtx.createGain();
           noiseGain.gain.value = 0.0001;
           source.connect(filter);
@@ -611,34 +611,40 @@
           const audioCtx = ensureContext();
           if (!audioCtx) return;
           const begin = () => {
+            if (!enabled || audioCtx.state !== "running") return;
             stopLaser();
             const now = audioCtx.currentTime;
+            if (!noiseSource) makeNoise(audioCtx);
             osc = audioCtx.createOscillator();
             modOsc = audioCtx.createOscillator();
             modGain = audioCtx.createGain();
             mainGain = audioCtx.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(isVip ? 760 : 520, now);
-            osc.frequency.exponentialRampToValueAtTime(isVip ? 1280 : 900, now + 0.8);
-            modOsc.type = "square";
-            modOsc.frequency.setValueAtTime(isVip ? 34 : 25, now);
-            modGain.gain.setValueAtTime(isVip ? 95 : 65, now);
+            // Lower, rougher motor tone plus continuous filtered engraving noise.
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(isVip ? 310 : 235, now);
+            osc.frequency.linearRampToValueAtTime(isVip ? 420 : 330, now + 0.8);
+            modOsc.type = "sine";
+            modOsc.frequency.setValueAtTime(isVip ? 13 : 9, now);
+            modGain.gain.setValueAtTime(isVip ? 24 : 18, now);
             mainGain.gain.setValueAtTime(0.0001, now);
-            mainGain.gain.linearRampToValueAtTime(isVip ? 0.28 : 0.23, now + 0.12);
+            mainGain.gain.linearRampToValueAtTime(isVip ? 0.24 : 0.20, now + 0.18);
             modOsc.connect(modGain);
             modGain.connect(osc.frequency);
             osc.connect(mainGain);
             mainGain.connect(master);
             osc.start(now);
             modOsc.start(now);
-            if (!noiseSource) makeNoise(audioCtx);
             if (noiseGain) {
               noiseGain.gain.cancelScheduledValues(now);
-              noiseGain.gain.setTargetAtTime(isVip ? 0.22 : 0.18, now, 0.12);
+              noiseGain.gain.setValueAtTime(0.0001, now);
+              noiseGain.gain.linearRampToValueAtTime(isVip ? 0.34 : 0.30, now + 0.18);
             }
           };
-          if (audioCtx.state === "suspended") audioCtx.resume().then(begin).catch(() => {});
-          else begin();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().then(begin).catch(err => console.warn("Laser audio resume failed", err));
+          } else {
+            begin();
+          }
         }
         function updateLaserPitch(progress, isVip = false) {
           if (!enabled || !ctx || !osc) return;
