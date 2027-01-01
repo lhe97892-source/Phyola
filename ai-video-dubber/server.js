@@ -87,13 +87,26 @@ async function translateOne(text) {
       if (!translated || data?.responseStatus && Number(data.responseStatus) !== 200) {
         throw new Error(data?.responseDetails || 'MyMemory returned empty text');
       }
-      // MyMemory may return HTML entities in translated text.
       const decoded = translated
         .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
         .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
         .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
         .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
       return { translated: decoded, language: String(data?.responseData?.match || 'autodetect') };
+    },
+    async () => {
+      // LibreTranslate is an independent fallback when Google/MyMemory rate-limit Render.
+      const response = await fetch('https://translate.astian.org/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ q: text, source: 'auto', target: 'my', format: 'text' }),
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!response.ok) throw new Error('LibreTranslate HTTP ' + response.status);
+      const data = await response.json();
+      const translated = String(data?.translatedText || '').trim();
+      if (!translated) throw new Error('LibreTranslate returned empty text');
+      return { translated, language: 'auto' };
     }
   ];
   const errors = [];
