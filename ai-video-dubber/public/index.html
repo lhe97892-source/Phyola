@@ -7,14 +7,14 @@
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#26345e,#101426 58%);color:#f7f8ff;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Myanmar",system-ui,sans-serif;min-height:100vh;padding:14px 12px 36px}main{max-width:680px;margin:auto}header{text-align:center;padding:14px 4px 18px}h1{font-size:25px;margin:4px 0 8px}.hint{color:#bac5e2;line-height:1.65;font-size:14px}.panel{background:#1a2238;border:1px solid #34415f;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 12px 32px #0003}label{display:block;font-weight:700;margin:12px 0 8px}.drop{border:2px dashed #7184bd;border-radius:15px;padding:17px 12px;text-align:center;background:#202b46}input[type=file]{width:100%;margin-top:12px}select,button,textarea{font:inherit;border-radius:11px;padding:13px;width:100%;border:1px solid #53658e;background:#111a30;color:white}button{border:0;background:linear-gradient(100deg,#7a6cff,#398be8);font-weight:750;margin-top:12px}button:disabled{opacity:.5}#status{white-space:pre-wrap;line-height:1.65;color:#d7e1ff}.progress{height:8px;background:#303b58;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;width:0;height:100%;background:#79e1c2;transition:width .25s}video,audio{width:100%;border-radius:12px;margin-top:12px}.hidden{display:none}.notice{background:#263657;border-radius:12px;padding:12px;color:#d7e1ff;font-size:13px;line-height:1.7}textarea{min-height:180px;line-height:1.8;resize:vertical}a.download{display:block;color:#b9d4ff;margin-top:14px;font-weight:700;text-align:center;padding:10px}small{color:#9eacd0}
 </style></head>
 <body><main>
-<header><div style="font-size:38px">🎬</div><h1>AI Video Dubber Mya</h1><p class="hint">တခြားဘာသာစကားပြောထားတဲ့ ဗီဒီယိုကို မြန်မာစကားသံနဲ့ ပြန်ဖန်တီးပါ</p></header>
+<header><div style="font-size:38px">🎬</div><h1>AI Video Dubber Mya</h1><p class="hint">နိုင်ငံခြားဗီဒီယိုထဲက ယောက်ျား/မိန်းကလေး ဇာတ်ကောင်အသံတွေကို ခွဲပြီး မြန်မာအသံနဲ့ ပြန်ပြောပေးပါမယ်</p></header>
 <section class="panel">
 <label>၁။ ဗီဒီယိုဖိုင် ရွေးပါ</label><div class="drop">📁 MP4 / MOV ဗီဒီယို ရွေးချယ်ပါ<input id="video" type="file" accept="video/mp4,video/quicktime,video/*"></div>
-<p class="hint">iPad Safari အတွက် ပထမစမ်းသပ်မှုကို ၃ မိနစ်အောက်၊ 120MB အောက် ဗီဒီယိုဖြင့် လုပ်ပါ။ မူရင်းဗီဒီယိုပုံရိပ်ကို မပြောင်းဘဲ မူရင်းအသံကို မြန်မာအသံဖြင့် အစားထိုးပါမည်။</p>
+<p class="hint">iPad Safari အတွက် ပထမစမ်းသပ်မှုကို ၃ မိနစ်အောက်၊ 120MB အောက် ဗီဒီယိုဖြင့် လုပ်ပါ။ မူရင်းဗီဒီယိုပုံရိပ်ကို မပြောင်းဘဲ မူရင်းစကားသံကို မြန်မာအသံဖြင့် အစားထိုးပါမည်။</p>
 <video id="preview" class="hidden" controls playsinline></video>
-<label>၂။ ဇာတ်ကောင်အသံ ခွဲခြားခြင်း</label><select id="voice"><option value="auto">AI အလိုအလျောက် ခွဲခြားမည် (အသံအနိမ့်/အမြင့် ခန့်မှန်း)</option><option value="female">အမျိုးသမီးအသံကိုသာ သုံးမည်</option><option value="male">အမျိုးသားအသံကိုသာ သုံးမည်</option></select><p class="hint">အလိုအလျောက်စနစ်သည် စကားပြောအပိုင်းတစ်ခုချင်းစီ၏ အသံအနိမ့်/အမြင့်ကို ခန့်မှန်းပြီး AI အသံရွေးပေးပါမည်။ လူတစ်ဦးချင်းစီကို အတိအကျ မှတ်မိခွဲခြားသည့်စနစ် မဟုတ်သေးပါ။</p>
+<label>၂။ ဇာတ်ကောင်အသံ ခွဲခြားခြင်း</label><div class="notice">AI က စကားပြောအပိုင်းတစ်ခုချင်းစီကို ခန့်မှန်းပြီး ယောက်ျားဇာတ်ကောင်ဆို ယောက်ျားလေးအသံ၊ မိန်းကလေးဇာတ်ကောင်ဆို မိန်းကလေးအသံနဲ့ မြန်မာလို ပြန်ပြောပေးပါမယ်။ ကိုယ်တိုင်အသံရွေးစရာ မလိုပါ။</div>
 <button id="start">✨ မြန်မာအသံပါသော ဗီဒီယို ဖန်တီးမည်</button>
-<div class="progress"><span id="bar"></span></div><p id="status">ဗီဒီယိုရွေးပြီး စတင်နိုင်ပါတယ်။ ဘာသာစကားကို AI က အလိုအလျောက် သိရှိရန် ကြိုးစားပါမယ်။</p>
+<div class="progress"><span id="bar"></span></div><p id="status">ဗီဒီယိုရွေးပြီး စတင်နိုင်ပါတယ်။ AI က စကားပြောသံကို အလိုအလျောက် စစ်ဆေးပါမယ်။</p>
 </section>
 <section class="panel hidden" id="results">
 <label>၃။ မြန်မာဘာသာပြန်စာသား</label><textarea id="translatedText" readonly></textarea>
@@ -24,133 +24,21 @@
 <label>၅။ မြန်မာအသံထည့်ပြီးသော ဗီဒီယို</label><video id="dubbedPreview" class="hidden" controls playsinline></video>
 <a id="videoDownload" class="download hidden" download="myanmar-dubbed.mp4">⬇️ မြန်မာအသံပါသော MP4 ဗီဒီယို သိမ်းရန်</a>
 </section>
-<div class="notice"><b>သိထားရန်</b><br>အသံသိရှိခြင်းနှင့် ဘာသာပြန်ခြင်းအတွက် အင်တာနက်လိုအပ်ပါတယ်။ မူရင်းဗီဒီယိုပုံရိပ်ကို ထိန်းထားပြီး အသံကို အစားထိုးပေးပါတယ်။ အခမဲ့ဘာသာပြန်ဝန်ဆောင်မှုတွေမှာ ယာယီကန့်သတ်ချက် ရှိနိုင်ပါတယ်။ ဒီအဆင့်တွင် စကားပြောအပိုင်းတစ်ခုချင်းစီ၏ အသံအနိမ့်/အမြင့်ကို ခန့်မှန်း၍ မိန်းကလေး/ယောက်ျားလေး AI အသံရွေးပေးပါမည်။ တကယ့် speaker identity ခွဲခြားခြင်းနှင့် ပါးစပ်လှုပ်ရှားမှုကို အသံနှင့်ကိုက်ညီအောင် ပြောင်းခြင်း မပါသေးပါ။</div>
+<div class="notice"><b>သိထားရန်</b><br>အသံသိရှိခြင်းနှင့် ဘာသာပြန်ခြင်းအတွက် အင်တာနက်လိုအပ်ပါတယ်။ မူရင်းဗီဒီယိုပုံရိပ်ကို ထိန်းထားပြီး မူရင်းအသံကို မြန်မာအသံဖြင့် အစားထိုးပေးပါတယ်။ အခမဲ့ဘာသာပြန်ဝန်ဆောင်မှုတွေမှာ ယာယီကန့်သတ်ချက် ရှိနိုင်ပါတယ်။ ယောက်ျား/မိန်းကလေးအသံ ခွဲခြားမှုသည် အသံအနိမ့်အမြင့်ကို ခန့်မှန်းခြင်းဖြစ်ပြီး တစ်ခါတစ်ရံ မှားနိုင်ပါတယ်။</div>
 </main>
 <script type="module">
 const $=id=>document.getElementById(id);
 const input=$('video'),preview=$('preview'),start=$('start'),status=$('status'),bar=$('bar');
 let selectedFile=null,transcriber=null,textUrl=null,audioUrl=null,videoUrl=null;
-input.addEventListener('change',()=>{
- selectedFile=input.files?.[0]||null;if(!selectedFile)return;
- preview.src=URL.createObjectURL(selectedFile);preview.classList.remove('hidden');
- $('results').classList.add('hidden');status.textContent='ဗီဒီယိုရွေးပြီးပါပြီ - '+selectedFile.name;
-});
+input.addEventListener('change',()=>{selectedFile=input.files?.[0]||null;if(!selectedFile)return;preview.src=URL.createObjectURL(selectedFile);preview.classList.remove('hidden');$('results').classList.add('hidden');status.textContent='ဗီဒီယိုရွေးပြီးပါပြီ - '+selectedFile.name;});
 function progress(p,msg){bar.style.width=Math.max(0,Math.min(100,p))+'%';status.textContent=msg;}
-async function loadWhisper(){
- if(transcriber)return transcriber;
- progress(3,'Whisper AI မော်ဒယ်ကို စတင်ပြင်ဆင်နေပါသည်။ ပထမဆုံးအကြိမ်တွင် အချိန်ယူနိုင်ပါသည်...');
- const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
- env.allowLocalModels=false;env.useBrowserCache=true;
- transcriber=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{device:'wasm',progress_callback:x=>{
-  if(x.status==='progress'&&x.total)progress(4+Math.round(18*x.loaded/x.total),'AI မော်ဒယ် ဒေါင်းလုဒ်လုပ်နေပါသည်... '+Math.round(100*x.loaded/x.total)+'%');
- }});
- return transcriber;
-}
-async function extractAudio(file){
- progress(25,'ဗီဒီယိုထဲက မူရင်းအသံကို ထုတ်ယူနေပါသည်...');
- const form=new FormData();form.append('video',file,file.name);
- const response=await fetch('/api/extract-audio',{method:'POST',body:form});
- if(!response.ok){let msg='အသံဖိုင်ထုတ်မရပါ။';try{msg=(await response.json()).error||msg;}catch{}throw new Error(msg);}
- const wav=await response.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
- try{const decoded=await ctx.decodeAudioData(wav);if(decoded.duration>180)throw new Error('ပထမစမ်းသပ်မှုအတွက် ဗီဒီယို ၃ မိနစ်အောက်ဖြင့် စမ်းပါ။');return {samples:decoded.getChannelData(0),duration:decoded.duration,sampleRate:decoded.sampleRate};}
- finally{await ctx.close().catch(()=>{});}
-}
-function getSegments(result,duration){
- const chunks=(result.chunks||[]).filter(x=>(x.text||'').trim());
- if(chunks.length)return chunks.map((x,i)=>{
-  const ts=x.timestamp||[null,null];
-  const start=Number.isFinite(ts[0])?Math.max(0,ts[0]):0;
-  const end=Number.isFinite(ts[1])?Math.min(duration,ts[1]):Math.min(duration,start+5);
-  return {source:(x.text||'').trim(),start,end:Math.max(start+0.25,end)};
- }).filter(x=>x.source);
- const text=String(result.text||'').trim();
- return text?[{source:text,start:0,end:duration}]:[];
-}
-// Estimate the dominant fundamental frequency (F0) of a speech segment.
-// This is a lightweight heuristic, not reliable speaker identity or gender recognition.
-function estimatePitch(samples,start,end,sampleRate){
- const from=Math.max(0,Math.floor(start*sampleRate)),to=Math.min(samples.length,Math.floor(end*sampleRate));
- const frame=Math.floor(sampleRate*0.04),hop=Math.floor(sampleRate*0.025),minLag=Math.floor(sampleRate/350),maxLag=Math.floor(sampleRate/75);
- const values=[];
- for(let offset=from;offset+frame<to;offset+=hop){
-  let mean=0;for(let i=0;i<frame;i++)mean+=samples[offset+i];mean/=frame;
-  let energy=0;for(let i=0;i<frame;i++){const v=samples[offset+i]-mean;energy+=v*v;}
-  if(energy<0.0008)continue;
-  let bestLag=0,best=-1;
-  for(let lag=minLag;lag<=maxLag;lag++){
-   let corr=0,a=0,b=0;
-   for(let i=0;i<frame-lag;i++){const x=samples[offset+i]-mean,y=samples[offset+i+lag]-mean;corr+=x*y;a+=x*x;b+=y*y;}
-   const score=corr/Math.sqrt((a*b)||1);
-   if(score>best){best=score;bestLag=lag;}
-  }
-  if(best>0.35&&bestLag)values.push(sampleRate/bestLag);
- }
- if(!values.length)return null;
- values.sort((a,b)=>a-b);return values[Math.floor(values.length/2)];
-}
-function assignVoiceByPitch(segments,samples,sampleRate){
- let female=0,male=0,unknown=0;
- const mapped=segments.map(segment=>{
-  const pitch=estimatePitch(samples,segment.start,segment.end,sampleRate);
-  // Broad speaking-pitch split; voices near the boundary use the selected fallback.
-  const voice=pitch===null?$('voice').value==='male'?'male':'female':pitch>=165?'female':'male';
-  if(pitch===null)unknown++;else if(voice==='female')female++;else male++;
-  return {...segment,voice,pitch};
- });
- return {segments:mapped,female,male,unknown};
-}
-async function translateAll(segments){
- const translated=[];
- for(let i=0;i<segments.length;i+=12){
-  const batch=segments.slice(i,i+12).map(x=>x.source);
-  const response=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texts:batch})});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'မြန်မာဘာသာပြန်မရပါ။');
-  translated.push(...data.translations);
-  progress(43+Math.round(20*Math.min(i+12,segments.length)/segments.length),'မြန်မာဘာသာပြန်နေပါသည်... '+Math.min(i+12,segments.length)+'/'+segments.length);
- }
- return translated;
-}
+async function loadWhisper(){if(transcriber)return transcriber;progress(3,'Whisper AI မော်ဒယ်ကို ပြင်ဆင်နေပါသည်။ ပထမဆုံးအကြိမ်တွင် အချိန်ယူနိုင်ပါသည်...');const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');env.allowLocalModels=false;env.useBrowserCache=true;transcriber=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{device:'wasm',progress_callback:x=>{if(x.status==='progress'&&x.total)progress(4+Math.round(18*x.loaded/x.total),'AI မော်ဒယ် ဒေါင်းလုဒ်လုပ်နေပါသည်... '+Math.round(100*x.loaded/x.total)+'%');}});return transcriber;}
+async function extractAudio(file){progress(25,'ဗီဒီယိုထဲက မူရင်းအသံကို ထုတ်ယူနေပါသည်...');const form=new FormData();form.append('video',file,file.name);const response=await fetch('/api/extract-audio',{method:'POST',body:form});if(!response.ok){let msg='အသံဖိုင်ထုတ်မရပါ။';try{msg=(await response.json()).error||msg;}catch{}throw new Error(msg);}const wav=await response.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();try{const decoded=await ctx.decodeAudioData(wav);if(decoded.duration>180)throw new Error('ပထမစမ်းသပ်မှုအတွက် ဗီဒီယို ၃ မိနစ်အောက်ဖြင့် စမ်းပါ။');return {samples:decoded.getChannelData(0),duration:decoded.duration,sampleRate:decoded.sampleRate};}finally{await ctx.close().catch(()=>{});}}
+function getSegments(result,duration){const chunks=(result.chunks||[]).filter(x=>(x.text||'').trim());if(chunks.length)return chunks.map(x=>{const ts=x.timestamp||[null,null],start=Number.isFinite(ts[0])?Math.max(0,ts[0]):0,end=Number.isFinite(ts[1])?Math.min(duration,ts[1]):Math.min(duration,start+5);return {source:(x.text||'').trim(),start,end:Math.max(start+0.25,end)};}).filter(x=>x.source);const text=String(result.text||'').trim();return text?[{source:text,start:0,end:duration}]:[];}
+function estimatePitch(samples,start,end,sampleRate){const from=Math.max(0,Math.floor(start*sampleRate)),to=Math.min(samples.length,Math.floor(end*sampleRate)),frame=Math.floor(sampleRate*.04),hop=Math.floor(sampleRate*.025),minLag=Math.floor(sampleRate/350),maxLag=Math.floor(sampleRate/75),values=[];for(let offset=from;offset+frame<to;offset+=hop){let mean=0;for(let i=0;i<frame;i++)mean+=samples[offset+i];mean/=frame;let energy=0;for(let i=0;i<frame;i++){const v=samples[offset+i]-mean;energy+=v*v;}if(energy<.0008)continue;let bestLag=0,best=-1;for(let lag=minLag;lag<=maxLag;lag++){let corr=0,a=0,b=0;for(let i=0;i<frame-lag;i++){const x=samples[offset+i]-mean,y=samples[offset+i+lag]-mean;corr+=x*y;a+=x*x;b+=y*y;}const score=corr/Math.sqrt((a*b)||1);if(score>best){best=score;bestLag=lag;}}if(best>.35&&bestLag)values.push(sampleRate/bestLag);}if(!values.length)return null;values.sort((a,b)=>a-b);return values[Math.floor(values.length/2)];}
+function assignVoiceByPitch(segments,samples,sampleRate){let female=0,male=0,unknown=0;const mapped=segments.map(segment=>{const pitch=estimatePitch(samples,segment.start,segment.end,sampleRate),voice=pitch===null?'female':pitch>=165?'female':'male';if(pitch===null)unknown++;else if(voice==='female')female++;else male++;return {...segment,voice,pitch};});return {segments:mapped,female,male,unknown};}
+async function translateAll(segments){const translated=[];for(let i=0;i<segments.length;i+=12){const batch=segments.slice(i,i+12).map(x=>x.source),response=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texts:batch})}),data=await response.json();if(!response.ok)throw new Error(data.error||'မြန်မာဘာသာပြန်မရပါ။');translated.push(...data.translations);progress(43+Math.round(20*Math.min(i+12,segments.length)/segments.length),'မြန်မာဘာသာပြန်နေပါသည်... '+Math.min(i+12,segments.length)+'/'+segments.length);}return translated;}
 function bytesFromBase64(b64){const raw=atob(b64),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a;}
 function showDownload(id,url){$(id).href=url;$(id).classList.remove('hidden');}
-start.addEventListener('click',async()=>{
- if(!selectedFile){status.textContent='ဗီဒီယိုဖိုင်ကို အရင်ရွေးပါ။';return;}
- if(selectedFile.size>120*1024*1024){status.textContent='ဗီဒီယိုဖိုင် 120MB အောက်ဖြင့် စမ်းပါ။';return;}
- start.disabled=true;$('results').classList.add('hidden');
- try{
-  const model=await loadWhisper(),audio=await extractAudio(selectedFile);
-  progress(28,'မူရင်းဘာသာစကားကို AI က အလိုအလျောက်သိရှိပြီး စကားပြောစာသားဖော်ထုတ်နေပါသည်...');
-  const result=await model(audio.samples,{chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:'transcribe'});
-  const sourceSegments=getSegments(result,audio.duration);
-  if(!sourceSegments.length)throw new Error('စကားပြောသံ မတွေ့ပါ။ အသံပါတဲ့ ဗီဒီယိုကို ရွေးပါ။');
-  progress(43,'တွေ့ရှိသော စကားပြောအပိုင်း '+sourceSegments.length+' ပိုင်းကို မြန်မာလို ပြန်ဆိုနေပါသည်...');
-  const translations=await translateAll(sourceSegments);
-  const selectedVoice=$('voice').value;
-  const detection=selectedVoice==='auto'
-   ?assignVoiceByPitch(sourceSegments,audio.samples,audio.sampleRate)
-   :{segments:sourceSegments.map(s=>({...s,voice:selectedVoice})),female:selectedVoice==='female'?sourceSegments.length:0,male:selectedVoice==='male'?sourceSegments.length:0,unknown:0};
-  const segments=detection.segments.map((s,i)=>({text:translations[i]||'',start:s.start,voice:s.voice}));
-  const fullText=translations.filter(Boolean).join('\n');
-  $('translatedText').value=fullText;
-  progress(65,'အသံခန့်မှန်းပြီးပါပြီ။ မိန်းကလေးအသံ '+detection.female+' ပိုင်း၊ ယောက်ျားလေးအသံ '+detection.male+' ပိုင်း၊ မသေချာသော '+detection.unknown+' ပိုင်း။ မြန်မာအသံဖန်တီးနေပါသည်...');
-  const tts=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({segments})});
-  const ttsData=await tts.json();if(!tts.ok)throw new Error(ttsData.error||'မြန်မာအသံထုတ်မရပါ။');
-  if(!ttsData.clips?.length)throw new Error('မြန်မာအသံဖိုင် မရရှိပါ။');
-  const mp3Parts=ttsData.clips.map(c=>bytesFromBase64(c.audio));
-  const mp3Blob=new Blob(mp3Parts,{type:'audio/mpeg'});
-  if(textUrl)URL.revokeObjectURL(textUrl);if(audioUrl)URL.revokeObjectURL(audioUrl);if(videoUrl)URL.revokeObjectURL(videoUrl);
-  textUrl=URL.createObjectURL(new Blob([fullText],{type:'text/plain;charset=utf-8'}));
-  audioUrl=URL.createObjectURL(mp3Blob);
-  showDownload('textDownload',textUrl);showDownload('audioDownload',audioUrl);
-  $('audioPlayer').src=audioUrl;$('audioPlayer').classList.remove('hidden');
-  $('results').classList.remove('hidden');
-  progress(78,'မြန်မာအသံကို မူရင်းဗီဒီယိုထဲ ထည့်သွင်းနေပါသည်။ ခဏစောင့်ပါ...');
-  const form=new FormData();form.append('video',selectedFile,selectedFile.name);form.append('clips',JSON.stringify(ttsData.clips));
-  const rendered=await fetch('/api/render',{method:'POST',body:form});
-  if(!rendered.ok){let message='ဗီဒီယိုထုတ်မရပါ။';try{message=(await rendered.json()).error||message;}catch{}throw new Error(message);}
-  const mp4=await rendered.blob();videoUrl=URL.createObjectURL(mp4);
-  $('dubbedPreview').src=videoUrl;$('dubbedPreview').classList.remove('hidden');showDownload('videoDownload',videoUrl);
-  progress(100,'ပြီးပါပြီ။ မြန်မာအသံပါသော MP4 ဗီဒီယိုကို အောက်မှာ ကြည့်ပြီး သိမ်းနိုင်ပါပြီ။');
- }catch(e){console.error(e);progress(0,'မအောင်မြင်ပါ - '+(e.message||'အမှားတစ်ခုဖြစ်နေပါသည်။'));}
- finally{start.disabled=false;}
-});
+start.addEventListener('click',async()=>{if(!selectedFile){status.textContent='ဗီဒီယိုဖိုင်ကို အရင်ရွေးပါ။';return;}if(selectedFile.size>120*1024*1024){status.textContent='ဗီဒီယိုဖိုင် 120MB အောက်ဖြင့် စမ်းပါ။';return;}start.disabled=true;$('results').classList.add('hidden');try{const model=await loadWhisper(),audio=await extractAudio(selectedFile);progress(28,'မူရင်းဘာသာစကားကို သိရှိပြီး စကားပြောအပိုင်းတွေကို ဖော်ထုတ်နေပါသည်...');const result=await model(audio.samples,{chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:'transcribe'}),sourceSegments=getSegments(result,audio.duration);if(!sourceSegments.length)throw new Error('စကားပြောသံ မတွေ့ပါ။ အသံပါတဲ့ ဗီဒီယိုကို ရွေးပါ။');progress(43,'စကားပြောအပိုင်း '+sourceSegments.length+' ပိုင်းကို မြန်မာလို ပြန်ဆိုနေပါသည်...');const translations=await translateAll(sourceSegments),detection=assignVoiceByPitch(sourceSegments,audio.samples,audio.sampleRate),segments=detection.segments.map((s,i)=>({text:translations[i]||'',start:s.start,voice:s.voice})),fullText=translations.filter(Boolean).join('\n');$('translatedText').value=fullText;progress(65,'အသံခွဲခြားပြီးပါပြီ။ ယောက်ျားအသံ '+detection.male+' ပိုင်း၊ မိန်းကလေးအသံ '+detection.female+' ပိုင်း။ မြန်မာအသံဖန်တီးနေပါသည်...');const tts=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({segments})}),ttsData=await tts.json();if(!tts.ok)throw new Error(ttsData.error||'မြန်မာအသံထုတ်မရပါ။');if(!ttsData.clips?.length)throw new Error('မြန်မာအသံဖိုင် မရရှိပါ။');const mp3Parts=ttsData.clips.map(c=>bytesFromBase64(c.audio)),mp3Blob=new Blob(mp3Parts,{type:'audio/mpeg'});if(textUrl)URL.revokeObjectURL(textUrl);if(audioUrl)URL.revokeObjectURL(audioUrl);if(videoUrl)URL.revokeObjectURL(videoUrl);textUrl=URL.createObjectURL(new Blob([fullText],{type:'text/plain;charset=utf-8'}));audioUrl=URL.createObjectURL(mp3Blob);showDownload('textDownload',textUrl);showDownload('audioDownload',audioUrl);$('audioPlayer').src=audioUrl;$('audioPlayer').classList.remove('hidden');$('results').classList.remove('hidden');progress(78,'ယောက်ျား/မိန်းကလေး မြန်မာအသံတွေကို မူရင်းဗီဒီယိုထဲ ထည့်နေပါသည်...');const form=new FormData();form.append('video',selectedFile,selectedFile.name);form.append('clips',JSON.stringify(ttsData.clips));const rendered=await fetch('/api/render',{method:'POST',body:form});if(!rendered.ok){let message='ဗီဒီယိုထုတ်မရပါ။';try{message=(await rendered.json()).error||message;}catch{}throw new Error(message);}const mp4=await rendered.blob();videoUrl=URL.createObjectURL(mp4);$('dubbedPreview').src=videoUrl;$('dubbedPreview').classList.remove('hidden');showDownload('videoDownload',videoUrl);progress(100,'ပြီးပါပြီ။ ယောက်ျား/မိန်းကလေး ဇာတ်ကောင်အသံခွဲပြီး မြန်မာအသံထည့်ထားတဲ့ MP4 ကို သိမ်းနိုင်ပါပြီ။');}catch(e){console.error(e);progress(0,'မအောင်မြင်ပါ - '+(e.message||'အမှားတစ်ခုဖြစ်နေပါသည်။'));}finally{start.disabled=false;}});
 </script></body></html>
