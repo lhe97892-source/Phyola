@@ -70,6 +70,31 @@ function splitTranslationText(value, maxLength = 400) {
   return chunks;
 }
 
+// Retry temporary rate limits and upstream network errors before switching providers.
+async function fetchTranslation(url, options = {}, timeoutMs = 18000) {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+      if (response.status === 429 || response.status >= 500) {
+        const retryAfter = Number(response.headers.get('retry-after'));
+        if (attempt < 2) {
+          const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.min(retryAfter * 1000, 10000)
+            : [2500, 6000][attempt];
+          await new Promise(resolve => setTimeout(resolve, waitMs));
+          continue;
+        }
+      }
+      return response;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, [1500, 4000][attempt]));
+    }
+  }
+  throw lastError || new Error('ဘာသာပြန်ဝန်ဆောင်မှုကို ချိတ်ဆက်မရပါ။');
+}
+
 // Translate one short piece using the configured private endpoint or public fallbacks.
 async function translateOne(text) {
   const appsScriptUrl = process.env.GOOGLE_APPS_SCRIPT_URL;
@@ -89,7 +114,7 @@ async function translateOne(text) {
       const url = new URL('https://translate.googleapis.com/translate_a/single');
       url.searchParams.set('client', 'gtx'); url.searchParams.set('sl', 'auto');
       url.searchParams.set('tl', 'my'); url.searchParams.set('dt', 't'); url.searchParams.set('q', text);
-      const response = await fetch(url, { signal: AbortSignal.timeout(18000), headers: { 'User-Agent': 'Mozilla/5.0' } });
+      const response = await fetchTranslation(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, 18000);
       if (!response.ok) throw new Error('Google Translate HTTP ' + response.status);
       const data = await response.json();
       const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
@@ -99,7 +124,7 @@ async function translateOne(text) {
     async () => {
       const url = new URL('https://api.mymemory.translated.net/get');
       url.searchParams.set('q', text); url.searchParams.set('langpair', 'autodetect|my');
-      const response = await fetch(url, { signal: AbortSignal.timeout(18000), headers: { 'User-Agent': 'Mozilla/5.0' } });
+      const response = await fetchTranslation(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, 18000);
       if (!response.ok) throw new Error('MyMemory HTTP ' + response.status);
       const data = await response.json();
       const translated = String(data?.responseData?.translatedText || '');
@@ -109,10 +134,10 @@ async function translateOne(text) {
       return { translated: decoded, language: String(data?.responseData?.match || 'autodetect') };
     },
     async () => {
-      const response = await fetch('https://translate.astian.org/translate', {
+      const response = await fetchTranslation('https://translate.astian.org/translate', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ q: text, source: 'auto', target: 'my', format: 'text' }), signal: AbortSignal.timeout(25000)
-      });
+        body: JSON.stringify({ q: text, source: 'auto', target: 'my', format: 'text' })
+      }, 25000);
       if (!response.ok) throw new Error('LibreTranslate HTTP ' + response.status);
       const data = await response.json();
       const translated = String(data?.translatedText || '').trim();
@@ -124,7 +149,7 @@ async function translateOne(text) {
   for (const provider of providers) {
     try { return await provider(); } catch (error) { errors.push(error.message || String(error)); }
   }
-  throw new Error('ဘာသာပြန်ဝန်ဆောင်မှုများ မရနိုင်ပါ။ ' + errors.join(' / '));
+  throw new Error('ဘာသာပြန်ဝန်ဆောင်မှုများက ယာယီကန့်သတ်ထားခြင်း သို့မဟုတ် ချိတ်ဆက်မရခြင်း ဖြစ်နေပါသည်။ အချိန်အနည်းငယ်နားပြီး ပြန်စမ်းပါ။ ' + errors.join(' / '));
 }
 
 app.post('/api/translate', async (req, res) => {
