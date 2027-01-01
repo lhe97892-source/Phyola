@@ -1,6 +1,6 @@
 import express from 'express';
 import multer from 'multer';
-import { MsEdgeTTS, OUTPUT_FORMAT } from 'ms-edge-tts';
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
