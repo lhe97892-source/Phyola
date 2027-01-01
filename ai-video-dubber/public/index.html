@@ -54,6 +54,7 @@ window.showSelectedVideo=function(input){
 const $=id=>document.getElementById(id);
 const input=$('video'),preview=$('preview'),start=$('start'),status=$('status'),bar=$('bar');
 let selectedFile=null,transcriber=null,textUrl=null,audioUrl=null,videoUrl=null,previewUrl=null;
+input.addEventListener('change',()=>{selectedFile=input.files?.[0]||null;});
 preview.addEventListener('loadedmetadata',()=>{status.textContent='ဗီဒီယို Preview အဆင်သင့်ဖြစ်ပါပြီ။ ကြာချိန် '+Math.round(preview.duration)+' စက္ကန့်။ ▶ Play ကိုနှိပ်ပြီး ကြည့်နိုင်ပါပြီ။';});
 preview.addEventListener('error',()=>{status.textContent='ဗီဒီယိုဖိုင်ကို Preview ဖွင့်မရပါ။ iPad မှာ MP4 (H.264) ဖိုင်ဖြင့် ပြန်စမ်းပါ။';});
 function progress(p,msg){bar.style.width=Math.max(0,Math.min(100,p))+'%';status.textContent=msg;}
