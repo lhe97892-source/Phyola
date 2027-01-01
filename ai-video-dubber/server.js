@@ -14,13 +14,26 @@ app.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store, no-cach
 app.use(express.static('public', { etag: false, lastModified: false, maxAge: 0 }));
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'AI Video Dubber', mode: 'browser-local-transcription-and-export', apiKeyRequired: false }));
 
-function run(command, args) {
+function run(command, args, timeoutMs = 120000) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args);
+    const child = spawn(command, args, { stdio: ['ignore', 'ignore', 'pipe'] });
     let err = '';
-    child.stderr.on('data', d => { err += d.toString(); });
-    child.on('error', reject);
-    child.on('close', code => code === 0 ? resolve() : reject(new Error(err.slice(-1800) || command + ' failed')));
+    let settled = false;
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(value);
+    };
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      finish(reject, new Error(command + ' အလုပ်လုပ်ချိန် ၂ မိနစ်ကျော်သွားပါသည်။ ဗီဒီယိုဖိုင်ကို ပြန်ရွေးပြီး ထပ်စမ်းပါ။'));
+    }, timeoutMs);
+    child.stderr.on('data', d => { err = (err + d.toString()).slice(-6000); });
+    child.on('error', error => finish(reject, error));
+    child.on('close', code => code === 0
+      ? finish(resolve)
+      : finish(reject, new Error(err.slice(-1800) || command + ' failed (exit ' + code + ')')));
   });
 }
 
@@ -168,7 +181,7 @@ app.post('/api/extract-audio', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ဗီဒီယိုဖိုင် မရရှိပါ။' });
   const wavPath = req.file.path + '.wav';
   try {
-    await run('ffmpeg', ['-y', '-i', req.file.path, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-f', 'wav', wavPath]);
+    await run('ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-i', req.file.path, '-vn', '-threads', '1', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-f', 'wav', wavPath], 120000);
     res.download(wavPath, 'speech.wav', async () => { await rm(req.file.path, { force: true }); await rm(wavPath, { force: true }); });
   } catch (error) {
     await rm(req.file.path, { force: true }); await rm(wavPath, { force: true });
