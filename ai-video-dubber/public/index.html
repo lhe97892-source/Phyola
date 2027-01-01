@@ -9,7 +9,8 @@
 <body><main>
 <header><div style="font-size:38px">🎬</div><h1>AI Video Dubber Mya</h1><p class="hint">နိုင်ငံခြားဗီဒီယိုထဲက ယောက်ျား/မိန်းကလေး ဇာတ်ကောင်အသံတွေကို ခွဲပြီး မြန်မာအသံနဲ့ ပြန်ပြောပေးပါမယ်</p></header>
 <section class="panel">
-<label>၁။ ဗီဒီယိုဖိုင် ရွေးပါ</label><div class="drop">📁 MP4 / MOV ဗီဒီယို ရွေးချယ်ပါ<input id="video" type="file" accept="video/mp4,video/quicktime,video/*"></div>
+<label>၁။ ဗီဒီယိုဖိုင် ရွေးပါ</label><div class="drop">📁 MP4 / MOV ဗီဒီယို ရွေးချယ်ပါ<input id="video" type="file" accept="video/mp4,video/quicktime,video/*" onchange="window.showSelectedVideo(this)" oninput="window.showSelectedVideo(this)">
+<p id="fileInfo" class="hint" aria-live="polite">ဗီဒီယိုဖိုင် မရွေးရသေးပါ။</p></div>
 <p class="hint">iPad Safari အတွက် ပထမစမ်းသပ်မှုကို ၃ မိနစ်အောက်၊ 120MB အောက် ဗီဒီယိုဖြင့် လုပ်ပါ။ မူရင်းဗီဒီယိုပုံရိပ်ကို မပြောင်းဘဲ မူရင်းစကားသံကို မြန်မာအသံဖြင့် အစားထိုးပါမည်။</p>
 <video id="preview" class="hidden" controls playsinline></video>
 <label>၂။ ဇာတ်ကောင်အသံ ခွဲခြားခြင်း</label><div class="notice">AI က စကားပြောအပိုင်းတစ်ခုချင်းစီကို ခန့်မှန်းပြီး ယောက်ျားဇာတ်ကောင်ဆို ယောက်ျားလေးအသံ၊ မိန်းကလေးဇာတ်ကောင်ဆို မိန်းကလေးအသံနဲ့ မြန်မာလို ပြန်ပြောပေးပါမယ်။ ကိုယ်တိုင်အသံရွေးစရာ မလိုပါ။</div>
@@ -27,34 +28,27 @@
 <div class="notice"><b>သိထားရန်</b><br>အသံသိရှိခြင်းနှင့် ဘာသာပြန်ခြင်းအတွက် အင်တာနက်လိုအပ်ပါတယ်။ မူရင်းဗီဒီယိုပုံရိပ်ကို ထိန်းထားပြီး မူရင်းအသံကို မြန်မာအသံဖြင့် အစားထိုးပေးပါတယ်။ အခမဲ့ဘာသာပြန်ဝန်ဆောင်မှုတွေမှာ ယာယီကန့်သတ်ချက် ရှိနိုင်ပါတယ်။ ယောက်ျား/မိန်းကလေးအသံ ခွဲခြားမှုသည် အသံအနိမ့်အမြင့်ကို ခန့်မှန်းခြင်းဖြစ်ပြီး တစ်ခါတစ်ရံ မှားနိုင်ပါတယ်။</div>
 </main>
 <script>
-(function(){
-  function initVideoPicker(){
-    var input=document.getElementById('video');
-    var preview=document.getElementById('preview');
-    var status=document.getElementById('status');
-    var results=document.getElementById('results');
-    if(!input||!preview||!status)return;
-    input.addEventListener('change',function(){
-      var file=input.files&&input.files[0];
-      if(!file){status.textContent='ဗီဒီယိုဖိုင် မရွေးရသေးပါ။';return;}
-      status.textContent='ရွေးထားသောဖိုင်: '+file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB) — Preview ဖွင့်နေပါသည်။';
-      if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);}
-      preview.pause();
-      preview.removeAttribute('src');
-      preview.load();
-      var url=URL.createObjectURL(file);
-      preview.dataset.objectUrl=url;
-      preview.src=url;
-      preview.classList.remove('hidden');
-      preview.load();
-      if(results)results.classList.add('hidden');
-      preview.onerror=function(){status.textContent='ဖိုင်ရွေးပြီးပါပြီ: '+file.name+'။ သို့သော် ဒီဗီဒီယိုဖော်မတ်ကို Safari က Preview မဖွင့်နိုင်ပါ။ MP4 (H.264) ဖြင့် စမ်းပါ။';};
-      preview.onloadedmetadata=function(){status.textContent='ဖိုင်ရွေးပြီးပါပြီ: '+file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)။ Preview အဆင်သင့်ဖြစ်ပါပြီ။';};
-    });
+window.showSelectedVideo=function(input){
+  var file=input&&input.files&&input.files[0];
+  var info=document.getElementById('fileInfo');
+  var preview=document.getElementById('preview');
+  var status=document.getElementById('status');
+  var results=document.getElementById('results');
+  if(!file){if(info)info.textContent='ဗီဒီယိုဖိုင် မရွေးရသေးပါ။';return;}
+  var size=(file.size/1024/1024).toFixed(1);
+  var message='ရွေးထားသောဖိုင်: '+file.name+' ('+size+' MB)';
+  if(info)info.textContent=message;
+  if(status)status.textContent=message+' — Preview ဖွင့်နေပါသည်။';
+  if(preview){
+    if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+    preview.pause();preview.removeAttribute('src');preview.load();
+    var url=URL.createObjectURL(file);preview.dataset.objectUrl=url;
+    preview.src=url;preview.classList.remove('hidden');preview.load();
+    preview.onerror=function(){if(status)status.textContent=message+'။ Safari က ဗီဒီယိုကို Preview မဖွင့်နိုင်ပါ။ MP4 (H.264) ဖြင့် စမ်းပါ။';};
+    preview.onloadedmetadata=function(){if(status)status.textContent=message+'။ Preview အဆင်သင့်ဖြစ်ပါပြီ။';};
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initVideoPicker);
-  else initVideoPicker();
-})();
+  if(results)results.classList.add('hidden');
+};
 </script>
 <script type="module">
 const $=id=>document.getElementById(id);
